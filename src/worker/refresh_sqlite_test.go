@@ -48,12 +48,12 @@ func TestSQLiteRefreshETags(t *testing.T) {
 			return
 		}
 		w.Header().Set("Content-Type", "application/rss+xml")
-		fmt.Fprint(w, `<rss version="2.0"><channel><title>Test</title><link>https://example.org/</link><description>Test</description>`)
+		_, _ = fmt.Fprint(w, `<rss version="2.0"><channel><title>Test</title><link>https://example.org/</link><description>Test</description>`)
 		for i := range items {
 			url := fmt.Sprintf("https://example.org%s/%d", r.URL.Path, i)
-			fmt.Fprintf(w, "<item><title>%[1]s</title><link>%[1]s</link><guid>%[1]s</guid></item>", url)
+			_, _ = fmt.Fprintf(w, "<item><title>%[1]s</title><link>%[1]s</link><guid>%[1]s</guid></item>", url)
 		}
-		fmt.Fprint(w, "</channel></rss>")
+		_, _ = fmt.Fprint(w, "</channel></rss>")
 	}))
 	defer srv.Close()
 
@@ -61,7 +61,7 @@ func TestSQLiteRefreshETags(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer store.Close()
+	defer func() { _ = store.Close() }()
 	db := &recordingStorage{Storage: store}
 	for i := range feeds {
 		url := fmt.Sprintf("%s/feed/%d", srv.URL, i)

@@ -233,7 +233,9 @@ func TestFeedCreateNotFound(t *testing.T) {
 		t.Fatalf("expected 200, got %d", recorder.Result().StatusCode)
 	}
 	var resp map[string]any
-	json.NewDecoder(recorder.Result().Body).Decode(&resp)
+	if err := json.NewDecoder(recorder.Result().Body).Decode(&resp); err != nil {
+		t.Fatal(err)
+	}
 	if resp["status"] != "notfound" {
 		t.Fatalf("expected notfound, got %v", resp["status"])
 	}
@@ -250,7 +252,9 @@ func TestFeedCreateError(t *testing.T) {
 		t.Fatalf("expected 200, got %d", recorder.Result().StatusCode)
 	}
 	var resp map[string]any
-	json.NewDecoder(recorder.Result().Body).Decode(&resp)
+	if err := json.NewDecoder(recorder.Result().Body).Decode(&resp); err != nil {
+		t.Fatal(err)
+	}
 	if resp["status"] != "notfound" {
 		t.Fatalf("expected notfound, got %v", resp["status"])
 	}

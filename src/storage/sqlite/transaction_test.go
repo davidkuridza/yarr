@@ -13,7 +13,7 @@ func TestBeginReservesWriter(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer s.Close()
+	defer func() { _ = s.Close() }()
 
 	// Keep the second connection out of the pool while Begin uses the first.
 	ctx := t.Context()
@@ -21,7 +21,7 @@ func TestBeginReservesWriter(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer other.Close()
+	defer func() { _ = other.Close() }()
 	if _, err := other.ExecContext(ctx, "PRAGMA busy_timeout = 0"); err != nil {
 		t.Fatal(err)
 	}
@@ -30,13 +30,13 @@ func TestBeginReservesWriter(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }()
 
 	// No statements have run in tx yet. A deferred transaction would
 	// still let another connection acquire the writer slot here.
 	_, err = other.ExecContext(ctx, "BEGIN IMMEDIATE")
 	if err == nil {
-		other.ExecContext(ctx, "ROLLBACK")
+		_, _ = other.ExecContext(ctx, "ROLLBACK")
 		t.Fatal("second connection acquired the writer slot before the first write")
 	}
 	var e sqlite3.Error
