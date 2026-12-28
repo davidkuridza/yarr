@@ -8,5 +8,5 @@ import (
 )
 
 func open(input string) *exec.Cmd {
-	return exec.CommandContext(context.Background(), "xdg-open", input)
+	return exec.CommandContext(context.Background(), "xdg-open", input) //nolint:gosec
 }
