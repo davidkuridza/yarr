@@ -46,7 +46,7 @@ func discoverFeed(ctx context.Context, c *http.Client, candidateUrl string, visi
 		return nil, err
 	}
 	defer func() { _ = res.Body.Close() }()
-	if res.StatusCode != 200 {
+	if res.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("status code %d", res.StatusCode)
 	}
 	cs := getCharset(res)
@@ -126,7 +126,7 @@ func findFavicon(ctx context.Context, c *http.Client, siteUrl, feedUrl string) (
 			continue
 		}
 		defer func() { _ = res.Body.Close() }()
-		if res.StatusCode != 200 {
+		if res.StatusCode != http.StatusOK {
 			continue
 		}
 
@@ -188,7 +188,7 @@ func listItems(ctx context.Context, c *http.Client, f model.Feed) ([]model.Item,
 
 	switch {
 	case res.StatusCode < 200 || res.StatusCode > 399:
-		if res.StatusCode == 404 {
+		if res.StatusCode == http.StatusNotFound {
 			return nil, errors.New("feed not found")
 		}
 		return nil, fmt.Errorf("status code %d", res.StatusCode)

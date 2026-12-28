@@ -39,7 +39,7 @@ func TestStatic(t *testing.T) {
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequestWithContext(t.Context(), "GET", url, nil)
 	handler.ServeHTTP(recorder, request)
-	if recorder.Result().StatusCode != 200 {
+	if recorder.Result().StatusCode != http.StatusOK {
 		t.FailNow()
 	}
 }
@@ -54,7 +54,7 @@ func TestStaticWithBase(t *testing.T) {
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequestWithContext(t.Context(), "GET", url, nil)
 	handler.ServeHTTP(recorder, request)
-	if recorder.Result().StatusCode != 200 {
+	if recorder.Result().StatusCode != http.StatusOK {
 		t.FailNow()
 	}
 }
@@ -67,7 +67,7 @@ func TestStaticBanTemplates(t *testing.T) {
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequestWithContext(t.Context(), "GET", url, nil)
 	handler.ServeHTTP(recorder, request)
-	if recorder.Result().StatusCode != 404 {
+	if recorder.Result().StatusCode != http.StatusNotFound {
 		t.FailNow()
 	}
 }
@@ -83,7 +83,7 @@ func TestIndexGzipped(t *testing.T) {
 	request.Header.Set("Accept-Encoding", "gzip")
 	handler.ServeHTTP(recorder, request)
 	response := recorder.Result()
-	if response.StatusCode != 200 {
+	if response.StatusCode != http.StatusOK {
 		t.FailNow()
 	}
 	if response.Header.Get("Content-Encoding") != "gzip" {
