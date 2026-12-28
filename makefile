@@ -39,11 +39,9 @@ host: assets
 	go build $(GO_FLAGS) -o out/yarr ./cmd/yarr
 
 darwin_amd64: assets
-	# cross-compilation not supported: CC="zig cc -target x86_64-macos-none"
-	GOOS=darwin GOARCH=arm64 go build $(GO_FLAGS) -o out/$@/yarr ./cmd/yarr
+	GOOS=darwin GOARCH=amd64 go build $(GO_FLAGS) -o out/$@/yarr ./cmd/yarr
 
 darwin_arm64: assets
-	# cross-compilation not supported: CC="zig cc -target aarch64-macos-none"
 	GOOS=darwin GOARCH=arm64 go build $(GO_FLAGS) -o out/$@/yarr ./cmd/yarr
 
 linux_amd64: assets

@@ -1,6 +1,7 @@
 # upcoming
 
 - (fix) SQLite database locks leaving items unsaved on refresh (thanks to @vovavili)
+- (fix) Intel macOS command line release containing an Apple Silicon binary
 
 # v3.0 (2026-12-24)
 
