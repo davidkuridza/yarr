@@ -7,26 +7,20 @@ jobs:
     runs-on: macos-latest
     steps:
     - name: Checkout
-      uses: actions/checkout@v6
-    - name: Setup Go
-      uses: actions/setup-go@v6
-      with:
-        go-version-file: 'go.mod'
-    - name: Setup Node
-      uses: actions/setup-node@v6
-    - name: Install dependencies
-      run: npm ci
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - name: Set up mise
+      uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
     - name: Build arm64 cli
       uses: ./.github/actions/prepare
       with:
         id: darwin_arm64
-        cmd: make darwin_arm64
+        cmd: mise run build:darwin_arm64
         out: out/darwin_arm64/yarr
     - name: Build amd64 cli
       uses: ./.github/actions/prepare
       with:
         id: darwin_amd64
-        cmd: make darwin_amd64
+        cmd: mise run build:darwin_amd64
         out: out/darwin_amd64/yarr
 
   build_multi_cli:
@@ -34,48 +28,38 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
     - name: Checkout
-      uses: actions/checkout@v6
-    - name: Setup Go
-      uses: actions/setup-go@v6
-      with:
-        go-version-file: 'go.mod'
-    - name: Setup Node
-      uses: actions/setup-node@v6
-    - name: Install dependencies
-      run: npm ci
-    - name: Setup Zig
-      uses: mlugg/setup-zig@v1
-      with:
-        version: 0.14.0
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - name: Set up mise
+      uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
     - name: Build linux/amd64
       uses: ./.github/actions/prepare
       with:
         id: linux_amd64
-        cmd: make linux_amd64
+        cmd: mise run build:linux_amd64
         out: out/linux_amd64/yarr
     - name: Build linux/arm64
       uses: ./.github/actions/prepare
       with:
         id: linux_arm64
-        cmd: make linux_arm64
+        cmd: mise run build:linux_arm64
         out: out/linux_arm64/yarr
     - name: Build linux/armv7
       uses: ./.github/actions/prepare
       with:
         id: linux_armv7
-        cmd: make linux_armv7
+        cmd: mise run build:linux_armv7
         out: out/linux_armv7/yarr
     - name: Build windows/amd64
       uses: ./.github/actions/prepare
       with:
         id: windows_amd64
-        cmd: make windows_amd64
+        cmd: mise run build:windows_amd64
         out: out/windows_amd64/yarr.exe
     - name: Build windows/arm64
       uses: ./.github/actions/prepare
       with:
         id: windows_arm64
-        cmd: make windows_arm64
+        cmd: mise run build:windows_arm64
         out: out/windows_arm64/yarr.exe
 
   create_release:

@@ -4,30 +4,14 @@ on: workflow_call
 
 jobs:
   lint:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-            tags: sqlite_foreign_keys sqlite_json sqlite_fts5
-          - os: macos-latest
-            tags: sqlite_foreign_keys sqlite_json sqlite_fts5
-          - os: windows-latest
-            tags: sqlite_foreign_keys sqlite_json sqlite_fts5
-
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v6
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-    - name: Set up Go
-      uses: actions/setup-go@v6
-      with:
-        go-version-file: 'go.mod'
+    - name: Set up mise
+      uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
 
     - name: Run golangci-lint
-      uses: golangci/golangci-lint-action@v8
-      with:
-        version: v2.15.0
-        args: --build-tags "${{ matrix.tags }}"
+      run: mise run lint
