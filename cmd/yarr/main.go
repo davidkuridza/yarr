@@ -70,10 +70,6 @@ func resolveDuration(raw string) (time.Duration, error) {
 }
 
 func main() {
-	if err := platform.FixConsoleIfNeeded(); err != nil {
-		log.Print("Failed to fix console: ", err)
-	}
-
 	var addr, db, authfile, auth, certfile, keyfile, basepath, logfile, clientTimeout string
 	var ver, open bool
 
@@ -242,7 +238,7 @@ func main() {
 	}
 	wrk.StartFeedCleaner()
 	wrk.SetRefreshRate(store.GetSettings().RefreshRate)
-	platform.Start(srv)
+	srv.Start()
 }
 
 // redactDB hides the password of a database URL so it can be logged.
