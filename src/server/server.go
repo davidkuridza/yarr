@@ -71,10 +71,6 @@ func (h *Server) GetAddr() string {
 	return proto + "://" + h.Addr + h.BasePath
 }
 
-func (s *Server) db(r *http.Request) storage.Storage {
-	return s.Storage.GetStorage(r)
-}
-
 func (s *Server) Start() {
 	var ln net.Listener
 	var err error
@@ -104,4 +100,8 @@ func (s *Server) Start() {
 	if !errors.Is(err, http.ErrServerClosed) {
 		log.Fatal(err)
 	}
+}
+
+func (s *Server) db(r *http.Request) storage.Storage {
+	return s.Storage.GetStorage(r)
 }

@@ -42,6 +42,10 @@ func Closest(node *html.Node, sel string) *html.Node {
 	return nil
 }
 
+type Matcher interface {
+	Match(*html.Node) bool
+}
+
 func NewMatcher(sel string) Matcher {
 	multi := MultiMatch{}
 	parts := strings.SplitSeq(sel, ",")
@@ -54,10 +58,6 @@ func NewMatcher(sel string) Matcher {
 		}
 	}
 	return multi
-}
-
-type Matcher interface {
-	Match(*html.Node) bool
 }
 
 type ElementMatch struct {

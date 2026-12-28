@@ -31,25 +31,6 @@ var e = html.EscapeString
 var indent = "  "
 var nl = "\n"
 
-func (f Folder) outline(level int) string {
-	builder := strings.Builder{}
-	prefix := strings.Repeat(indent, level)
-
-	if level > 0 {
-		builder.WriteString(prefix + fmt.Sprintf(`<outline text="%s">`+nl, e(f.Title)))
-	}
-	for _, folder := range f.Folders {
-		builder.WriteString(folder.outline(level + 1))
-	}
-	for _, feed := range f.Feeds {
-		builder.WriteString(feed.outline(level + 1))
-	}
-	if level > 0 {
-		builder.WriteString(prefix + `</outline>` + nl)
-	}
-	return builder.String()
-}
-
 func (f Feed) outline(level int) string {
 	return strings.Repeat(indent, level) + fmt.Sprintf(
 		`<outline type="rss" text="%s" xmlUrl="%s" htmlUrl="%s"/>`+nl,
@@ -66,5 +47,24 @@ func (f Folder) OPML() string {
 	builder.WriteString(f.outline(0))
 	builder.WriteString(`</body>` + nl)
 	builder.WriteString(`</opml>` + nl)
+	return builder.String()
+}
+
+func (f Folder) outline(level int) string {
+	builder := strings.Builder{}
+	prefix := strings.Repeat(indent, level)
+
+	if level > 0 {
+		builder.WriteString(prefix + fmt.Sprintf(`<outline text="%s">`+nl, e(f.Title)))
+	}
+	for _, folder := range f.Folders {
+		builder.WriteString(folder.outline(level + 1))
+	}
+	for _, feed := range f.Feeds {
+		builder.WriteString(feed.outline(level + 1))
+	}
+	if level > 0 {
+		builder.WriteString(prefix + `</outline>` + nl)
+	}
 	return builder.String()
 }
