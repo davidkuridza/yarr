@@ -124,7 +124,7 @@ func getArticle(best *html.Node, scores nodeScores) string {
 		}
 	}
 
-	output.Write([]byte("</div>"))
+	output.WriteString("</div>")
 	return output.String()
 }
 
