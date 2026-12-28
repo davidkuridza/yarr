@@ -17,8 +17,3 @@ languages:
     languageName: "English"
     weight: 1
     title: "yarr"
-  zh:
-    languageCode: "zh-cn"
-    languageName: "中文"
-    weight: 2
-    title: "yarr"

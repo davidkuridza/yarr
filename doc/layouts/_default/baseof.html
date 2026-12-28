@@ -29,14 +29,6 @@
           {{ end }}
         {{ end }}
       </nav>
-      <div class="langs">
-        <span class="langs-label" lang="en">A / 文:</span>
-        <nav>
-          {{ range $.AllTranslations }}
-            <a href="{{ .RelPermalink }}"{{ if eq .Language.Lang site.Language.Lang }} class="active"{{ end }}>{{ .Language.Lang }}</a>
-          {{ end }}
-        </nav>
-      </div>
     </aside>
     <main class="content">
       {{ block "main" . }}{{ end }}
