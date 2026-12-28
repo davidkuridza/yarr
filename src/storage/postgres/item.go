@@ -223,6 +223,9 @@ func (s *PostgresStorage) ListItems(
 		}
 		result = append(result, x)
 	}
+	if err := rows.Err(); err != nil {
+		log.Print(err)
+	}
 	return result
 }
 
@@ -293,6 +296,9 @@ func (s *PostgresStorage) FeedStats() []model.FeedStat {
 			continue
 		}
 		result = append(result, stat)
+	}
+	if err := rows.Err(); err != nil {
+		log.Print(err)
 	}
 	return result
 }

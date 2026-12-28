@@ -309,6 +309,9 @@ func m08_normalize_datetime(tx *sql.Tx) error {
 			return err
 		}
 	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
 	_, err = tx.ExecContext(context.Background(), `update items set date = strftime('%Y-%m-%d %H:%M:%f', date);`)
 	return err
 }

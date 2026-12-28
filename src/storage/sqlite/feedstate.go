@@ -38,6 +38,9 @@ func (s *SQLiteStorage) ListFeedStates() ([]model.FeedState, error) {
 		}
 		states = append(states, state)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 	return states, nil
 }
 

@@ -74,5 +74,8 @@ func (s *PostgresStorage) ListFolders() []model.Folder {
 		}
 		result = append(result, f)
 	}
+	if err := rows.Err(); err != nil {
+		log.Print(err)
+	}
 	return result
 }

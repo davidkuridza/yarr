@@ -297,6 +297,9 @@ func (s *SQLiteStorage) FeedStats() []model.FeedStat {
 		}
 		result = append(result, stat)
 	}
+	if err := rows.Err(); err != nil {
+		log.Print(err)
+	}
 	return result
 }
 

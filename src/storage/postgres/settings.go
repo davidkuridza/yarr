@@ -28,6 +28,9 @@ func (s *PostgresStorage) GetSettings() model.Settings {
 			log.Printf("settings: invalid value for %q: %s", key, err)
 		}
 	}
+	if err := rows.Err(); err != nil {
+		log.Print(err)
+	}
 	return result
 }
 

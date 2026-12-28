@@ -109,6 +109,9 @@ func (s *PostgresStorage) ListFeeds() []model.Feed {
 		}
 		result = append(result, f)
 	}
+	if err := rows.Err(); err != nil {
+		log.Print(err)
+	}
 	return result
 }
 
