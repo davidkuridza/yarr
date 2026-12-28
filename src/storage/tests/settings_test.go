@@ -74,7 +74,7 @@ func TestSettingsExhaustive(t *testing.T) {
 		settings := s.GetSettings()
 		m := settings.Map()
 
-		for i := 0; i < settingsType.NumField(); i++ {
+		for i := range settingsType.NumField() {
 			field := settingsType.Field(i)
 			jsonTag := field.Tag.Get("json")
 			if jsonTag == "" {
@@ -109,7 +109,7 @@ func TestSettingsExhaustive(t *testing.T) {
 			// 3. Test round-trip update
 			// We'll create a new UpdateSettingsParams and set ONLY this field
 			paramsValue := reflect.New(paramsType).Elem()
-			for j := 0; j < paramsType.NumField(); j++ {
+			for j := range paramsType.NumField() {
 				pField := paramsType.Field(j)
 				pJsonTag, _, _ := strings.Cut(pField.Tag.Get("json"), ",")
 				if pJsonTag == jsonKey {
