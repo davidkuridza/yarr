@@ -11,4 +11,54 @@ run:
   modules-download-mode: vendor
 
 linters:
-  default: standard
+  default: all
+  disable:
+    - depguard
+    - exhaustruct
+    - exhaustruct_v5
+    - funlen
+    - gochecknoglobals
+    - goconst
+    - gomodguard
+    - interfacebloat
+    - ireturn
+    - nlreturn
+    - noinlineerr
+    - testpackage
+    - varnamelen
+    - wsl
+    - wsl_v5
+    # TODO temporarily disabled, remove asap
+    - err113
+    - godox
+    - mnd
+  exclusions:
+    rules:
+      # tests deliberately use non-Latin text
+      - path: _test\.go
+        linters:
+          - gosmopolitan
+  settings:
+    cyclop:
+      max-complexity: 30 # TODO - reduce to 15
+    gocognit:
+      min-complexity: 60 # TODO - reduce to 40
+    lll:
+      tab-width: 1
+      line-length: 200
+    recvcheck:
+      exclusions:
+        # sql.Scanner needs a pointer receiver while driver.Valuer must work on values
+        - "*.Scan"
+    revive:
+      rules:
+        - name: package-comments
+          disabled: true
+    tagliatelle:
+      case:
+        rules:
+          json: snake
+    thelper:
+      test:
+        # dbtest callbacks take (t, db) but are test bodies, not helpers
+        begin: false
