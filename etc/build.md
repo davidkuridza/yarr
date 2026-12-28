@@ -23,7 +23,7 @@ Compile:
     make windows_arm64
 
     # ... or build a docker image
-    docker build -t yarr -f etc/dockerfile .
+    docker build -t yarr -f etc/Dockerfile .
 
 ## ARM compilation
 
