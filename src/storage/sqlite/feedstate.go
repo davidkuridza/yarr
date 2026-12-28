@@ -2,6 +2,7 @@ package sqlite
 
 import (
 	"database/sql"
+	"errors"
 
 	"github.com/nkanaev/yarr/src/storage/model"
 )
@@ -56,8 +57,8 @@ func (s *SQLiteStorage) GetFeedState(feedID int64) (*model.FeedState, error) {
 		&state.HTTPLastModified,
 		&state.HTTPEtag,
 	)
-	if err == sql.ErrNoRows {
-		return nil, nil
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, model.ErrFeedStateNotFound
 	}
 	if err != nil {
 		return nil, err

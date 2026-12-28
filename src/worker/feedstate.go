@@ -38,11 +38,11 @@ func (s *feedStateStore) Get(ctx context.Context) (client.State, error) {
 		return client.State{}, err
 	}
 	state, err := s.db.GetFeedState(feedID)
+	if errors.Is(err, model.ErrFeedStateNotFound) {
+		return client.State{}, nil
+	}
 	if err != nil {
 		return client.State{}, err
-	}
-	if state == nil {
-		return client.State{}, nil
 	}
 	return client.State{
 		ETag:         state.HTTPEtag,

@@ -4,10 +4,14 @@ import (
 	"database/sql/driver"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"time"
 )
+
+// ErrFeedStateNotFound is returned when a feed has no stored state.
+var ErrFeedStateNotFound = errors.New("feed state not found")
 
 type Feed struct {
 	Id          int64  `json:"id"`
@@ -53,7 +57,7 @@ func (i *Icon) Scan(src any) error {
 
 func (i Icon) Value() (driver.Value, error) {
 	if i == nil {
-		return nil, nil
+		return nil, nil //nolint:nilnil // driver.Valuer: a nil value is SQL NULL
 	}
 	return []byte(i), nil
 }
