@@ -74,14 +74,8 @@ func (s *Server) Handler() http.Handler {
 }
 
 func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
-	isAuthenticated := false
-	requiresAuth := false
-	if s.Auth == nil {
-		isAuthenticated = true
-	} else {
-		requiresAuth = true
-		isAuthenticated = s.Auth.IsAuthenticated(r)
-	}
+	requiresAuth := s.Auth != nil
+	isAuthenticated := !requiresAuth || s.Auth.IsAuthenticated(r)
 
 	settings := s.db(r).GetSettings()
 	if !isAuthenticated {
