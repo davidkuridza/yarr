@@ -30,7 +30,7 @@ func sniff(lookup string) (out feedProbe) {
 	lookup = strings.TrimLeft(lookup, "\x00\uFEFF\uFFFD")
 
 	if len(lookup) == 0 {
-		return
+		return out
 	}
 
 	switch lookup[0] {
@@ -52,24 +52,24 @@ func sniff(lookup string) (out feedProbe) {
 				case "rss":
 					out.feedType = "rss"
 					out.callback = ParseRSS
-					return
+					return out
 				case "RDF":
 					out.feedType = "rdf"
 					out.callback = ParseRDF
-					return
+					return out
 				case "feed":
 					out.feedType = "atom"
 					out.callback = ParseAtom
-					return
+					return out
 				}
 			}
 		}
 	case '{':
 		out.feedType = "json"
 		out.callback = ParseJSON
-		return
+		return out
 	}
-	return
+	return out
 }
 
 func Parse(r io.Reader) (*Feed, error) {
