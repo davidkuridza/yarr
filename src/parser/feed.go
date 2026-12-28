@@ -9,6 +9,7 @@ import (
 	"io"
 	"log"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -103,7 +104,7 @@ func ParseWithEncoding(r io.Reader, fallbackEncoding string) (*Feed, error) {
 		case err != nil:
 			return nil, err
 		}
-		lookup = append(lookup, extra...)
+		lookup = slices.Concat(lookup, extra)
 		out = sniff(string(lookup))
 	}
 
