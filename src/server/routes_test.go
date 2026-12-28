@@ -180,10 +180,10 @@ func newFeedCreateServer(t *testing.T, ingestor FeedIngestor) http.Handler {
 	return server.Handler()
 }
 
-func feedCreateRequest(t *testing.T, handler http.Handler, body string) *httptest.ResponseRecorder {
+func feedCreateRequest(t *testing.T, handler http.Handler) *httptest.ResponseRecorder {
 	t.Helper()
 	recorder := httptest.NewRecorder()
-	request := httptest.NewRequestWithContext(t.Context(), "POST", "/api/feeds", strings.NewReader(body))
+	request := httptest.NewRequestWithContext(t.Context(), "POST", "/api/feeds", strings.NewReader(`{"url":"http://example.com"}`))
 	request.Header.Set("Content-Type", "application/json")
 	handler.ServeHTTP(recorder, request)
 	return recorder
@@ -196,7 +196,7 @@ func TestFeedCreateSuccess(t *testing.T) {
 	feed := &model.Feed{Id: 1, Title: "RSS Title", FeedLink: "http://example.com/feed"}
 
 	handler := newFeedCreateServer(t, fakeIngestor{result: AddFeedResult{Feed: feed}})
-	recorder := feedCreateRequest(t, handler, `{"url":"http://example.com"}`)
+	recorder := feedCreateRequest(t, handler)
 
 	if recorder.Result().StatusCode != http.StatusOK {
 		t.Fatalf("expected 200, got %d", recorder.Result().StatusCode)
@@ -216,7 +216,7 @@ func TestFeedCreateMultiple(t *testing.T) {
 
 	choices := []FeedLink{{URL: "http://example.com/rss", Title: "RSS"}}
 	handler := newFeedCreateServer(t, fakeIngestor{result: AddFeedResult{Choices: choices}})
-	recorder := feedCreateRequest(t, handler, `{"url":"http://example.com"}`)
+	recorder := feedCreateRequest(t, handler)
 
 	if recorder.Result().StatusCode != http.StatusOK {
 		t.Fatalf("expected 200, got %d", recorder.Result().StatusCode)
@@ -235,7 +235,7 @@ func TestFeedCreateMultiple(t *testing.T) {
 
 func TestFeedCreateNotFound(t *testing.T) {
 	handler := newFeedCreateServer(t, fakeIngestor{})
-	recorder := feedCreateRequest(t, handler, `{"url":"http://example.com"}`)
+	recorder := feedCreateRequest(t, handler)
 
 	if recorder.Result().StatusCode != http.StatusOK {
 		t.Fatalf("expected 200, got %d", recorder.Result().StatusCode)
@@ -254,7 +254,7 @@ func TestFeedCreateError(t *testing.T) {
 	defer log.SetOutput(os.Stderr)
 
 	handler := newFeedCreateServer(t, fakeIngestor{err: errors.New("discovery failed")})
-	recorder := feedCreateRequest(t, handler, `{"url":"http://example.com"}`)
+	recorder := feedCreateRequest(t, handler)
 
 	if recorder.Result().StatusCode != http.StatusOK {
 		t.Fatalf("expected 200, got %d", recorder.Result().StatusCode)
