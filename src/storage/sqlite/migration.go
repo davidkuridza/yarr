@@ -294,6 +294,8 @@ func m08_normalize_datetime(tx *sql.Tx) error {
 	if err != nil {
 		return err
 	}
+	defer func() { _ = rows.Close() }()
+
 	for rows.Next() {
 		var id int64
 		var dateArrived time.Time

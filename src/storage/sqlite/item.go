@@ -209,6 +209,8 @@ func (s *SQLiteStorage) ListItems(
 		log.Print(err)
 		return result
 	}
+	defer func() { _ = rows.Close() }()
+
 	for rows.Next() {
 		var x model.Item
 		err = rows.Scan(
@@ -289,6 +291,8 @@ func (s *SQLiteStorage) FeedStats() []model.FeedStat {
 		log.Print(err)
 		return result
 	}
+	defer func() { _ = rows.Close() }()
+
 	for rows.Next() {
 		stat := model.FeedStat{}
 		if err := rows.Scan(&stat.FeedId, &stat.UnreadCount, &stat.StarredCount); err != nil {

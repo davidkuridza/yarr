@@ -93,6 +93,8 @@ func (s *SQLiteStorage) ListFeeds() []model.Feed {
 		log.Print(err)
 		return result
 	}
+	defer func() { _ = rows.Close() }()
+
 	for rows.Next() {
 		var f model.Feed
 		err = rows.Scan(
