@@ -1,0 +1,110 @@
+[tools]
+go = "1.27.5"
+golangci-lint = "2.16.0"
+hugo = "0.123.7"
+node = "26.15.1"
+zig = "0.17.1"
+
+[env]
+CGO_ENABLED = "1"
+YARR_DB = '{{ env.YARR_DB | default(value="local.db") }}'
+GO_TAGS = "sqlite_foreign_keys sqlite_json sqlite_fts5"
+
+[tasks.deps]
+description = "Install npm packages"
+sources = [
+    "package.json",
+    "package-lock.json",
+]
+outputs = [
+    "node_modules/.package-lock.json",
+]
+run = "npm ci"
+
+[tasks.assets]
+description = "Bundle the web UI"
+depends = [
+    "deps",
+]
+run = "go generate ./src/assets"
+
+[task_templates.go-build]
+description = "Cross-compile yarr into out/<target>/"
+depends = ["assets"]
+run = '''
+# cross builds go to out/<os>_<arch>[v<arm>]/, host builds to out/; Go adds .exe
+dir=${GOOS:+${GOOS}_${GOARCH}${GOARM:+v$GOARM}/}
+version=$(git describe --exact-match --tags HEAD 2>/dev/null || echo dev)
+githash=$(git rev-parse --short=8 HEAD || true)
+go build -tags "$GO_TAGS" -ldflags="-s -w -X 'main.Version=$version' -X 'main.GitHash=$githash'" -o "out/$dir" ./cmd/yarr
+'''
+
+[tasks.build]
+description = "Build yarr for this machine into out/"
+extends = "go-build"
+
+[tasks."build:darwin_amd64"]
+extends = "go-build"
+env = { GOOS = "darwin", GOARCH = "amd64" }
+
+[tasks."build:darwin_arm64"]
+extends = "go-build"
+env = { GOOS = "darwin", GOARCH = "arm64" }
+
+[tasks."build:linux_amd64"]
+extends = "go-build"
+env = { GOOS = "linux", GOARCH = "amd64", CC = "zig cc -target x86_64-linux-musl -O2 -g0", CGO_CFLAGS = "-D_LARGEFILE64_SOURCE" }
+
+[tasks."build:linux_arm64"]
+extends = "go-build"
+env = { GOOS = "linux", GOARCH = "arm64", CC = "zig cc -target aarch64-linux-musl -O2 -g0", CGO_CFLAGS = "-D_LARGEFILE64_SOURCE" }
+
+[tasks."build:linux_armv7"]
+extends = "go-build"
+env = { GOOS = "linux", GOARCH = "arm", GOARM = "7", CC = "zig cc -target arm-linux-musleabihf -O2 -g0", CGO_CFLAGS = "-D_LARGEFILE64_SOURCE" }
+
+[tasks."build:windows_amd64"]
+extends = "go-build"
+env = { GOOS = "windows", GOARCH = "amd64", CC = "zig cc -target x86_64-windows-gnu" }
+
+[tasks."build:windows_arm64"]
+extends = "go-build"
+env = { GOOS = "windows", GOARCH = "arm64", CC = "zig cc -target aarch64-windows-gnu" }
+
+[tasks.serve]
+description = "Run yarr from source on 127.0.0.1:7071, rebuilding the UI on change"
+depends = [
+    "deps",
+]
+run = 'go run -tags "$GO_TAGS debug" ./cmd/yarr -db "$YARR_DB" -addr 127.0.0.1:7071'
+
+[tasks.check]
+description = "Type-check the UI and vet Go code"
+depends = [
+    "deps",
+]
+run = [
+    "npx tsc --noEmit",
+    'go vet -tags "$GO_TAGS" ./...',
+]
+
+[tasks.lint]
+description = "Run golangci-lint, including the OS-specific files"
+run = [
+  'golangci-lint run --verbose --build-tags "$GO_TAGS"',
+  'for os in linux windows darwin; do GOOS=$os CGO_ENABLED=0 golangci-lint run ./src/platform/...; done',
+]
+
+[tasks.test]
+description = "Run Go tests with race detector against Postgres"
+env = { YARR_POSTGRES_TEST_IMAGE = '{{ env.YARR_POSTGRES_TEST_IMAGE | default(value="postgres:18.7") }}' }
+run = [
+    { task = "assets" },
+    { task = "check" },
+    'go test -tags "$GO_TAGS" -race -failfast ./...',
+]
+
+[tasks.docs]
+description = "Build the documentation site into doc/public"
+dir = "{{config_root}}/doc"
+run = "hugo --minify"
