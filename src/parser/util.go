@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/xml"
+	"errors"
 	"io"
 	"regexp"
 	"strings"
@@ -110,7 +111,7 @@ func NewSafeXMLReader(r io.Reader) io.Reader {
 func (xr *safexmlreader) Read(p []byte) (int, error) {
 	for xr.buffer.Len() < cap(p) {
 		r, _, err := xr.reader.ReadRune()
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			if xr.buffer.Len() == 0 {
 				return 0, io.EOF
 			}

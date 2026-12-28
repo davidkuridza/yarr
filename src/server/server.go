@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"errors"
 	"html/template"
 	"io"
 	"io/fs"
@@ -100,7 +101,7 @@ func (s *Server) Start() {
 		err = httpserver.Serve(ln)
 	}
 
-	if err != http.ErrServerClosed {
+	if !errors.Is(err, http.ErrServerClosed) {
 		log.Fatal(err)
 	}
 }

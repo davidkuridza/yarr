@@ -2,6 +2,7 @@ package sqlite
 
 import (
 	"database/sql"
+	"errors"
 	"log"
 
 	"github.com/nkanaev/yarr/src/storage/model"
@@ -48,7 +49,7 @@ func (s *SQLiteStorage) DeleteFeed(feedId int64) bool {
 	}
 	nrows, err := result.RowsAffected()
 	if err != nil {
-		if err != sql.ErrNoRows {
+		if !errors.Is(err, sql.ErrNoRows) {
 			log.Print(err)
 		}
 		return false
