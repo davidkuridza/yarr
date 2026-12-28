@@ -199,7 +199,7 @@ type UpdateSettingsParams struct {
 	Layout          *string  `json:"layout"`
 }
 
-func (s Settings) Map() map[string]any {
+func (s *Settings) Map() map[string]any {
 	return map[string]any{
 		"filter":            s.Filter,
 		"feed":              s.Feed,

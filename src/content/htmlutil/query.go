@@ -47,7 +47,7 @@ type Matcher interface {
 }
 
 func NewMatcher(sel string) Matcher {
-	multi := MultiMatch{}
+	multi := &MultiMatch{}
 	parts := strings.SplitSeq(sel, ",")
 	for part := range parts {
 		part := strings.TrimSpace(part)
@@ -76,7 +76,7 @@ func (m *MultiMatch) Add(matcher Matcher) {
 	m.matchers = append(m.matchers, matcher)
 }
 
-func (m MultiMatch) Match(n *html.Node) bool {
+func (m *MultiMatch) Match(n *html.Node) bool {
 	for _, matcher := range m.matchers {
 		if matcher.Match(n) {
 			return true
