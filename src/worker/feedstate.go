@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/nkanaev/yarr/src/client"
-	"github.com/nkanaev/yarr/src/storage"
-	"github.com/nkanaev/yarr/src/storage/model"
+	"github.com/davidkuridza/yarr/src/client"
+	"github.com/davidkuridza/yarr/src/storage"
+	"github.com/davidkuridza/yarr/src/storage/model"
 )
 
 type feedIDContextKey struct{}

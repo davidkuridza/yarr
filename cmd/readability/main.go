@@ -9,7 +9,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/nkanaev/yarr/src/content/readability"
+	"github.com/davidkuridza/yarr/src/content/readability"
 )
 
 func main() {

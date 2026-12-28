@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/nkanaev/yarr/src/storage/model"
+	"github.com/davidkuridza/yarr/src/storage/model"
 )
 
 func (s *PostgresStorage) CreateFeed(params model.CreateFeedParams) *model.Feed {

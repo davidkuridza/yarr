@@ -3,8 +3,8 @@ package tests
 import (
 	"testing"
 
-	"github.com/nkanaev/yarr/src/storage"
-	"github.com/nkanaev/yarr/src/storage/model"
+	"github.com/davidkuridza/yarr/src/storage"
+	"github.com/davidkuridza/yarr/src/storage/model"
 )
 
 func TestCreateFolder(t *testing.T) {

@@ -10,7 +10,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/nkanaev/yarr/src/parser"
+	"github.com/davidkuridza/yarr/src/parser"
 )
 
 func main() {

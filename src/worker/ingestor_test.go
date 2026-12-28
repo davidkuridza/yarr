@@ -6,8 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/nkanaev/yarr/src/client"
-	"github.com/nkanaev/yarr/src/server"
+	"github.com/davidkuridza/yarr/src/client"
+	"github.com/davidkuridza/yarr/src/server"
 )
 
 const feedFixture = `<?xml version="1.0"?>

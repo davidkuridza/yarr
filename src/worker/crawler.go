@@ -12,9 +12,9 @@ import (
 
 	"golang.org/x/net/html/charset"
 
-	"github.com/nkanaev/yarr/src/content/scraper"
-	"github.com/nkanaev/yarr/src/parser"
-	"github.com/nkanaev/yarr/src/storage/model"
+	"github.com/davidkuridza/yarr/src/content/scraper"
+	"github.com/davidkuridza/yarr/src/parser"
+	"github.com/davidkuridza/yarr/src/storage/model"
 )
 
 const (

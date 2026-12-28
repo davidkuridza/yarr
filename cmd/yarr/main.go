@@ -13,12 +13,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nkanaev/yarr/src/assets"
-	"github.com/nkanaev/yarr/src/client"
-	"github.com/nkanaev/yarr/src/platform"
-	"github.com/nkanaev/yarr/src/server"
-	"github.com/nkanaev/yarr/src/storage"
-	"github.com/nkanaev/yarr/src/worker"
+	"github.com/davidkuridza/yarr/src/assets"
+	"github.com/davidkuridza/yarr/src/client"
+	"github.com/davidkuridza/yarr/src/platform"
+	"github.com/davidkuridza/yarr/src/server"
+	"github.com/davidkuridza/yarr/src/storage"
+	"github.com/davidkuridza/yarr/src/worker"
 )
 
 var (

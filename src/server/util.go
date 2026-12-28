@@ -8,7 +8,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/nkanaev/yarr/src/client"
+	"github.com/davidkuridza/yarr/src/client"
 )
 
 func newCrawlClient() *http.Client {

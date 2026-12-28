@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/nkanaev/yarr/src/storage/model"
+	"github.com/davidkuridza/yarr/src/storage/model"
 )
 
 func (s *PostgresStorage) ListFeedStates() ([]model.FeedState, error) {

@@ -74,10 +74,10 @@ formatters:
       sections:
         - Standard
         - Default
-        - Prefix(github.com/nkanaev/yarr)
+        - Prefix(github.com/davidkuridza/yarr)
     goimports:
       local-prefixes:
-        - github.com/nkanaev/yarr
+        - github.com/davidkuridza/yarr
   exclusions:
     generated: lax
     paths:

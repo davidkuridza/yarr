@@ -12,7 +12,7 @@ import (
 	"path"
 	"strings"
 
-	"github.com/nkanaev/yarr/src/content/htmlutil"
+	"github.com/davidkuridza/yarr/src/content/htmlutil"
 )
 
 type rssFeed struct {

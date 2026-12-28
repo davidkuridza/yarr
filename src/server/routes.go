@@ -13,13 +13,13 @@ import (
 
 	"golang.org/x/net/html/charset"
 
-	"github.com/nkanaev/yarr/src/content/htmlutil"
-	"github.com/nkanaev/yarr/src/content/readability"
-	"github.com/nkanaev/yarr/src/content/sanitizer"
-	"github.com/nkanaev/yarr/src/content/silo"
-	"github.com/nkanaev/yarr/src/parser/opml"
-	"github.com/nkanaev/yarr/src/server/middleware"
-	"github.com/nkanaev/yarr/src/storage/model"
+	"github.com/davidkuridza/yarr/src/content/htmlutil"
+	"github.com/davidkuridza/yarr/src/content/readability"
+	"github.com/davidkuridza/yarr/src/content/sanitizer"
+	"github.com/davidkuridza/yarr/src/content/silo"
+	"github.com/davidkuridza/yarr/src/parser/opml"
+	"github.com/davidkuridza/yarr/src/server/middleware"
+	"github.com/davidkuridza/yarr/src/storage/model"
 )
 
 func writeJSON(w http.ResponseWriter, status int, data any) {

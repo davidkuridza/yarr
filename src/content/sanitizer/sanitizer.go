@@ -9,7 +9,7 @@ import (
 
 	"golang.org/x/net/html"
 
-	"github.com/nkanaev/yarr/src/content/htmlutil"
+	"github.com/davidkuridza/yarr/src/content/htmlutil"
 )
 
 var splitSrcsetRegex = regexp.MustCompile(`,\s+`)

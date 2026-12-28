@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/nkanaev/yarr/src/storage/model"
-	"github.com/nkanaev/yarr/src/storage/postgres"
-	"github.com/nkanaev/yarr/src/storage/sqlite"
+	"github.com/davidkuridza/yarr/src/storage/model"
+	"github.com/davidkuridza/yarr/src/storage/postgres"
+	"github.com/davidkuridza/yarr/src/storage/sqlite"
 )
 
 type Storage interface {

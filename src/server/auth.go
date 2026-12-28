@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/nkanaev/yarr/src/server/middleware"
+	"github.com/davidkuridza/yarr/src/server/middleware"
 )
 
 type AuthProvider interface {

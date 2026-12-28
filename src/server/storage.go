@@ -3,7 +3,7 @@ package server
 import (
 	"net/http"
 
-	"github.com/nkanaev/yarr/src/storage"
+	"github.com/davidkuridza/yarr/src/storage"
 )
 
 type StorageProvider interface {

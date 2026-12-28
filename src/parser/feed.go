@@ -15,7 +15,7 @@ import (
 
 	"golang.org/x/net/html/charset"
 
-	"github.com/nkanaev/yarr/src/content/htmlutil"
+	"github.com/davidkuridza/yarr/src/content/htmlutil"
 )
 
 var ErrUnknownFormat = errors.New("unknown feed format")

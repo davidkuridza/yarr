@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nkanaev/yarr/src/storage"
-	"github.com/nkanaev/yarr/src/storage/model"
+	"github.com/davidkuridza/yarr/src/storage"
+	"github.com/davidkuridza/yarr/src/storage/model"
 )
 
 var loremIpsum = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. " +

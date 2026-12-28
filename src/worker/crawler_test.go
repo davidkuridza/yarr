@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nkanaev/yarr/src/storage/model"
+	"github.com/davidkuridza/yarr/src/storage/model"
 )
 
 func TestDiscoverFeedLinkCycle(t *testing.T) {

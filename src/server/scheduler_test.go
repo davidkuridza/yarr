@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/nkanaev/yarr/src/storage"
+	"github.com/davidkuridza/yarr/src/storage"
 )
 
 type fakeScheduler struct {

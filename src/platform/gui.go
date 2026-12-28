@@ -4,7 +4,7 @@ package platform
 
 import (
 	"fyne.io/systray"
-	"github.com/nkanaev/yarr/src/server"
+	"github.com/davidkuridza/yarr/src/server"
 )
 
 func Start(s *server.Server) {

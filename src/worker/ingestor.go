@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/nkanaev/yarr/src/parser/opml"
-	"github.com/nkanaev/yarr/src/server"
-	"github.com/nkanaev/yarr/src/storage"
-	"github.com/nkanaev/yarr/src/storage/model"
+	"github.com/davidkuridza/yarr/src/parser/opml"
+	"github.com/davidkuridza/yarr/src/server"
+	"github.com/davidkuridza/yarr/src/storage"
+	"github.com/davidkuridza/yarr/src/storage/model"
 )
 
 var (
