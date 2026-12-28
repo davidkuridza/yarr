@@ -1,4 +1,5 @@
 // Atom 1.0 parser
+
 package parser
 
 import (
