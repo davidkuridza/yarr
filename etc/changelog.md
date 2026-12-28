@@ -1,5 +1,6 @@
 # upcoming
 
+- (breaking): the desktop apps are removed.
 - (fix) SQLite database locks leaving items unsaved on refresh (thanks to @vovavili)
 - (fix) Intel macOS command line release containing an Apple Silicon binary
 

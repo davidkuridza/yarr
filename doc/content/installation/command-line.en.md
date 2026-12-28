@@ -6,7 +6,7 @@ weight: 2
 
 ## Download
 
-Download the command line version from the [releases page](https://github.com/nkanaev/yarr/releases/latest). The file name does not contain `_gui`.
+Download the command line version from the [releases page](https://github.com/nkanaev/yarr/releases/latest).
 
 | OS | Architecture | Download |
 |---|---|---|

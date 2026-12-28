@@ -6,7 +6,7 @@ weight: 2
 
 ## 下载
 
-从[发布页面](https://github.com/nkanaev/yarr/releases/latest)下载命令行版本。文件名不包含 `_gui`。
+从[发布页面](https://github.com/nkanaev/yarr/releases/latest)下载命令行版本。
 
 | 操作系统 | 架构 | 下载 |
 |---|---|---|

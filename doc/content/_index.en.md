@@ -1,6 +1,6 @@
 ---
 title: yarr
-description: Web-based feed aggregator for desktop and self-hosted server.
+description: Self-hosted web-based feed aggregator.
 ---
 
 *yarr* (yet another rss reader) is a web-based feed aggregator.
@@ -13,7 +13,7 @@ One small app that runs almost anywhere.
 
 - Cross-platform: Windows, macOS and Linux
 - Single binary with zero dependencies
-- Desktop app or self-hosted server
+- Self-hosted server
 - Responsive web UI for desktop, tablet and mobile
 - Installable as a home-screen web app (PWA)
 - SQLite or Postgres storage

@@ -5,7 +5,6 @@ Prerequisies:
 * Go >= 1.23
 * C Compiler (GCC / Clang / ...)
 * Zig >= 0.14.0 (optional, for cross-compiling CLI versions)
-* binutils (optional, for building Windows GUI version)
 
 Get the source code:
 
@@ -15,12 +14,6 @@ Compile:
 
     # create cli for the host OS/architecture
     make host               # out/yarr
-
-    # create GUI, works only in the target OS
-    make windows_amd64_gui  # out/windows_amd64_gui/yarr.exe
-    make windows_arm64_gui  # out/windows_arm64_gui/yarr.exe
-    make darwin_arm64_gui   # out/darwin_arm64_gui/yarr.app
-    make darwin_amd64_gui   # out/darwin_amd64_gui/yarr.app
 
     # create cli, cross-compiles within any OS/architecture
     make linux_amd64

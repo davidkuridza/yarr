@@ -1,6 +1,6 @@
 ---
 title: yarr
-description: 适用于桌面和自托管服务器的 Web Feed 聚合器。
+description: 适用于自托管服务器的 Web Feed 聚合器。
 ---
 
 *yarr*（yet another rss reader）是一个基于 Web 的 Feed 聚合器。
@@ -13,7 +13,7 @@ description: 适用于桌面和自托管服务器的 Web Feed 聚合器。
 
 - 跨平台：Windows、macOS 和 Linux
 - 无依赖项的单二进制文件
-- 桌面应用或自托管服务器
+- 自托管服务器
 - 适用于桌面、平板和手机的响应式 Web 界面
 - 可作为主屏幕 Web 应用 (PWA) 安装
 - 支持 SQLite 或 PostgreSQL 存储
