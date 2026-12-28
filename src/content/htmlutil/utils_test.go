@@ -50,5 +50,4 @@ func TestTruncateText(t *testing.T) {
 	if have == input {
 		t.Fatalf("BUG: returned full input (%d runes) instead of truncating", len([]rune(input)))
 	}
-
 }

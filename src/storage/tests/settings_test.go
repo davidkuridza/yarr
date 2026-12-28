@@ -22,7 +22,6 @@ func TestSettingsDefaults(t *testing.T) {
 
 func TestUpdateSettings(t *testing.T) {
 	dbtest(t, func(t *testing.T, s storage.Storage) {
-
 		params := model.UpdateSettingsParams{
 			ThemeName:     new("night"),
 			FeedListWidth: new(400),
@@ -67,7 +66,6 @@ func TestGetSettings(t *testing.T) {
 
 func TestSettingsExhaustive(t *testing.T) {
 	dbtest(t, func(t *testing.T, s storage.Storage) {
-
 		settingsType := reflect.TypeFor[model.Settings]()
 		paramsType := reflect.TypeFor[model.UpdateSettingsParams]()
 
