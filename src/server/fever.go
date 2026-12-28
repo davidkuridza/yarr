@@ -60,7 +60,7 @@ func writeFeverJSON(w http.ResponseWriter, data map[string]any, lastRefreshed in
 	writeJSON(w, http.StatusOK, data)
 }
 
-// TODO: remove
+// TODO: remove.
 func getLastRefreshedOnTime(feedStates []model.FeedState) int64 {
 	var lastRefreshed int64
 	for _, state := range feedStates {

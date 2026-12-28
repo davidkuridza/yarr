@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-// taken from github.com/mjibson/goread
+// taken from github.com/mjibson/goread.
 var dateFormats = []string{
 	time.RFC822,  // RSS
 	time.RFC822Z, // RSS

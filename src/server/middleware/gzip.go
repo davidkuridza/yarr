@@ -8,7 +8,7 @@ import (
 	"sync"
 )
 
-// gzipResponseWriter wraps http.ResponseWriter to route writes through gzip.Writer
+// gzipResponseWriter wraps http.ResponseWriter to route writes through gzip.Writer.
 type gzipResponseWriter struct {
 	http.ResponseWriter
 
@@ -19,7 +19,7 @@ func (w gzipResponseWriter) Write(b []byte) (int, error) {
 	return w.Writer.Write(b)
 }
 
-// Pool gzip writers to reduce memory allocations under high traffic
+// Pool gzip writers to reduce memory allocations under high traffic.
 var gzipPool = sync.Pool{
 	New: func() any {
 		return gzip.NewWriter(io.Discard)
