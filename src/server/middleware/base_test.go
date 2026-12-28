@@ -7,6 +7,8 @@ import (
 )
 
 func TestBaseRedirect(t *testing.T) {
+	t.Parallel()
+
 	handler := Base(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	}), "/base")
@@ -24,6 +26,8 @@ func TestBaseRedirect(t *testing.T) {
 }
 
 func TestBaseOutsidePath(t *testing.T) {
+	t.Parallel()
+
 	called := false
 	handler := Base(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		called = true
@@ -42,6 +46,8 @@ func TestBaseOutsidePath(t *testing.T) {
 }
 
 func TestBaseStripPrefix(t *testing.T) {
+	t.Parallel()
+
 	var gotPath string
 	handler := Base(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotPath = r.URL.Path
@@ -57,6 +63,8 @@ func TestBaseStripPrefix(t *testing.T) {
 }
 
 func TestBaseEmpty(t *testing.T) {
+	t.Parallel()
+
 	handler := Base(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	}), "")

@@ -23,6 +23,8 @@ const feedFixture = `<?xml version="1.0"?>
 	</rss>`
 
 func TestAddFeedTitle(t *testing.T) {
+	t.Parallel()
+
 	for _, tc := range []struct {
 		name     string
 		override string
@@ -32,6 +34,8 @@ func TestAddFeedTitle(t *testing.T) {
 		{name: "override", override: "Override Title", want: "Override Title"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			db := newTestDB(t)
 			feedSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Content-Type", "application/rss+xml")
@@ -61,6 +65,8 @@ func TestAddFeedTitle(t *testing.T) {
 }
 
 func TestAddFeedChoices(t *testing.T) {
+	t.Parallel()
+
 	db := newTestDB(t)
 	pageSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html")

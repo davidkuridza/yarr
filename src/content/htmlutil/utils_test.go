@@ -6,6 +6,8 @@ import (
 )
 
 func TestExtractText(t *testing.T) {
+	t.Parallel()
+
 	testcases := [][2]string{
 		{"hello", "<div>hello</div>"},
 		{"hello world", "<div>hello</div> world"},
@@ -29,6 +31,8 @@ func TestExtractText(t *testing.T) {
 }
 
 func TestTruncateText(t *testing.T) {
+	t.Parallel()
+
 	input := "Lorem ipsum — классический текст-«рыба»"
 
 	size := 30

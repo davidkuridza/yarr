@@ -75,6 +75,8 @@ func roundTrip(t *testing.T, middleware Middleware, req *http.Request) *http.Req
 }
 
 func TestUserAgentSetsAndOverwritesHeader(t *testing.T) {
+	t.Parallel()
+
 	var seen string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen = r.Header.Get("User-Agent")
@@ -90,6 +92,8 @@ func TestUserAgentSetsAndOverwritesHeader(t *testing.T) {
 }
 
 func TestConditionalRequestsReadsFromStore(t *testing.T) {
+	t.Parallel()
+
 	store := &memoryStateStore{state: State{ETag: "abc"}}
 
 	req, _ := http.NewRequestWithContext(t.Context(), http.MethodGet, "http://example.com/", nil)
@@ -101,6 +105,8 @@ func TestConditionalRequestsReadsFromStore(t *testing.T) {
 }
 
 func TestConditionalRequestsPassesHeaders(t *testing.T) {
+	t.Parallel()
+
 	store := &memoryStateStore{state: State{ETag: "abc", LastModified: lmodFixture}}
 	req, _ := http.NewRequestWithContext(t.Context(), http.MethodGet, "http://example.com/", nil)
 	seen := roundTrip(t, ConditionalRequests(store), req)
@@ -116,7 +122,11 @@ func TestConditionalRequestsPassesHeaders(t *testing.T) {
 }
 
 func TestConditionalRequestsStoresHeaders(t *testing.T) {
+	t.Parallel()
+
 	t.Run("200 stores response validators", func(t *testing.T) {
+		t.Parallel()
+
 		store := &memoryStateStore{state: State{ETag: "old", LastModified: lmodFixtureUpdated}}
 		req, _ := http.NewRequestWithContext(t.Context(), http.MethodGet, "http://example.com/", nil)
 		res, err := ConditionalRequests(store)(statusResponder(http.StatusOK, validatorHeader("new-etag", lmodFixture))).
@@ -135,6 +145,8 @@ func TestConditionalRequestsStoresHeaders(t *testing.T) {
 }
 
 func TestConditionalRequestsContinuesOnStoreGetError(t *testing.T) {
+	t.Parallel()
+
 	store := &memoryStateStore{
 		state:  State{ETag: "abc"},
 		getErr: errors.New("store unavailable"),
@@ -152,6 +164,8 @@ func TestConditionalRequestsContinuesOnStoreGetError(t *testing.T) {
 }
 
 func TestConditionalRequestsContinuesOnStorePutError(t *testing.T) {
+	t.Parallel()
+
 	store := &memoryStateStore{putErr: errors.New("store write failed")}
 	req, _ := http.NewRequestWithContext(t.Context(), http.MethodGet, "http://example.com/", nil)
 	res, err := ConditionalRequests(store)(statusResponder(http.StatusOK, validatorHeader("etag", ""))).

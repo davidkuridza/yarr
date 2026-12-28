@@ -3,6 +3,8 @@ package silo
 import "testing"
 
 func TestYoutubeIframe(t *testing.T) {
+	t.Parallel()
+
 	links := []string{
 		"https://www.youtube.com/watch?v=dQw4w9WgXcQ",
 		"https://youtu.be/dQw4w9WgXcQ",
@@ -20,6 +22,8 @@ func TestYoutubeIframe(t *testing.T) {
 }
 
 func TestVimeoIframe(t *testing.T) {
+	t.Parallel()
+
 	links := []string{
 		"https://vimeo.com/channels/staffpicks/526381128",
 		"https://vimeo.com/526381128",

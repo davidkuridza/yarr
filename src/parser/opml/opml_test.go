@@ -6,6 +6,8 @@ import (
 )
 
 func TestOPML(t *testing.T) {
+	t.Parallel()
+
 	have := (Folder{
 		Title: "",
 		Feeds: []Feed{

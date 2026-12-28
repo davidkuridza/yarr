@@ -36,6 +36,8 @@ func newTestServer(t *testing.T, sched FeedScheduler) http.Handler {
 }
 
 func TestSchedulerStatus(t *testing.T) {
+	t.Parallel()
+
 	sched := &fakeScheduler{pending: 3}
 	handler := newTestServer(t, sched)
 
@@ -59,6 +61,8 @@ func TestSchedulerStatus(t *testing.T) {
 }
 
 func TestSchedulerRefreshFeeds(t *testing.T) {
+	t.Parallel()
+
 	sched := &fakeScheduler{}
 	handler := newTestServer(t, sched)
 
@@ -75,6 +79,8 @@ func TestSchedulerRefreshFeeds(t *testing.T) {
 }
 
 func TestSchedulerSetRefreshRate(t *testing.T) {
+	t.Parallel()
+
 	sched := &fakeScheduler{}
 	handler := newTestServer(t, sched)
 
@@ -93,6 +99,8 @@ func TestSchedulerSetRefreshRate(t *testing.T) {
 }
 
 func TestSchedulerDisabled(t *testing.T) {
+	t.Parallel()
+
 	handler := newTestServer(t, nil)
 
 	recorder := httptest.NewRecorder()

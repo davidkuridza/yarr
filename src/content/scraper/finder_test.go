@@ -8,6 +8,8 @@ import (
 const base = "http://example.com"
 
 func TestFindFeedsInvalidHTML(t *testing.T) {
+	t.Parallel()
+
 	x := `some nonsense`
 	r := FindFeeds(x, base)
 	if len(r) != 0 {
@@ -16,6 +18,8 @@ func TestFindFeedsInvalidHTML(t *testing.T) {
 }
 
 func TestFindFeedsLinks(t *testing.T) {
+	t.Parallel()
+
 	x := `
 		<!DOCTYPE html>
 		<html lang="en">
@@ -48,6 +52,8 @@ func TestFindFeedsLinks(t *testing.T) {
 }
 
 func TestFindFeedsGuess(t *testing.T) {
+	t.Parallel()
+
 	body := `
 		<!DOCTYPE html>
 		<html lang="en">
@@ -75,6 +81,8 @@ func TestFindFeedsGuess(t *testing.T) {
 }
 
 func TestFindFeedsYouTubeOGTitle(t *testing.T) {
+	t.Parallel()
+
 	body := `
 		<!DOCTYPE html>
 		<html lang="en">
@@ -103,6 +111,8 @@ func TestFindFeedsYouTubeOGTitle(t *testing.T) {
 }
 
 func TestFindFeedsYouTubeNoOGTitle(t *testing.T) {
+	t.Parallel()
+
 	body := `
 		<!DOCTYPE html>
 		<html lang="en">
@@ -130,6 +140,8 @@ func TestFindFeedsYouTubeNoOGTitle(t *testing.T) {
 }
 
 func TestFindFeedsYouTubeNoChannelID(t *testing.T) {
+	t.Parallel()
+
 	body := `
 		<!DOCTYPE html>
 		<html lang="en">
@@ -153,6 +165,8 @@ func TestFindFeedsYouTubeNoChannelID(t *testing.T) {
 }
 
 func TestFindFeedsNonYouTube(t *testing.T) {
+	t.Parallel()
+
 	body := `
 		<!DOCTYPE html>
 		<html lang="en">
@@ -176,6 +190,8 @@ func TestFindFeedsNonYouTube(t *testing.T) {
 }
 
 func TestFindIcons(t *testing.T) {
+	t.Parallel()
+
 	body := `
 		<!DOCTYPE html>
 		<html lang="en">

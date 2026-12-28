@@ -8,6 +8,8 @@ import (
 )
 
 func TestParse(t *testing.T) {
+	t.Parallel()
+
 	have, _ := Parse(strings.NewReader(`
 		<?xml version="1.0" encoding="UTF-8"?>
 		<opml version="1.1">
@@ -59,6 +61,8 @@ func TestParse(t *testing.T) {
 }
 
 func TestParseFallback(t *testing.T) {
+	t.Parallel()
+
 	// as reported in https://github.com/nkanaev/yarr/pull/56
 	// the feed below comes without `outline[text]` & `outline[type=rss]` attributes
 	have, _ := Parse(strings.NewReader(`
@@ -94,6 +98,8 @@ func TestParseFallback(t *testing.T) {
 }
 
 func TestParseWithEncoding(t *testing.T) {
+	t.Parallel()
+
 	file, err := os.Open("sample_win1251.xml")
 	if err != nil {
 		t.Fatal(err)

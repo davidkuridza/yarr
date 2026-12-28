@@ -31,6 +31,8 @@ func (s *recordingStorage) CreateItems(items []model.Item) bool {
 }
 
 func TestSQLiteRefreshETags(t *testing.T) {
+	t.Parallel()
+
 	if os.Getenv("YARR_STRESS") != "1" {
 		t.Skip("set YARR_STRESS=1 to run the concurrent feed refresh reproducer")
 	}

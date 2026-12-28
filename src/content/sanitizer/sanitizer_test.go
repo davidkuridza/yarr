@@ -19,6 +19,8 @@ func readFixture(t *testing.T, path string) string {
 }
 
 func TestSanitizeTestData(t *testing.T) {
+	t.Parallel()
+
 	files, err := filepath.Glob("testdata/*.in.html")
 	if err != nil {
 		t.Fatal(err)
@@ -27,6 +29,8 @@ func TestSanitizeTestData(t *testing.T) {
 	for _, file := range files {
 		name := strings.TrimSuffix(filepath.Base(file), ".in.html")
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
 			raw := readFixture(t, file)
 			want := readFixture(t, filepath.Join("testdata", name+".out.html"))
 			have := Sanitize(baseURL, raw)

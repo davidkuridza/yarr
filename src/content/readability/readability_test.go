@@ -8,6 +8,8 @@ import (
 )
 
 func TestExtractContent(t *testing.T) {
+	t.Parallel()
+
 	files, err := filepath.Glob("testdata/*.html")
 	if err != nil {
 		t.Fatal(err)
@@ -20,6 +22,8 @@ func TestExtractContent(t *testing.T) {
 		}
 
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
 			raw, err := os.ReadFile(file)
 			if err != nil {
 				t.Fatal(err)

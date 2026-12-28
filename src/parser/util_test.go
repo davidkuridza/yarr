@@ -8,6 +8,8 @@ import (
 )
 
 func TestSafeXMLReader(t *testing.T) {
+	t.Parallel()
+
 	var f io.Reader
 	want := []byte("привет мир")
 	f = bytes.NewReader(want)
@@ -23,6 +25,8 @@ func TestSafeXMLReader(t *testing.T) {
 }
 
 func TestSafeXMLReaderRemoveUnwantedRunes(t *testing.T) {
+	t.Parallel()
+
 	var f io.Reader
 	input := []byte("\aпривет \x0cмир\ufffe\uffff")
 	want := []byte("привет мир")
@@ -39,6 +43,8 @@ func TestSafeXMLReaderRemoveUnwantedRunes(t *testing.T) {
 }
 
 func TestSafeXMLReaderPartial1(t *testing.T) {
+	t.Parallel()
+
 	var f io.Reader
 	input := []byte("\aпривет \x0cмир\ufffe\uffff")
 	want := []byte("привет мир")
@@ -64,6 +70,8 @@ func TestSafeXMLReaderPartial1(t *testing.T) {
 }
 
 func TestSafeXMLReaderPartial2(t *testing.T) {
+	t.Parallel()
+
 	var f io.Reader
 	input := []byte("привет\a\a\a\a\a")
 	f = bytes.NewReader(input)

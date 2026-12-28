@@ -154,6 +154,8 @@ func getItemGuids(items []model.Item) []string {
 }
 
 func TestListItems(t *testing.T) {
+	t.Parallel()
+
 	dbtest(t, func(t *testing.T, db storage.Storage) {
 		scope := testItemsSetup(db)
 
@@ -235,6 +237,8 @@ func TestListItems(t *testing.T) {
 }
 
 func TestListItemsPaginated(t *testing.T) {
+	t.Parallel()
+
 	dbtest(t, func(t *testing.T, db storage.Storage) {
 		testItemsSetup(db)
 
@@ -282,6 +286,8 @@ func TestListItemsPaginated(t *testing.T) {
 }
 
 func TestMarkAllItemsRead(t *testing.T) {
+	t.Parallel()
+
 	read := model.READ
 	dbtest(t, func(t *testing.T, db storage.Storage) {
 		testItemsSetup(db)
@@ -300,6 +306,8 @@ func TestMarkAllItemsRead(t *testing.T) {
 }
 
 func TestMarkItemsReadByFolder(t *testing.T) {
+	t.Parallel()
+
 	read := model.READ
 	dbtest(t, func(t *testing.T, db storage.Storage) {
 		scope := testItemsSetup(db)
@@ -318,6 +326,8 @@ func TestMarkItemsReadByFolder(t *testing.T) {
 }
 
 func TestMarkItemsReadByFeed(t *testing.T) {
+	t.Parallel()
+
 	read := model.READ
 	dbtest(t, func(t *testing.T, db storage.Storage) {
 		scope := testItemsSetup(db)
@@ -339,6 +349,8 @@ func TestDeleteOldItems(t *testing.T) {
 	t.Parallel()
 
 	t.Run("keeps at least 50 items", func(t *testing.T) {
+		t.Parallel()
+
 		dbtest(t, func(t *testing.T, db storage.Storage) {
 			synctest.Test(t, func(t *testing.T) {
 				feed := db.CreateFeed(model.CreateFeedParams{Title: "f", FeedLink: "http://f.xml"})
@@ -363,6 +375,8 @@ func TestDeleteOldItems(t *testing.T) {
 	})
 
 	t.Run("keeps all less than 90 days old", func(t *testing.T) {
+		t.Parallel()
+
 		dbtest(t, func(t *testing.T, db storage.Storage) {
 			synctest.Test(t, func(t *testing.T) {
 				feed := db.CreateFeed(model.CreateFeedParams{Title: "f", FeedLink: "http://f.xml"})
@@ -388,6 +402,8 @@ func TestDeleteOldItems(t *testing.T) {
 	})
 
 	t.Run("keeps starred", func(t *testing.T) {
+		t.Parallel()
+
 		dbtest(t, func(t *testing.T, db storage.Storage) {
 			synctest.Test(t, func(t *testing.T) {
 				feed := db.CreateFeed(model.CreateFeedParams{Title: "f", FeedLink: "http://f.xml"})
@@ -425,6 +441,8 @@ func TestDeleteOldItems(t *testing.T) {
 }
 
 func TestCountItems(t *testing.T) {
+	t.Parallel()
+
 	dbtest(t, func(t *testing.T, db storage.Storage) {
 		if count := db.CountItems(); count != 0 {
 			t.Errorf("expected 0, got %d", count)
@@ -444,6 +462,8 @@ func TestCountItems(t *testing.T) {
 }
 
 func TestSearch(t *testing.T) {
+	t.Parallel()
+
 	// TODO: the test is only sqlite3-specific
 	dbtest(t, func(t *testing.T, db storage.Storage) {
 		feed := db.CreateFeed(model.CreateFeedParams{Title: "f", FeedLink: "http://f.xml"})

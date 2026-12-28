@@ -3,6 +3,8 @@ package model
 import "testing"
 
 func TestSettingsSet(t *testing.T) {
+	t.Parallel()
+
 	s := SettingsDefault()
 
 	if err := s.Set("theme_name", []byte(`"night"`)); err != nil {

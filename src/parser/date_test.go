@@ -3,6 +3,8 @@ package parser
 import "testing"
 
 func TestDateParseNamedZoneOffset(t *testing.T) {
+	t.Parallel()
+
 	cases := []struct {
 		in       string
 		wantUnix int64

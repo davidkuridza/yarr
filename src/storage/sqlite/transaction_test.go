@@ -9,6 +9,8 @@ import (
 )
 
 func TestBeginReservesWriter(t *testing.T) {
+	t.Parallel()
+
 	s, err := New(filepath.Join(t.TempDir(), "yarr.db"))
 	if err != nil {
 		t.Fatal(err)

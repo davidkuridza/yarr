@@ -7,6 +7,8 @@ import (
 )
 
 func TestResolveDuratoin(t *testing.T) {
+	t.Parallel()
+
 	for _, tc := range [...]struct {
 		raw      string
 		expected time.Duration
@@ -20,6 +22,8 @@ func TestResolveDuratoin(t *testing.T) {
 		{raw: "-5s", error: true},
 	} {
 		t.Run(tc.raw, func(t *testing.T) {
+			t.Parallel()
+
 			got, err := resolveDuration(tc.raw)
 			if tc.error {
 				if err == nil {
@@ -38,6 +42,8 @@ func TestResolveDuratoin(t *testing.T) {
 }
 
 func TestPasswordFromAuthfile(t *testing.T) {
+	t.Parallel()
+
 	for _, tc := range [...]struct {
 		authfile         string
 		expectedUsername string
@@ -70,6 +76,8 @@ func TestPasswordFromAuthfile(t *testing.T) {
 		},
 	} {
 		t.Run(tc.authfile, func(t *testing.T) {
+			t.Parallel()
+
 			username, password, err := parseAuthfile(strings.NewReader(tc.authfile))
 			if tc.expectedUsername != username {
 				t.Errorf("expected username %q, got %q", tc.expectedUsername, username)
@@ -87,6 +95,8 @@ func TestPasswordFromAuthfile(t *testing.T) {
 }
 
 func TestRedactDB(t *testing.T) {
+	t.Parallel()
+
 	for raw, want := range map[string]string{
 		"/data/yarr.db": "/data/yarr.db",
 		"postgres://user:secret@db:5432/yarr?sslmode=disable": "postgres://user:xxxxx@db:5432/yarr?sslmode=disable",

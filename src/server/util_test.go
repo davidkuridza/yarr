@@ -3,6 +3,8 @@ package server
 import "testing"
 
 func TestIsInternalFromURL(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		url      string
 		expected bool

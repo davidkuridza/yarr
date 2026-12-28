@@ -44,6 +44,8 @@ func buildTransport(t *testing.T, builder *ClientBuilder) *http.Transport {
 }
 
 func TestNewBuilderUsesDefaults(t *testing.T) {
+	t.Parallel()
+
 	wantTransport := DefaultTransport()
 	wantTimeout := DefaultTimeout()
 	client := NewBuilder().Build()
@@ -92,6 +94,8 @@ func TestNewBuilderUsesDefaults(t *testing.T) {
 }
 
 func TestBuildPassesThroughTransport(t *testing.T) {
+	t.Parallel()
+
 	custom := DefaultTransport()
 	custom.MaxIdleConns = 10
 	custom.MaxIdleConnsPerHost = 3
@@ -115,12 +119,16 @@ func TestBuildPassesThroughTransport(t *testing.T) {
 }
 
 func TestBuildWithoutMiddleware(t *testing.T) {
+	t.Parallel()
+
 	if _, ok := NewBuilder().Build().Transport.(*http.Transport); !ok {
 		t.Fatalf("Transport = %T; want *http.Transport with no middleware", NewBuilder().Build().Transport)
 	}
 }
 
 func TestMiddlewareFirstRegisteredIsOutermost(t *testing.T) {
+	t.Parallel()
+
 	var order []string
 
 	recording := func(name string, order *[]string) Middleware {
@@ -149,6 +157,8 @@ func TestMiddlewareFirstRegisteredIsOutermost(t *testing.T) {
 }
 
 func TestBuildReturnsIndependentClients(t *testing.T) {
+	t.Parallel()
+
 	builder := NewBuilder()
 	first := builder.Build()
 	second := builder.Build()

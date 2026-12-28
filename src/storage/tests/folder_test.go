@@ -8,6 +8,8 @@ import (
 )
 
 func TestCreateFolder(t *testing.T) {
+	t.Parallel()
+
 	dbtest(t, func(t *testing.T, db storage.Storage) {
 		folder := db.CreateFolder("test-folder")
 		if folder == nil || folder.Id == 0 {
@@ -34,6 +36,8 @@ func TestCreateFolder(t *testing.T) {
 }
 
 func TestDeleteFolder(t *testing.T) {
+	t.Parallel()
+
 	dbtest(t, func(t *testing.T, db storage.Storage) {
 		// delete non-existent returns true (err == nil)
 		if !db.DeleteFolder(99999) {
@@ -57,7 +61,10 @@ func TestDeleteFolder(t *testing.T) {
 	})
 }
 
+//nolint:paralleltest // the subtests are ordered steps on one folder
 func TestUpdateFolder(t *testing.T) {
+	t.Parallel()
+
 	dbtest(t, func(t *testing.T, db storage.Storage) {
 		folder := db.CreateFolder("old title")
 		if folder.IsExpanded != true {

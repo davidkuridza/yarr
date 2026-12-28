@@ -10,6 +10,8 @@ import (
 )
 
 func TestSettingsDefaults(t *testing.T) {
+	t.Parallel()
+
 	dbtest(t, func(t *testing.T, s storage.Storage) {
 		settings := s.GetSettings()
 		defaults := model.SettingsDefault()
@@ -21,6 +23,8 @@ func TestSettingsDefaults(t *testing.T) {
 }
 
 func TestUpdateSettings(t *testing.T) {
+	t.Parallel()
+
 	dbtest(t, func(t *testing.T, s storage.Storage) {
 		params := model.UpdateSettingsParams{
 			ThemeName:     new("night"),
@@ -51,6 +55,8 @@ func TestUpdateSettings(t *testing.T) {
 }
 
 func TestGetSettings(t *testing.T) {
+	t.Parallel()
+
 	dbtest(t, func(t *testing.T, s storage.Storage) {
 		s.UpdateSettings(model.UpdateSettingsParams{Language: new("fr")})
 
@@ -65,6 +71,8 @@ func TestGetSettings(t *testing.T) {
 }
 
 func TestSettingsExhaustive(t *testing.T) {
+	t.Parallel()
+
 	dbtest(t, func(t *testing.T, s storage.Storage) {
 		settingsType := reflect.TypeFor[model.Settings]()
 		paramsType := reflect.TypeFor[model.UpdateSettingsParams]()

@@ -9,6 +9,8 @@ import (
 )
 
 func TestCreateFeed(t *testing.T) {
+	t.Parallel()
+
 	dbtest(t, func(t *testing.T, db storage.Storage) {
 		feed1 := db.CreateFeed(model.CreateFeedParams{Title: "title", Link: "http://example.com", FeedLink: "http://example.com/feed.xml"})
 		if feed1 == nil || feed1.Id == 0 {
@@ -22,6 +24,8 @@ func TestCreateFeed(t *testing.T) {
 }
 
 func TestCreateFeedSameLink(t *testing.T) {
+	t.Parallel()
+
 	dbtest(t, func(t *testing.T, db storage.Storage) {
 		feed1 := db.CreateFeed(model.CreateFeedParams{Title: "title", FeedLink: "http://example1.com/feed.xml"})
 		if feed1 == nil || feed1.Id == 0 {
@@ -40,6 +44,8 @@ func TestCreateFeedSameLink(t *testing.T) {
 }
 
 func TestReadFeed(t *testing.T) {
+	t.Parallel()
+
 	dbtest(t, func(t *testing.T, db storage.Storage) {
 		if db.GetFeed(100500) != nil {
 			t.Fatal("cannot get nonexistent feed")
@@ -55,6 +61,8 @@ func TestReadFeed(t *testing.T) {
 }
 
 func TestUpdateFeed(t *testing.T) {
+	t.Parallel()
+
 	dbtest(t, func(t *testing.T, db storage.Storage) {
 		feed1 := db.CreateFeed(model.CreateFeedParams{Title: "feed 1", Link: "http://example1.com", FeedLink: "http://example1.com/feed.xml"})
 		folder := db.CreateFolder("test")
@@ -83,6 +91,8 @@ func TestUpdateFeed(t *testing.T) {
 }
 
 func TestFeedStats(t *testing.T) {
+	t.Parallel()
+
 	dbtest(t, func(t *testing.T, db storage.Storage) {
 		// empty
 		stats := db.FeedStats()
@@ -138,6 +148,8 @@ func TestFeedStats(t *testing.T) {
 }
 
 func TestDeleteFeed(t *testing.T) {
+	t.Parallel()
+
 	dbtest(t, func(t *testing.T, db storage.Storage) {
 		feed1 := db.CreateFeed(model.CreateFeedParams{Title: "title", Link: "http://example.com", FeedLink: "http://example.com/feed.xml"})
 

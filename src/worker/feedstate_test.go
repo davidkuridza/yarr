@@ -21,6 +21,8 @@ func newTestDB(t *testing.T) storage.Storage {
 }
 
 func TestFeedStateStoreGet(t *testing.T) {
+	t.Parallel()
+
 	db := newTestDB(t)
 	feed := db.CreateFeed(model.CreateFeedParams{Title: "Test", FeedLink: "http://example.com"})
 	lmod := "Wed, 04 Mar 2026 05:06:07 GMT"
@@ -39,6 +41,8 @@ func TestFeedStateStoreGet(t *testing.T) {
 }
 
 func TestFeedStateStoreGetMissingState(t *testing.T) {
+	t.Parallel()
+
 	db := newTestDB(t)
 	feed := db.CreateFeed(model.CreateFeedParams{Title: "Test", FeedLink: "http://example.com"})
 
@@ -52,6 +56,8 @@ func TestFeedStateStoreGetMissingState(t *testing.T) {
 }
 
 func TestFeedStateStoreMissingFeedID(t *testing.T) {
+	t.Parallel()
+
 	store := NewFeedStateStore(newTestDB(t))
 	if _, err := store.Get(context.Background()); err == nil {
 		t.Error("Get: expected error without a feed id in context")
@@ -62,6 +68,8 @@ func TestFeedStateStoreMissingFeedID(t *testing.T) {
 }
 
 func TestFeedStateStorePut(t *testing.T) {
+	t.Parallel()
+
 	db := newTestDB(t)
 	feed := db.CreateFeed(model.CreateFeedParams{Title: "Test", FeedLink: "http://example.com"})
 

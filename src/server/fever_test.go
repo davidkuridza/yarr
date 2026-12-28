@@ -64,6 +64,8 @@ func (f *feverTest) mark(form url.Values) *httptest.ResponseRecorder {
 }
 
 func TestFeverMarkFeedInvalidAs(t *testing.T) {
+	t.Parallel()
+
 	f := newFeverTest(t)
 
 	rec := f.mark(url.Values{"mark": {"feed"}, "as": {"unread"}, "id": {"1"}})
@@ -77,6 +79,8 @@ func TestFeverMarkFeedInvalidAs(t *testing.T) {
 }
 
 func TestFeverMarkGroupInvalidAs(t *testing.T) {
+	t.Parallel()
+
 	f := newFeverTest(t)
 
 	rec := f.mark(url.Values{"mark": {"group"}, "as": {"unread"}, "id": {"0"}})
@@ -90,9 +94,13 @@ func TestFeverMarkGroupInvalidAs(t *testing.T) {
 }
 
 func TestFeverMarkInvalidAsValues(t *testing.T) {
+	t.Parallel()
+
 	for _, mark := range []string{"feed", "group"} {
 		for _, as := range []string{"unread", "saved", "unsaved", ""} {
 			t.Run(mark+"/"+as, func(t *testing.T) {
+				t.Parallel()
+
 				f := newFeverTest(t)
 
 				rec := f.mark(url.Values{"mark": {mark}, "as": {as}, "id": {"1"}})
@@ -109,6 +117,8 @@ func TestFeverMarkInvalidAsValues(t *testing.T) {
 }
 
 func TestFeverMarkFeedRead(t *testing.T) {
+	t.Parallel()
+
 	f := newFeverTest(t)
 
 	rec := f.mark(url.Values{"mark": {"feed"}, "as": {"read"}, "id": {"7"}})
@@ -125,6 +135,8 @@ func TestFeverMarkFeedRead(t *testing.T) {
 }
 
 func TestFeverMarkGroupRead(t *testing.T) {
+	t.Parallel()
+
 	f := newFeverTest(t)
 
 	rec := f.mark(url.Values{"mark": {"group"}, "as": {"read"}, "id": {"3"}})
@@ -141,6 +153,8 @@ func TestFeverMarkGroupRead(t *testing.T) {
 }
 
 func TestFeverMarkGroupReadAll(t *testing.T) {
+	t.Parallel()
+
 	f := newFeverTest(t)
 
 	rec := f.mark(url.Values{"mark": {"group"}, "as": {"read"}, "id": {"0"}})
@@ -157,8 +171,12 @@ func TestFeverMarkGroupReadAll(t *testing.T) {
 }
 
 func TestFeverMarkBefore(t *testing.T) {
+	t.Parallel()
+
 	for _, mark := range []string{"feed", "group"} {
 		t.Run(mark, func(t *testing.T) {
+			t.Parallel()
+
 			f := newFeverTest(t)
 
 			rec := f.mark(url.Values{
@@ -183,8 +201,12 @@ func TestFeverMarkBefore(t *testing.T) {
 }
 
 func TestFeverMarkNoBefore(t *testing.T) {
+	t.Parallel()
+
 	for _, before := range []string{"0", "abc", ""} {
 		t.Run(before, func(t *testing.T) {
+			t.Parallel()
+
 			f := newFeverTest(t)
 
 			rec := f.mark(url.Values{
@@ -208,6 +230,8 @@ func TestFeverMarkNoBefore(t *testing.T) {
 }
 
 func TestFeverMarkItem(t *testing.T) {
+	t.Parallel()
+
 	cases := map[string]model.ItemStatus{
 		"read":    model.READ,
 		"unread":  model.UNREAD,
@@ -216,6 +240,8 @@ func TestFeverMarkItem(t *testing.T) {
 	}
 	for as, want := range cases {
 		t.Run(as, func(t *testing.T) {
+			t.Parallel()
+
 			f := newFeverTest(t)
 
 			rec := f.mark(url.Values{"mark": {"item"}, "as": {as}, "id": {"42"}})
@@ -237,6 +263,8 @@ func TestFeverMarkItem(t *testing.T) {
 }
 
 func TestFeverMarkItemInvalidAs(t *testing.T) {
+	t.Parallel()
+
 	f := newFeverTest(t)
 
 	rec := f.mark(url.Values{"mark": {"item"}, "as": {"bogus"}, "id": {"42"}})
@@ -250,6 +278,8 @@ func TestFeverMarkItemInvalidAs(t *testing.T) {
 }
 
 func TestFeverMarkUnknownMark(t *testing.T) {
+	t.Parallel()
+
 	f := newFeverTest(t)
 
 	rec := f.mark(url.Values{"mark": {"foo"}, "as": {"read"}, "id": {"1"}})
@@ -263,6 +293,8 @@ func TestFeverMarkUnknownMark(t *testing.T) {
 }
 
 func TestFeverMarkInvalidID(t *testing.T) {
+	t.Parallel()
+
 	f := newFeverTest(t)
 
 	rec := f.mark(url.Values{"mark": {"group"}, "as": {"read"}, "id": {"abc"}})
@@ -276,6 +308,8 @@ func TestFeverMarkInvalidID(t *testing.T) {
 }
 
 func TestFeverMultipartForm(t *testing.T) {
+	t.Parallel()
+
 	f := newFeverTest(t)
 
 	var body bytes.Buffer

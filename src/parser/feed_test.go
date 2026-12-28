@@ -12,6 +12,8 @@ import (
 )
 
 func TestSniff(t *testing.T) {
+	t.Parallel()
+
 	testcases := []struct {
 		input string
 		want  feedProbe
@@ -64,6 +66,8 @@ func TestSniff(t *testing.T) {
 }
 
 func TestParseCleanIllegalCharsInUTF8(t *testing.T) {
+	t.Parallel()
+
 	data := `
 		<?xml version="1.0" encoding="UTF-8"?>
 		<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
@@ -84,6 +88,8 @@ func TestParseCleanIllegalCharsInUTF8(t *testing.T) {
 }
 
 func TestParseCleanIllegalCharsInNonUTF8(t *testing.T) {
+	t.Parallel()
+
 	// echo привет | iconv -f utf8 -t cp1251 | hexdump -C
 	data := `
 		<?xml version="1.0" encoding="windows-1251"?>
@@ -111,6 +117,8 @@ func TestParseCleanIllegalCharsInNonUTF8(t *testing.T) {
 // *Feed (exposed as the `feed` variable). The subtest name is the fixture path
 // relative to "fixtures", e.g. "rss/basic.xml".
 func TestParseCases(t *testing.T) {
+	t.Parallel()
+
 	const root = "fixtures"
 	var files []string
 	err := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
@@ -138,6 +146,8 @@ func TestParseCases(t *testing.T) {
 	for _, f := range files {
 		name := strings.TrimPrefix(filepath.ToSlash(f), root+"/")
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
 			synctest.Test(t, func(t *testing.T) {
 				runTestCaseFile(t, f)
 			})
@@ -225,6 +235,8 @@ func extractAssertions(comment string) []string {
 }
 
 func TestParseAndFixBadURLKeepsFeed(t *testing.T) {
+	t.Parallel()
+
 	const rss = `<?xml version="1.0"?><rss version="2.0"><channel><title>t</title>` +
 		`<link>http://example.com/</link>` +
 		`<item><title>bad</title><link>http://example.com/%zz</link></item>` +

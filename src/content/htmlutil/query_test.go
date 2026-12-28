@@ -8,6 +8,8 @@ import (
 )
 
 func TestQuery(t *testing.T) {
+	t.Parallel()
+
 	node, _ := html.Parse(strings.NewReader(`
 		<!DOCTYPE html>
 		<html lang="en">
@@ -32,6 +34,8 @@ func TestQuery(t *testing.T) {
 }
 
 func TestQueryMulti(t *testing.T) {
+	t.Parallel()
+
 	node, _ := html.Parse(strings.NewReader(`
 		<!DOCTYPE html>
 		<html lang="en">
@@ -62,6 +66,8 @@ func TestQueryMulti(t *testing.T) {
 }
 
 func TestClosest(t *testing.T) {
+	t.Parallel()
+
 	html, _ := html.Parse(strings.NewReader(`
 		<!DOCTYPE html>
 		<html lang="en">

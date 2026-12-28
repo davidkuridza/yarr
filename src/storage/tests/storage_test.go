@@ -16,7 +16,6 @@ import (
 )
 
 func dbtest(t *testing.T, testcase func(t *testing.T, db storage.Storage)) {
-	t.Parallel()
 	testurls := map[string]string{
 		"sqlite": ":memory:",
 	}

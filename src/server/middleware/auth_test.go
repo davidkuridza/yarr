@@ -14,6 +14,8 @@ func authCookieValue(username, password string, issued time.Time) string {
 }
 
 func TestStringsEqual(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		p1, p2 string
 		equal  bool
@@ -30,6 +32,8 @@ func TestStringsEqual(t *testing.T) {
 }
 
 func TestNewAuthCookie(t *testing.T) {
+	t.Parallel()
+
 	username, password, basepath := "user", "pass", "/base"
 	issued := time.Unix(time.Now().Unix(), 0)
 	cookie := newAuthCookie(username, password, basepath, issued)
@@ -58,6 +62,8 @@ func TestNewAuthCookie(t *testing.T) {
 }
 
 func TestIsAuthenticated(t *testing.T) {
+	t.Parallel()
+
 	username, password := "user", "pass"
 	now := time.Now()
 	cookie := func(value string) *http.Request {
@@ -87,6 +93,8 @@ func TestIsAuthenticated(t *testing.T) {
 }
 
 func TestLocalAuth(t *testing.T) {
+	t.Parallel()
+
 	username, password := "user", "pass"
 	handler := LocalAuth(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
@@ -116,6 +124,8 @@ func TestLocalAuth(t *testing.T) {
 }
 
 func TestLocalAuthRefreshesCookie(t *testing.T) {
+	t.Parallel()
+
 	username, password, basepath := "user", "pass", "/base"
 	handler := LocalAuth(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
@@ -131,6 +141,8 @@ func TestLocalAuthRefreshesCookie(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
 			req := httptest.NewRequestWithContext(t.Context(), "GET", "/", nil)
 			req.AddCookie(&http.Cookie{Name: authCookieName, Value: authCookieValue(username, password, test.issued)})
 			rec := httptest.NewRecorder()

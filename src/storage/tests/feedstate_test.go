@@ -9,6 +9,8 @@ import (
 )
 
 func TestUpdateFeedState_Full(t *testing.T) {
+	t.Parallel()
+
 	dbtest(t, func(t *testing.T, s storage.Storage) {
 		f := s.CreateFeed(model.CreateFeedParams{Title: "Test", FeedLink: "http://example.com"})
 
@@ -53,6 +55,8 @@ func TestUpdateFeedState_Full(t *testing.T) {
 }
 
 func TestUpdateFeedState_Partial(t *testing.T) {
+	t.Parallel()
+
 	dbtest(t, func(t *testing.T, s storage.Storage) {
 		f := s.CreateFeed(model.CreateFeedParams{Title: "Test", FeedLink: "http://example.com"})
 		etag := "v1"
@@ -82,6 +86,8 @@ func TestUpdateFeedState_Partial(t *testing.T) {
 }
 
 func TestUpdateFeedState_ClearError(t *testing.T) {
+	t.Parallel()
+
 	dbtest(t, func(t *testing.T, s storage.Storage) {
 		f := s.CreateFeed(model.CreateFeedParams{Title: "Test", FeedLink: "http://example.com"})
 		errMsg := "error"
@@ -108,6 +114,8 @@ func TestUpdateFeedState_ClearError(t *testing.T) {
 }
 
 func TestListFeedStates(t *testing.T) {
+	t.Parallel()
+
 	dbtest(t, func(t *testing.T, s storage.Storage) {
 		f1 := s.CreateFeed(model.CreateFeedParams{Title: "F1", FeedLink: "L1"})
 		f2 := s.CreateFeed(model.CreateFeedParams{Title: "F2", FeedLink: "L2"})

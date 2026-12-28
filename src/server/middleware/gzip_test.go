@@ -9,6 +9,8 @@ import (
 )
 
 func TestGzipPassThrough(t *testing.T) {
+	t.Parallel()
+
 	payload := "hello world"
 	handler := Gzip(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, payload)
@@ -27,6 +29,8 @@ func TestGzipPassThrough(t *testing.T) {
 }
 
 func TestGzipCompressed(t *testing.T) {
+	t.Parallel()
+
 	payload := "hello world"
 	handler := Gzip(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, payload)

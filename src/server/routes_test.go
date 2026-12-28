@@ -33,6 +33,8 @@ func testServer() *Server {
 }
 
 func TestStatic(t *testing.T) {
+	t.Parallel()
+
 	handler := testServer().Handler()
 	url := "/static/bundle.js"
 
@@ -45,6 +47,8 @@ func TestStatic(t *testing.T) {
 }
 
 func TestStaticWithBase(t *testing.T) {
+	t.Parallel()
+
 	server := testServer()
 	server.BasePath = "/sub"
 
@@ -60,6 +64,8 @@ func TestStaticWithBase(t *testing.T) {
 }
 
 func TestStaticBanTemplates(t *testing.T) {
+	t.Parallel()
+
 	server := testServer()
 	handler := server.Handler()
 	url := "/static/login.html"
@@ -73,6 +79,8 @@ func TestStaticBanTemplates(t *testing.T) {
 }
 
 func TestIndexGzipped(t *testing.T) {
+	t.Parallel()
+
 	log.SetOutput(io.Discard)
 	log.SetOutput(os.Stderr)
 	handler := testServer().Handler()
@@ -95,6 +103,8 @@ func TestIndexGzipped(t *testing.T) {
 }
 
 func TestIndexSettingsWhenUnauthenticated(t *testing.T) {
+	t.Parallel()
+
 	server := testServer()
 	local, ok := server.Storage.(*localStorage)
 	if !ok {
@@ -129,6 +139,8 @@ func TestIndexSettingsWhenUnauthenticated(t *testing.T) {
 }
 
 func TestIndexSettingsWhenAuthenticated(t *testing.T) {
+	t.Parallel()
+
 	server := testServer()
 	local, ok := server.Storage.(*localStorage)
 	if !ok {
@@ -190,6 +202,8 @@ func feedCreateRequest(t *testing.T, handler http.Handler) *httptest.ResponseRec
 }
 
 func TestFeedCreateSuccess(t *testing.T) {
+	t.Parallel()
+
 	log.SetOutput(io.Discard)
 	defer log.SetOutput(os.Stderr)
 
@@ -211,6 +225,8 @@ func TestFeedCreateSuccess(t *testing.T) {
 }
 
 func TestFeedCreateMultiple(t *testing.T) {
+	t.Parallel()
+
 	log.SetOutput(io.Discard)
 	defer log.SetOutput(os.Stderr)
 
@@ -234,6 +250,8 @@ func TestFeedCreateMultiple(t *testing.T) {
 }
 
 func TestFeedCreateNotFound(t *testing.T) {
+	t.Parallel()
+
 	handler := newFeedCreateServer(t, fakeIngestor{})
 	recorder := feedCreateRequest(t, handler)
 
@@ -250,6 +268,8 @@ func TestFeedCreateNotFound(t *testing.T) {
 }
 
 func TestFeedCreateError(t *testing.T) {
+	t.Parallel()
+
 	log.SetOutput(io.Discard)
 	defer log.SetOutput(os.Stderr)
 
@@ -331,6 +351,8 @@ func crawlPage(t *testing.T, server *Server, pageURL, userAgent string) *httptes
 }
 
 func TestPageCrawlSuccess(t *testing.T) {
+	t.Parallel()
+
 	server := newCrawlTestServer(t, func(w http.ResponseWriter, r *http.Request) {
 		if got := r.Header.Get("User-Agent"); got != "test-agent" {
 			t.Errorf("expected user agent %q, got %q", "test-agent", got)
@@ -364,6 +386,8 @@ func TestPageCrawlSuccess(t *testing.T) {
 }
 
 func TestPageCrawlEmptyBody(t *testing.T) {
+	t.Parallel()
+
 	log.SetOutput(io.Discard)
 	t.Cleanup(func() { log.SetOutput(os.Stderr) })
 
@@ -378,6 +402,8 @@ func TestPageCrawlEmptyBody(t *testing.T) {
 }
 
 func TestPageCrawlUpstreamError(t *testing.T) {
+	t.Parallel()
+
 	log.SetOutput(io.Discard)
 	t.Cleanup(func() { log.SetOutput(os.Stderr) })
 
@@ -392,6 +418,8 @@ func TestPageCrawlUpstreamError(t *testing.T) {
 }
 
 func TestPageCrawlRejectsInternalRedirect(t *testing.T) {
+	t.Parallel()
+
 	log.SetOutput(io.Discard)
 	t.Cleanup(func() { log.SetOutput(os.Stderr) })
 
@@ -428,8 +456,11 @@ func (failingStore) UpdateFolder(int64, model.UpdateFolderParams) (bool, error) 
 }
 
 func TestUpdateFailureReturns500(t *testing.T) {
+	t.Parallel()
+
 	log.SetOutput(io.Discard)
-	defer log.SetOutput(os.Stderr)
+	// the parallel subtests run after this function returns, do not defer
+	t.Cleanup(func() { log.SetOutput(os.Stderr) })
 
 	db, err := storage.New(":memory:")
 	if err != nil {
@@ -450,6 +481,8 @@ func TestUpdateFailureReturns500(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			req := httptest.NewRequestWithContext(t.Context(), tc.method, tc.path, strings.NewReader(tc.body))
 			req.Header.Set("Content-Type", "application/json")
 			rec := httptest.NewRecorder()

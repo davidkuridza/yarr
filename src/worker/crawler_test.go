@@ -14,6 +14,8 @@ import (
 )
 
 func TestDiscoverFeedLinkCycle(t *testing.T) {
+	t.Parallel()
+
 	var requests atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Stop the infinite recursion so the test itself terminates.
@@ -41,6 +43,8 @@ func TestDiscoverFeedLinkCycle(t *testing.T) {
 }
 
 func TestListItemsRejectsOversizedBody(t *testing.T) {
+	t.Parallel()
+
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/rss+xml")
 		_, _ = fmt.Fprint(w, `<?xml version="1.0"?><rss version="2.0"><channel>`)
