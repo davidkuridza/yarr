@@ -24,6 +24,7 @@ func main() {
 		if err != nil {
 			log.Fatalf("failed to get url %s: %s", url, err)
 		}
+		defer func() { _ = res.Body.Close() }()
 		r = res.Body
 	} else {
 		var err error
