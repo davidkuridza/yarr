@@ -147,7 +147,7 @@ func main() {
 	}
 
 	if open && strings.HasPrefix(addr, "unix:") {
-		log.Fatal("Cannot open ", addr, " in browser")
+		log.Fatal("Cannot open ", addr, " in browser") //nolint:gocritic
 	}
 
 	if db == "" {

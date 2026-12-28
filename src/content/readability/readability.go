@@ -58,7 +58,7 @@ func ExtractContent(page io.Reader) (string, error) {
 	removeUnlikelyCandidates(root)
 
 	scores := getCandidates(root)
-	//log.Printf("[Readability] Candidates: %v", candidates)
+	// log.Printf("[Readability] Candidates: %v", candidates)
 
 	best := getTopCandidate(scores)
 	if best == nil {
@@ -70,7 +70,7 @@ func ExtractContent(page io.Reader) (string, error) {
 			return "", errors.New("failed to extract content")
 		}
 	}
-	//log.Printf("[Readability] TopCandidate: %v", topCandidate)
+	// log.Printf("[Readability] TopCandidate: %v", topCandidate)
 
 	output := getArticle(best, scores)
 	return output, nil
@@ -98,21 +98,18 @@ func getArticle(best *html.Node, scores nodeScores) string {
 		keep := false
 		isP := node.Data == "p"
 
-		if node == best {
+		switch {
+		case node == best, scores[node] >= siblingScoreThreshold:
 			keep = true
-		} else if scores[node] >= siblingScoreThreshold {
-			keep = true
-		} else {
-			if isP {
-				linkDensity := getLinkDensity(node)
-				content := htmlutil.Text(node)
-				contentLength := len(content)
+		case isP:
+			linkDensity := getLinkDensity(node)
+			content := htmlutil.Text(node)
+			contentLength := len(content)
 
-				if contentLength >= 80 && linkDensity < .25 {
-					keep = true
-				} else if contentLength < 80 && linkDensity == 0 && sentenceRegexp.MatchString(content) {
-					keep = true
-				}
+			if contentLength >= 80 && linkDensity < .25 {
+				keep = true
+			} else if contentLength < 80 && linkDensity == 0 && sentenceRegexp.MatchString(content) {
+				keep = true
 			}
 		}
 		if keep {

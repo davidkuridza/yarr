@@ -41,7 +41,7 @@ func main() {
 	}
 	feed, err := parser.Parse(r)
 	if err != nil {
-		log.Fatalf("failed to parse feed: %s", err)
+		log.Fatalf("failed to parse feed: %s", err) //nolint:gocritic
 	}
 	body, err := json.MarshalIndent(feed, "", "  ")
 	if err != nil {

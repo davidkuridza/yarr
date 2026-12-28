@@ -142,15 +142,15 @@ func sanitizeAttributes(baseURL string, node *html.Node) []string {
 		}
 
 		if isExternalResourceAttribute(key) {
-			if tagName == "iframe" {
-				if isValidIframeSource(baseURL, attribute.Val) {
-					value = attribute.Val
-				} else {
+			switch {
+			case tagName == "iframe":
+				if !isValidIframeSource(baseURL, attribute.Val) {
 					continue
 				}
-			} else if tagName == "img" && key == "src" && isValidDataAttribute(attribute.Val) {
 				value = attribute.Val
-			} else {
+			case tagName == "img" && key == "src" && isValidDataAttribute(attribute.Val):
+				value = attribute.Val
+			default:
 				value = htmlutil.AbsoluteUrl(value, baseURL)
 				if value == "" {
 					continue

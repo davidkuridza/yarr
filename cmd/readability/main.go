@@ -41,7 +41,7 @@ func main() {
 
 	content, err := readability.ExtractContent(r)
 	if err != nil {
-		log.Fatalf("failed to extract content: %s", err)
+		log.Fatalf("failed to extract content: %s", err) //nolint:gocritic
 	}
 	_, _ = fmt.Fprintln(os.Stdout, content)
 }

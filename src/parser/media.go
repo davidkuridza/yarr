@@ -76,24 +76,23 @@ func (m mediaContent) mediaLinks() []MediaLink {
 	if m.MediaURL != "" {
 		url := m.MediaURL
 		description := m.MediaDescription.Text
-		if strings.HasPrefix(m.MediaType, "image/") {
+		switch {
+		case strings.HasPrefix(m.MediaType, "image/"):
 			links = append(links, MediaLink{URL: url, Type: "image", Description: description})
-		} else if strings.HasPrefix(m.MediaType, "audio/") {
+		case strings.HasPrefix(m.MediaType, "audio/"):
 			links = append(links, MediaLink{URL: url, Type: "audio", Description: description})
-		} else if strings.HasPrefix(m.MediaType, "video/") {
+		case strings.HasPrefix(m.MediaType, "video/"):
 			links = append(links, MediaLink{URL: url, Type: "video", Description: description})
-		} else if m.MediaMedium == "image" || m.MediaMedium == "audio" || m.MediaMedium == "video" {
+		case m.MediaMedium == "image" || m.MediaMedium == "audio" || m.MediaMedium == "video":
 			links = append(
 				links,
 				MediaLink{URL: url, Type: m.MediaMedium, Description: description},
 			)
-		} else {
-			if len(m.MediaThumbnails) > 0 {
-				links = append(links, MediaLink{
-					URL:  m.MediaThumbnails[0].URL,
-					Type: "thumb",
-				})
-			}
+		case len(m.MediaThumbnails) > 0:
+			links = append(links, MediaLink{
+				URL:  m.MediaThumbnails[0].URL,
+				Type: "thumb",
+			})
 		}
 	}
 	for _, thumbnail := range m.MediaThumbnails {
