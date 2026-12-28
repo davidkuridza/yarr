@@ -43,7 +43,7 @@ func Closest(node *html.Node, sel string) *html.Node {
 }
 
 type Matcher interface {
-	Match(*html.Node) bool
+	Match(n *html.Node) bool
 }
 
 func NewMatcher(sel string) Matcher {
