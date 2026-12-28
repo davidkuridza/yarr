@@ -3,6 +3,7 @@ package worker
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/nkanaev/yarr/src/client"
@@ -42,7 +43,7 @@ func (s *feedStateStore) Get(ctx context.Context) (client.State, error) {
 		return client.State{}, nil
 	}
 	if err != nil {
-		return client.State{}, err
+		return client.State{}, fmt.Errorf("get: %w", err)
 	}
 	return client.State{
 		ETag:         state.HTTPEtag,
@@ -61,5 +62,8 @@ func (s *feedStateStore) Put(ctx context.Context, state client.State) error {
 		HTTPEtag:         &state.ETag,
 		LastRefreshed:    &now,
 	})
-	return err
+	if err != nil {
+		return fmt.Errorf("put feed state: %w", err)
+	}
+	return nil
 }

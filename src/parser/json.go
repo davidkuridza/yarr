@@ -3,6 +3,7 @@ package parser
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"strings"
 )
@@ -63,7 +64,7 @@ func ParseJSON(data io.Reader) (*Feed, error) {
 	srcfeed := new(jsonFeed)
 	decoder := json.NewDecoder(data)
 	if err := decoder.Decode(&srcfeed); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("parse json: %w", err)
 	}
 
 	dstfeed := &Feed{

@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"encoding/xml"
 	"errors"
+	"fmt"
 	"io"
 	"regexp"
 	"strings"
@@ -35,10 +36,10 @@ func xmlDecoder(r io.Reader) *xml.Decoder {
 	decoder.Strict = false
 	decoder.CharsetReader = func(cs string, input io.Reader) (io.Reader, error) {
 		r, err := charset.NewReaderLabel(cs, input)
-		if err == nil {
-			r = NewSafeXMLReader(r)
+		if err != nil {
+			return nil, fmt.Errorf("charset reader: %w", err)
 		}
-		return r, err
+		return NewSafeXMLReader(r), nil
 	}
 	return decoder
 }
@@ -55,7 +56,7 @@ type rssTokenReader struct {
 func (r *rssTokenReader) Token() (xml.Token, error) {
 	tok, err := r.Decoder.Token()
 	if err != nil {
-		return nil, err
+		return nil, err //nolint:wrapcheck // xml.TokenReader: io.EOF must stay unwrapped
 	}
 
 	switch t := tok.(type) {
@@ -118,13 +119,13 @@ func (xr *safexmlreader) Read(p []byte) (int, error) {
 			break
 		}
 		if err != nil {
-			return 0, err
+			return 0, err //nolint:wrapcheck // io.Reader: pass errors through
 		}
 		if isInCharacterRange(r) {
 			xr.buffer.WriteRune(r)
 		}
 	}
-	return xr.buffer.Read(p)
+	return xr.buffer.Read(p) //nolint:wrapcheck // io.Reader: io.EOF must stay unwrapped
 }
 
 // NOTE: copied from "encoding/xml" package

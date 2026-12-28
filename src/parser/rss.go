@@ -6,6 +6,7 @@ package parser
 
 import (
 	"encoding/xml"
+	"fmt"
 	"io"
 	"path"
 	"strings"
@@ -56,7 +57,7 @@ func ParseRSS(r io.Reader) (*Feed, error) {
 	rawDecoder.DefaultSpace = "rss"
 	rssDecoder := xml.NewTokenDecoder(&rssTokenReader{Decoder: rawDecoder})
 	if err := rssDecoder.Decode(&srcfeed); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("parse rss: %w", err)
 	}
 
 	dstfeed := &Feed{

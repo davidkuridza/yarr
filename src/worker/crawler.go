@@ -53,7 +53,7 @@ func discoverFeed(ctx context.Context, c *http.Client, candidateUrl string, visi
 
 	body, err := io.ReadAll(http.MaxBytesReader(nil, res.Body, maxBodySize))
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("discover feed: %w", err)
 	}
 
 	// Try to feed into parser
@@ -147,9 +147,13 @@ func findFavicon(ctx context.Context, c *http.Client, siteUrl, feedUrl string) (
 func get(ctx context.Context, c *http.Client, link string) (*http.Response, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, link, nil)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("build request: %w", err)
 	}
-	return c.Do(req)
+	res, err := c.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("fetch: %w", err)
+	}
+	return res, nil
 }
 
 func ConvertItems(items []parser.Item, feed model.Feed) []model.Item {
@@ -177,12 +181,12 @@ func listItems(ctx context.Context, c *http.Client, f model.Feed) ([]model.Item,
 	ctx = contextSetFeedID(ctx, f.Id)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, f.FeedLink, nil)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("build feed request: %w", err)
 	}
 
 	res, err := c.Do(req)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("fetch feed: %w", err)
 	}
 	defer func() { _ = res.Body.Close() }()
 
@@ -198,7 +202,7 @@ func listItems(ctx context.Context, c *http.Client, f model.Feed) ([]model.Item,
 
 	feed, err := parser.ParseAndFix(http.MaxBytesReader(nil, res.Body, maxBodySize), f.FeedLink, getCharset(res))
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("parse feed: %w", err)
 	}
 
 	return ConvertItems(feed.Items, f), nil

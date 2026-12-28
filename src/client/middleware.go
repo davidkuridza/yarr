@@ -58,7 +58,7 @@ func ConditionalRequests(store StateStore) Middleware {
 
 			resp, err := next.RoundTrip(r)
 			if err != nil {
-				return nil, err
+				return nil, err //nolint:wrapcheck // RoundTripper passthrough: keeps Timeout() visible
 			}
 
 			if resp.StatusCode == http.StatusOK {

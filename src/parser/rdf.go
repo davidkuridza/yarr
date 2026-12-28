@@ -5,6 +5,7 @@ package parser
 
 import (
 	"encoding/xml"
+	"fmt"
 	"io"
 )
 
@@ -29,7 +30,7 @@ func ParseRDF(r io.Reader) (*Feed, error) {
 
 	decoder := xmlDecoder(r)
 	if err := decoder.Decode(&srcfeed); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("parse rdf: %w", err)
 	}
 
 	dstfeed := &Feed{

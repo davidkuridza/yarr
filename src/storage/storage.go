@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/nkanaev/yarr/src/storage/model"
@@ -36,7 +37,15 @@ type Storage interface {
 
 func New(path string) (Storage, error) {
 	if strings.HasPrefix(path, "postgres://") || strings.HasPrefix(path, "postgresql://") {
-		return postgres.New(path)
+		db, err := postgres.New(path)
+		if err != nil {
+			return nil, fmt.Errorf("open postgres: %w", err)
+		}
+		return db, nil
 	}
-	return sqlite.New(path)
+	db, err := sqlite.New(path)
+	if err != nil {
+		return nil, fmt.Errorf("open sqlite: %w", err)
+	}
+	return db, nil
 }

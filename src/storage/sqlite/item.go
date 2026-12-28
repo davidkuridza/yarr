@@ -18,18 +18,27 @@ import (
 type MediaLinks model.MediaLinks
 
 func (m *MediaLinks) Scan(src any) error {
+	var raw []byte
 	switch data := src.(type) {
 	case []byte:
-		return json.Unmarshal(data, m)
+		raw = data
 	case string:
-		return json.Unmarshal([]byte(data), m)
+		raw = []byte(data)
 	default:
 		return nil
 	}
+	if err := json.Unmarshal(raw, m); err != nil {
+		return fmt.Errorf("scan media links: %w", err)
+	}
+	return nil
 }
 
 func (m MediaLinks) Value() (driver.Value, error) {
-	return json.Marshal(m)
+	out, err := json.Marshal(m)
+	if err != nil {
+		return nil, fmt.Errorf("marshal media links: %w", err)
+	}
+	return out, nil
 }
 
 func (s *SQLiteStorage) CreateItems(items []model.Item) bool {

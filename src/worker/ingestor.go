@@ -1,6 +1,7 @@
 package worker
 
 import (
+	"fmt"
 	"context"
 	"errors"
 	"io"
@@ -61,7 +62,7 @@ func (w *Worker) AddFeed(ctx context.Context, store storage.Storage, link server
 func (w *Worker) AddOPML(ctx context.Context, store storage.Storage, file io.Reader) error {
 	doc, err := opml.Parse(file)
 	if err != nil {
-		return err
+		return fmt.Errorf("add opml: %w", err)
 	}
 
 	for _, f := range doc.Feeds {

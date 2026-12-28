@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"fmt"
 	"log"
 
 	"github.com/nkanaev/yarr/src/storage/model"
@@ -47,7 +48,7 @@ func (s *PostgresStorage) UpdateFolder(folderId int64, params model.UpdateFolder
 	)
 	if err != nil {
 		log.Print(err)
-		return false, err
+		return false, fmt.Errorf("update folder: %w", err)
 	}
 	return true, nil
 }

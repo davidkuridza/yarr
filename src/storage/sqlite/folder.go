@@ -3,6 +3,7 @@ package sqlite
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"log"
 
 	"github.com/nkanaev/yarr/src/storage/model"
@@ -48,7 +49,7 @@ func (s *SQLiteStorage) UpdateFolder(folderId int64, params model.UpdateFolderPa
 	)
 	if err != nil {
 		log.Print(err)
-		return false, err
+		return false, fmt.Errorf("update folder: %w", err)
 	}
 	return true, nil
 }

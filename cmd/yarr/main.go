@@ -59,7 +59,7 @@ func resolveDuration(raw string) (time.Duration, error) {
 
 	duration, err := time.ParseDuration(raw)
 	if err != nil {
-		return 0, err
+		return 0, fmt.Errorf("resolve duration: %w", err)
 	}
 	if duration <= 0 {
 		return 0, errors.New("must be greater than zero")

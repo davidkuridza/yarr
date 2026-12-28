@@ -45,7 +45,7 @@ type nodeScores map[*html.Node]float32
 func ExtractContent(page io.Reader) (string, error) {
 	root, err := html.Parse(page)
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("extract content: %w", err)
 	}
 
 	for _, trash := range htmlutil.Query(root, "script,style") {

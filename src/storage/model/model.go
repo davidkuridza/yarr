@@ -39,7 +39,11 @@ func (i Icon) MarshalJSON() ([]byte, error) {
 	if len(i) == 0 {
 		return []byte("null"), nil
 	}
-	return json.Marshal(i.DataURI())
+	out, err := json.Marshal(i.DataURI())
+	if err != nil {
+		return nil, fmt.Errorf("marshal icon: %w", err)
+	}
+	return out, nil
 }
 
 func (i *Icon) Scan(src any) error {
@@ -103,13 +107,17 @@ var StatusValues = map[string]ItemStatus{
 }
 
 func (s ItemStatus) MarshalJSON() ([]byte, error) {
-	return json.Marshal(StatusRepresentations[s])
+	out, err := json.Marshal(StatusRepresentations[s])
+	if err != nil {
+		return nil, fmt.Errorf("marshal item status: %w", err)
+	}
+	return out, nil
 }
 
 func (s *ItemStatus) UnmarshalJSON(b []byte) error {
 	var str string
 	if err := json.Unmarshal(b, &str); err != nil {
-		return err
+		return fmt.Errorf("unmarshal json: %w", err)
 	}
 	*s = StatusValues[str]
 	return nil
@@ -237,7 +245,10 @@ func (s *Settings) Set(key string, val []byte) error {
 	default:
 		return nil
 	}
-	return json.Unmarshal(val, dst)
+	if err := json.Unmarshal(val, dst); err != nil {
+		return fmt.Errorf("set setting: %w", err)
+	}
+	return nil
 }
 
 func SettingsDefault() Settings {

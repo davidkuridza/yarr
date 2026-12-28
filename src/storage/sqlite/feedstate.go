@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 
 	"github.com/nkanaev/yarr/src/storage/model"
 )
@@ -19,7 +20,7 @@ func (s *SQLiteStorage) ListFeedStates() ([]model.FeedState, error) {
 		from feed_states
 	`)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("list feed states: query: %w", err)
 	}
 	defer func() { _ = rows.Close() }()
 
@@ -34,12 +35,12 @@ func (s *SQLiteStorage) ListFeedStates() ([]model.FeedState, error) {
 			&state.HTTPEtag,
 		)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("list feed states: scan: %w", err)
 		}
 		states = append(states, state)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("list feed states: err: %w", err)
 	}
 	return states, nil
 }
@@ -65,7 +66,7 @@ func (s *SQLiteStorage) GetFeedState(feedID int64) (*model.FeedState, error) {
 		return nil, model.ErrFeedStateNotFound
 	}
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("get feed state: %w", err)
 	}
 	return &state, nil
 }
@@ -99,7 +100,7 @@ func (s *SQLiteStorage) UpdateFeedState(feedID int64, params model.UpdateFeedSta
 		sql.Named("http_etag", params.HTTPEtag),
 	)
 	if err != nil {
-		return false, err
+		return false, fmt.Errorf("update feed state: %w", err)
 	}
 	return true, nil
 }

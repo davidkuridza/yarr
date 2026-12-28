@@ -66,7 +66,7 @@ func migrate(db *sql.DB) error {
 }
 
 func m01_initial(tx *sql.Tx) error {
-	_, err := tx.ExecContext(context.Background(), `
+	return execMigration(tx, `
 		create table if not exists folders (
 			id          bigserial primary key,
 			title       text not null,
@@ -118,12 +118,17 @@ func m01_initial(tx *sql.Tx) error {
 			http_etag      text not null default ''
 		);
 	`)
-	return err
 }
 
 func m02_add_item_feed_status_index(tx *sql.Tx) error {
-	_, err := tx.ExecContext(context.Background(), `
+	return execMigration(tx, `
 		create index if not exists idx_item_feed_status on items(feed_id, status);
 	`)
-	return err
+}
+
+func execMigration(tx *sql.Tx, query string) error {
+	if _, err := tx.ExecContext(context.Background(), query); err != nil {
+		return fmt.Errorf("exec migration: %w", err)
+	}
+	return nil
 }

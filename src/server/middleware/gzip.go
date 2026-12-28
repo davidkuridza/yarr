@@ -16,7 +16,7 @@ type gzipResponseWriter struct {
 }
 
 func (w gzipResponseWriter) Write(b []byte) (int, error) {
-	return w.Writer.Write(b)
+	return w.Writer.Write(b) //nolint:wrapcheck // io.Writer passthrough
 }
 
 // Pool gzip writers to reduce memory allocations under high traffic.

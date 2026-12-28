@@ -32,7 +32,7 @@ var maxVersion = int64(len(migrations))
 func migrate(db *sql.DB) error {
 	var version int64
 	if err := db.QueryRowContext(context.Background(), "pragma user_version").Scan(&version); err != nil {
-		return err
+		return fmt.Errorf("migrate: scan: %w", err)
 	}
 
 	if version >= maxVersion {
@@ -52,7 +52,7 @@ func migrate(db *sql.DB) error {
 
 		if trickyAlteration {
 			if _, err := db.ExecContext(context.Background(), "pragma foreign_keys=off;"); err != nil {
-				return err
+				return fmt.Errorf("migrate: exec: %w", err)
 			}
 		}
 
@@ -79,21 +79,21 @@ func migrateVersion(v int64, db *sql.DB) error {
 	migratefunc := migrations[v-1]
 	if tx, err = db.BeginTx(context.Background(), nil); err != nil {
 		log.Printf("[migration:%d] failed to start transaction", v)
-		return err
+		return fmt.Errorf("migration %d begin tx: %w", v, err)
 	}
 	if err = migratefunc(tx); err != nil {
 		log.Printf("[migration:%d] failed to migrate", v)
 		_ = tx.Rollback()
-		return err
+		return fmt.Errorf("migration %d: %w", v, err)
 	}
 	if _, err = tx.ExecContext(context.Background(), fmt.Sprintf("pragma user_version = %d", v)); err != nil {
 		log.Printf("[migration:%d] failed to bump version", v)
 		_ = tx.Rollback()
-		return err
+		return fmt.Errorf("migration %d record version: %w", v, err)
 	}
 	if err = tx.Commit(); err != nil {
 		log.Printf("[migration:%d] failed to commit changes", v)
-		return err
+		return fmt.Errorf("migration %d commit: %w", v, err)
 	}
 	return nil
 }
@@ -154,8 +154,7 @@ func m01_initial(tx *sql.Tx) error {
 		  delete from search where rowid = old.search_rowid;
 		end;
 	`
-	_, err := tx.ExecContext(context.Background(), sql)
-	return err
+	return execMigration(tx, sql)
 }
 
 func m02_feed_states_and_errors(tx *sql.Tx) error {
@@ -174,8 +173,7 @@ func m02_feed_states_and_errors(tx *sql.Tx) error {
 		 error          string
 		);
 	`
-	_, err := tx.ExecContext(context.Background(), sql)
-	return err
+	return execMigration(tx, sql)
 }
 
 func m03_on_delete_actions(tx *sql.Tx) error {
@@ -249,16 +247,14 @@ func m03_on_delete_actions(tx *sql.Tx) error {
 		-- 06. check consistency
 		pragma foreign_key_check;
 	`
-	_, err := tx.ExecContext(context.Background(), sql)
-	return err
+	return execMigration(tx, sql)
 }
 
 func m04_item_podcasturl(tx *sql.Tx) error {
 	sql := `
 		alter table items add column podcast_url text
 	`
-	_, err := tx.ExecContext(context.Background(), sql)
-	return err
+	return execMigration(tx, sql)
 }
 
 func m05_move_description_to_content(tx *sql.Tx) error {
@@ -266,16 +262,14 @@ func m05_move_description_to_content(tx *sql.Tx) error {
 		update items set content=description
 		where length(content) = 0 or content is null
 	`
-	_, err := tx.ExecContext(context.Background(), sql)
-	return err
+	return execMigration(tx, sql)
 }
 
 func m06_fill_missing_dates(tx *sql.Tx) error {
 	sql := `
 		update items set date = 0 where date is null;
 	`
-	_, err := tx.ExecContext(context.Background(), sql)
-	return err
+	return execMigration(tx, sql)
 }
 
 func m07_add_feed_size(tx *sql.Tx) error {
@@ -285,14 +279,13 @@ func m07_add_feed_size(tx *sql.Tx) error {
 		 size           integer not null default 0
 		);
 	`
-	_, err := tx.ExecContext(context.Background(), sql)
-	return err
+	return execMigration(tx, sql)
 }
 
 func m08_normalize_datetime(tx *sql.Tx) error {
 	rows, err := tx.QueryContext(context.Background(), `select id, date_arrived from items;`)
 	if err != nil {
-		return err
+		return fmt.Errorf("migration 08 normalize datetime: query: %w", err)
 	}
 	defer func() { _ = rows.Close() }()
 
@@ -301,21 +294,20 @@ func m08_normalize_datetime(tx *sql.Tx) error {
 		var dateArrived time.Time
 		err = rows.Scan(&id, &dateArrived)
 		if err != nil {
-			return err
+			return fmt.Errorf("migration 08 normalize datetime: scan: %w", err)
 		}
 		_, err = tx.ExecContext(context.Background(), `update items set date_arrived = :date_arrived where id = :id;`,
 			sql.Named("date_arrived", dateArrived.UTC()),
 			sql.Named("id", id),
 		)
 		if err != nil {
-			return err
+			return fmt.Errorf("migration 08 normalize datetime: exec: %w", err)
 		}
 	}
 	if err := rows.Err(); err != nil {
-		return err
+		return fmt.Errorf("migration 08 normalize datetime: err: %w", err)
 	}
-	_, err = tx.ExecContext(context.Background(), `update items set date = strftime('%Y-%m-%d %H:%M:%f', date);`)
-	return err
+	return execMigration(tx, `update items set date = strftime('%Y-%m-%d %H:%M:%f', date);`)
 }
 
 func m09_change_item_index(tx *sql.Tx) error {
@@ -323,8 +315,7 @@ func m09_change_item_index(tx *sql.Tx) error {
         drop index if exists idx_item_status;
 		create index if not exists idx_item__date_id_status on items(date,id,status);
 	`
-	_, err := tx.ExecContext(context.Background(), sql)
-	return err
+	return execMigration(tx, sql)
 }
 
 func m10_add_item_medialinks(tx *sql.Tx) error {
@@ -345,19 +336,16 @@ func m10_add_item_medialinks(tx *sql.Tx) error {
 		alter table items drop column image;
 		alter table items drop column podcast_url;
 	`
-	_, err := tx.ExecContext(context.Background(), sql)
-	return err
+	return execMigration(tx, sql)
 }
 
 func m11_add_item_last_arrived(tx *sql.Tx) error {
 	sql := `alter table items add column last_arrived datetime`
-	_, err := tx.ExecContext(context.Background(), sql)
-	return err
+	return execMigration(tx, sql)
 }
 
 func m12_remove_feed_sizes(tx *sql.Tx) error {
-	_, err := tx.ExecContext(context.Background(), `drop table if exists feed_sizes`)
-	return err
+	return execMigration(tx, `drop table if exists feed_sizes`)
 }
 
 func m13_consolidate_feed_states(tx *sql.Tx) error {
@@ -392,8 +380,7 @@ func m13_consolidate_feed_states(tx *sql.Tx) error {
 		drop table http_states;
 		drop table feed_errors;
 	`
-	_, err := tx.ExecContext(context.Background(), sql)
-	return err
+	return execMigration(tx, sql)
 }
 
 func m14_upgrade_fts5(tx *sql.Tx) error {
@@ -429,24 +416,28 @@ func m14_upgrade_fts5(tx *sql.Tx) error {
 		-- 5. Populate FTS5 table with existing data
 		insert into search(rowid, title, content) select id, title, strip_html(content) from items;
 	`
-	_, err := tx.ExecContext(context.Background(), sql)
-	return err
+	return execMigration(tx, sql)
 }
 
 func m15_update_item_update_trigger(tx *sql.Tx) error {
-	_, err := tx.ExecContext(context.Background(), `
+	return execMigration(tx, `
 		drop trigger if exists items_au;
 		create trigger items_au after update of title, content on items begin
 		  insert into search(search, rowid, title, content) values('delete', old.id, old.title, strip_html(old.content));
 		  insert into search(rowid, title, content) values (new.id, new.title, strip_html(new.content));
 		end;
 	`)
-	return err
 }
 
 func m16_add_item_feed_status_index(tx *sql.Tx) error {
-	_, err := tx.ExecContext(context.Background(), `
+	return execMigration(tx, `
 		create index if not exists idx_item_feed_status on items(feed_id, status);
 	`)
-	return err
+}
+
+func execMigration(tx *sql.Tx, query string) error {
+	if _, err := tx.ExecContext(context.Background(), query); err != nil {
+		return fmt.Errorf("exec migration: %w", err)
+	}
+	return nil
 }

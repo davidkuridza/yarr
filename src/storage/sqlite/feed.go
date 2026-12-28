@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"log"
 
 	"github.com/nkanaev/yarr/src/storage/model"
@@ -77,7 +78,7 @@ func (s *SQLiteStorage) UpdateFeed(feedId int64, params model.UpdateFeedParams) 
 	)
 	if err != nil {
 		log.Print(err)
-		return false, err
+		return false, fmt.Errorf("update feed: %w", err)
 	}
 	return true, nil
 }

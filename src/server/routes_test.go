@@ -279,7 +279,7 @@ func (t *crawlTestTransport) RoundTrip(req *http.Request) (*http.Response, error
 	req = req.Clone(req.Context())
 	req.URL.Scheme = t.target.Scheme
 	req.URL.Host = t.target.Host
-	return http.DefaultTransport.RoundTrip(req)
+	return http.DefaultTransport.RoundTrip(req) //nolint:wrapcheck // RoundTripper passthrough
 }
 
 func newCrawlTestServer(t *testing.T, handler http.HandlerFunc) *Server {

@@ -2,6 +2,7 @@ package opml
 
 import (
 	"encoding/xml"
+	"fmt"
 	"io"
 
 	"golang.org/x/net/html/charset"
@@ -51,7 +52,7 @@ func Parse(r io.Reader) (Folder, error) {
 
 	err := decoder.Decode(&val)
 	if err != nil {
-		return Folder{}, err
+		return Folder{}, fmt.Errorf("parse: %w", err)
 	}
 	return buildFolder("", val.Outlines), nil
 }

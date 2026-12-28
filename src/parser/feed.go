@@ -84,7 +84,7 @@ func ParseWithEncoding(r io.Reader, fallbackEncoding string) (*Feed, error) {
 	case errors.Is(err, io.ErrUnexpectedEOF):
 		lookup = lookup[:n]
 	case err != nil:
-		return nil, err
+		return nil, fmt.Errorf("parse with encoding: read full: %w", err)
 	}
 
 	out := sniff(string(lookup))
@@ -103,7 +103,7 @@ func ParseWithEncoding(r io.Reader, fallbackEncoding string) (*Feed, error) {
 		case err == io.EOF:
 			extra = nil
 		case err != nil:
-			return nil, err
+			return nil, fmt.Errorf("parse with encoding: read full: %w", err)
 		}
 		lookup = slices.Concat(lookup, extra)
 		out = sniff(string(lookup))
@@ -118,7 +118,7 @@ func ParseWithEncoding(r io.Reader, fallbackEncoding string) (*Feed, error) {
 	if out.encoding == "" && fallbackEncoding != "" {
 		r, err = charset.NewReaderLabel(fallbackEncoding, r)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("parse with encoding: new reader label: %w", err)
 		}
 	}
 

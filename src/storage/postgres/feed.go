@@ -3,6 +3,7 @@ package postgres
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"log"
 
 	"github.com/nkanaev/yarr/src/storage/model"
@@ -74,7 +75,7 @@ func (s *PostgresStorage) UpdateFeed(feedId int64, params model.UpdateFeedParams
 	)
 	if err != nil {
 		log.Print(err)
-		return false, err
+		return false, fmt.Errorf("update feed: %w", err)
 	}
 	return true, nil
 }

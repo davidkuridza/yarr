@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"log"
 
 	"github.com/nkanaev/yarr/src/storage/model"
@@ -46,7 +47,7 @@ func (s *SQLiteStorage) UpdateSettings(params model.UpdateSettingsParams) bool {
 	update := func(key string, val any) error {
 		valEncoded, err := json.Marshal(val)
 		if err != nil {
-			return err
+			return fmt.Errorf("update settings: marshal: %w", err)
 		}
 		_, err = tx.ExecContext(context.Background(), `
 			insert into settings (key, val) values (:key, :val)
@@ -54,7 +55,10 @@ func (s *SQLiteStorage) UpdateSettings(params model.UpdateSettingsParams) bool {
 			sql.Named("key", key),
 			sql.Named("val", valEncoded),
 		)
-		return err
+		if err != nil {
+			return fmt.Errorf("update settings: exec: %w", err)
+		}
+		return nil
 	}
 
 	var errs []error

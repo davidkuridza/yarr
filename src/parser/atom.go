@@ -3,6 +3,7 @@ package parser
 
 import (
 	"encoding/xml"
+	"fmt"
 	"io"
 	"strings"
 
@@ -75,7 +76,7 @@ func ParseAtom(r io.Reader) (*Feed, error) {
 
 	decoder := xmlDecoder(r)
 	if err := decoder.Decode(&srcfeed); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("parse atom: %w", err)
 	}
 
 	dstfeed := &Feed{
