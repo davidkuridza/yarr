@@ -3,23 +3,23 @@ package parser
 import "time"
 
 type Feed struct {
-	Title   string
-	SiteURL string
-	Items   []Item
+	Title   string `json:"title"`
+	SiteURL string `json:"site_url"`
+	Items   []Item `json:"items"`
 }
 
 type Item struct {
-	GUID  string
-	Date  time.Time
-	URL   string
-	Title string
+	GUID  string    `json:"guid"`
+	Date  time.Time `json:"date"`
+	URL   string    `json:"url"`
+	Title string    `json:"title"`
 
-	Content    string
-	MediaLinks []MediaLink
+	Content    string      `json:"content"`
+	MediaLinks []MediaLink `json:"media_links"`
 }
 
 type MediaLink struct {
-	URL         string
-	Type        string
-	Description string
+	URL         string `json:"url"`
+	Type        string `json:"type"`
+	Description string `json:"description"`
 }
