@@ -177,6 +177,7 @@ func m02_feed_states_and_errors(tx *sql.Tx) error {
 }
 
 func m03_on_delete_actions(tx *sql.Tx) error {
+	//nolint:unqueryvet
 	sql := `
 		-- 01. create altered tables
 		create table if not exists new_feeds (
