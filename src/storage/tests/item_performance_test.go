@@ -25,11 +25,11 @@ var loremIpsum = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. " +
 	"pariatur. Excepteur sint occaecat cupidatat non proident, sunt in " +
 	"culpa qui officia deserunt mollit anim id est laborum."
 
-func perfDB(t testing.TB) storage.Storage {
-	t.Helper()
-	db, err := storage.New(filepath.Join(t.TempDir(), "perf.db"))
+func perfDB(tb testing.TB) storage.Storage {
+	tb.Helper()
+	db, err := storage.New(filepath.Join(tb.TempDir(), "perf.db"))
 	if err != nil {
-		t.Fatalf("failed to create perf db: %v", err)
+		tb.Fatalf("failed to create perf db: %v", err)
 	}
 	return db
 }
