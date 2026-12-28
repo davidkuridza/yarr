@@ -105,13 +105,10 @@ func findFavicon(ctx context.Context, c *http.Client, siteUrl, feedUrl string) (
 	}
 
 	if siteUrl != "" {
-		if res, err := get(ctx, c, siteUrl); err == nil {
-			defer func() { _ = res.Body.Close() }()
-			if body, err := io.ReadAll(http.MaxBytesReader(nil, res.Body, maxBodySize)); err == nil {
-				urls = append(urls, scraper.FindIcons(string(body), siteUrl)...)
-				if c := favicon(siteUrl); c != "" {
-					urls = append(urls, c)
-				}
+		if body, err := fetchPage(ctx, c, siteUrl); err == nil {
+			urls = append(urls, scraper.FindIcons(string(body), siteUrl)...)
+			if c := favicon(siteUrl); c != "" {
+				urls = append(urls, c)
 			}
 		}
 	}
@@ -142,6 +139,19 @@ func findFavicon(ctx context.Context, c *http.Client, siteUrl, feedUrl string) (
 		}
 	}
 	return &emptyIcon, nil
+}
+
+func fetchPage(ctx context.Context, c *http.Client, pageUrl string) ([]byte, error) {
+	res, err := get(ctx, c, pageUrl)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = res.Body.Close() }()
+	body, err := io.ReadAll(http.MaxBytesReader(nil, res.Body, maxBodySize))
+	if err != nil {
+		return nil, fmt.Errorf("read page: %w", err)
+	}
+	return body, nil
 }
 
 func get(ctx context.Context, c *http.Client, link string) (*http.Response, error) {

@@ -82,34 +82,7 @@ func FindFeeds(body string, base string) []FeedLink {
 
 	// guess by hyperlink properties
 	if len(candidates) == 0 {
-		// css: a[href="feed"]
-		// css: a:contains("rss")
-		feedHrefs := []string{"feed", "feed.xml", "rss.xml", "atom.xml"}
-		feedTexts := []string{"rss", "feed"}
-		isFeedHyperLink := func(n *html.Node) bool {
-			if n.Type == html.ElementNode && n.Data == "a" {
-				href := strings.Trim(htmlutil.Attr(n, "href"), "/")
-				for _, feedHref := range feedHrefs {
-					if strings.HasSuffix(href, feedHref) {
-						return true
-					}
-				}
-				text := htmlutil.Text(n)
-				for _, feedText := range feedTexts {
-					if strings.EqualFold(text, feedText) {
-						return true
-					}
-				}
-			}
-			return false
-		}
-		for _, node := range htmlutil.FindNodes(doc, isFeedHyperLink) {
-			href := htmlutil.Attr(node, "href")
-			link := htmlutil.AbsoluteUrl(href, base)
-			if link != "" {
-				candidates[link] = FeedLink{URL: link, Title: ""}
-			}
-		}
+		addHyperlinkFeeds(candidates, doc, base)
 	}
 
 	result := slices.Collect(maps.Values(candidates))
@@ -120,6 +93,37 @@ func FindFeeds(body string, base string) []FeedLink {
 		return strings.Compare(a.URL, b.URL)
 	})
 	return result
+}
+
+func addHyperlinkFeeds(candidates map[string]FeedLink, doc *html.Node, base string) {
+	// css: a[href="feed"]
+	// css: a:contains("rss")
+	feedHrefs := []string{"feed", "feed.xml", "rss.xml", "atom.xml"}
+	feedTexts := []string{"rss", "feed"}
+	isFeedHyperLink := func(n *html.Node) bool {
+		if n.Type == html.ElementNode && n.Data == "a" {
+			href := strings.Trim(htmlutil.Attr(n, "href"), "/")
+			for _, feedHref := range feedHrefs {
+				if strings.HasSuffix(href, feedHref) {
+					return true
+				}
+			}
+			text := htmlutil.Text(n)
+			for _, feedText := range feedTexts {
+				if strings.EqualFold(text, feedText) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	for _, node := range htmlutil.FindNodes(doc, isFeedHyperLink) {
+		href := htmlutil.Attr(node, "href")
+		link := htmlutil.AbsoluteUrl(href, base)
+		if link != "" {
+			candidates[link] = FeedLink{URL: link, Title: ""}
+		}
+	}
 }
 
 func FindIcons(body string, base string) []string {
