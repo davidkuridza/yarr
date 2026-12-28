@@ -46,7 +46,7 @@ func TestNewAuthCookie(t *testing.T) {
 		t.Errorf("HttpOnly = %v, Secure = %v; want true, true", cookie.HttpOnly, cookie.Secure)
 	}
 
-	req := httptest.NewRequest("GET", "/", nil)
+	req := httptest.NewRequestWithContext(t.Context(), "GET", "/", nil)
 	req.AddCookie(cookie)
 	got, ok := parseAuthCookie(req, username, password)
 	if !ok {
@@ -61,7 +61,7 @@ func TestIsAuthenticated(t *testing.T) {
 	username, password := "user", "pass"
 	now := time.Now()
 	cookie := func(value string) *http.Request {
-		req := httptest.NewRequest("GET", "/", nil)
+		req := httptest.NewRequestWithContext(t.Context(), "GET", "/", nil)
 		req.AddCookie(&http.Cookie{Name: authCookieName, Value: value})
 		return req
 	}
@@ -71,7 +71,7 @@ func TestIsAuthenticated(t *testing.T) {
 		req  *http.Request
 		want bool
 	}{
-		{"no cookie", httptest.NewRequest("GET", "/", nil), false},
+		{"no cookie", httptest.NewRequestWithContext(t.Context(), "GET", "/", nil), false},
 		{"malformed cookie", cookie("invalid"), false},
 		{"wrong username", cookie(authCookieValue("other", password, now)), false},
 		{"wrong secret", cookie(username + ":" + strconv.FormatInt(now.Unix(), 10) + ":invalid"), false},
@@ -103,7 +103,7 @@ func TestLocalAuth(t *testing.T) {
 		{"valid cookie", authCookieValue(username, password, time.Now()), http.StatusOK},
 	}
 	for _, test := range tests {
-		req := httptest.NewRequest("GET", "/", nil)
+		req := httptest.NewRequestWithContext(t.Context(), "GET", "/", nil)
 		if test.cookie != "" {
 			req.AddCookie(&http.Cookie{Name: authCookieName, Value: test.cookie})
 		}
@@ -131,7 +131,7 @@ func TestLocalAuthRefreshesCookie(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			req := httptest.NewRequest("GET", "/", nil)
+			req := httptest.NewRequestWithContext(t.Context(), "GET", "/", nil)
 			req.AddCookie(&http.Cookie{Name: authCookieName, Value: authCookieValue(username, password, test.issued)})
 			rec := httptest.NewRecorder()
 			handler.ServeHTTP(rec, req)
@@ -146,7 +146,7 @@ func TestLocalAuthRefreshesCookie(t *testing.T) {
 			if cookies[0].Path != basepath {
 				t.Errorf("path = %q; want %q", cookies[0].Path, basepath)
 			}
-			req = httptest.NewRequest("GET", "/", nil)
+			req = httptest.NewRequestWithContext(t.Context(), "GET", "/", nil)
 			req.AddCookie(cookies[0])
 			if _, ok := parseAuthCookie(req, username, password); !ok {
 				t.Error("refreshed cookie is not valid")

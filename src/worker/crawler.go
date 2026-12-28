@@ -29,11 +29,11 @@ type DiscoverResult struct {
 	Sources  []scraper.FeedLink
 }
 
-func DiscoverFeed(c *http.Client, candidateUrl string) (*DiscoverResult, error) {
-	return discoverFeed(c, candidateUrl, make(map[string]struct{}))
+func DiscoverFeed(ctx context.Context, c *http.Client, candidateUrl string) (*DiscoverResult, error) {
+	return discoverFeed(ctx, c, candidateUrl, make(map[string]struct{}))
 }
 
-func discoverFeed(c *http.Client, candidateUrl string, visited map[string]struct{}) (*DiscoverResult, error) {
+func discoverFeed(ctx context.Context, c *http.Client, candidateUrl string, visited map[string]struct{}) (*DiscoverResult, error) {
 	if _, ok := visited[candidateUrl]; ok {
 		return nil, errors.New("recursion")
 	}
@@ -41,7 +41,7 @@ func discoverFeed(c *http.Client, candidateUrl string, visited map[string]struct
 
 	result := &DiscoverResult{}
 	// Query URL
-	res, err := c.Get(candidateUrl)
+	res, err := get(ctx, c, candidateUrl)
 	if err != nil {
 		return nil, err
 	}
@@ -78,7 +78,7 @@ func discoverFeed(c *http.Client, candidateUrl string, visited map[string]struct
 	case len(sources) == 0:
 		return nil, errors.New("no feeds found at the given url")
 	case len(sources) == 1:
-		return discoverFeed(c, sources[0].URL, visited)
+		return discoverFeed(ctx, c, sources[0].URL, visited)
 	}
 
 	result.Sources = sources
@@ -93,7 +93,7 @@ var imageTypes = map[string]bool{
 	"image/gif":    true,
 }
 
-func findFavicon(c *http.Client, siteUrl, feedUrl string) (*model.Icon, error) {
+func findFavicon(ctx context.Context, c *http.Client, siteUrl, feedUrl string) (*model.Icon, error) {
 	urls := make([]string, 0)
 
 	favicon := func(link string) string {
@@ -105,7 +105,7 @@ func findFavicon(c *http.Client, siteUrl, feedUrl string) (*model.Icon, error) {
 	}
 
 	if siteUrl != "" {
-		if res, err := c.Get(siteUrl); err == nil {
+		if res, err := get(ctx, c, siteUrl); err == nil {
 			defer func() { _ = res.Body.Close() }()
 			if body, err := io.ReadAll(http.MaxBytesReader(nil, res.Body, maxBodySize)); err == nil {
 				urls = append(urls, scraper.FindIcons(string(body), siteUrl)...)
@@ -121,7 +121,7 @@ func findFavicon(c *http.Client, siteUrl, feedUrl string) (*model.Icon, error) {
 	}
 
 	for _, u := range urls {
-		res, err := c.Get(u)
+		res, err := get(ctx, c, u)
 		if err != nil {
 			continue
 		}
@@ -142,6 +142,14 @@ func findFavicon(c *http.Client, siteUrl, feedUrl string) (*model.Icon, error) {
 		}
 	}
 	return &emptyIcon, nil
+}
+
+func get(ctx context.Context, c *http.Client, link string) (*http.Response, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, link, nil)
+	if err != nil {
+		return nil, err
+	}
+	return c.Do(req)
 }
 
 func ConvertItems(items []parser.Item, feed model.Feed) []model.Item {

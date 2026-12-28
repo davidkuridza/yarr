@@ -40,7 +40,7 @@ func TestSchedulerStatus(t *testing.T) {
 	handler := newTestServer(t, sched)
 
 	recorder := httptest.NewRecorder()
-	request := httptest.NewRequest("GET", "/api/status", nil)
+	request := httptest.NewRequestWithContext(t.Context(), "GET", "/api/status", nil)
 	handler.ServeHTTP(recorder, request)
 
 	if recorder.Result().StatusCode != http.StatusOK {
@@ -63,7 +63,7 @@ func TestSchedulerRefreshFeeds(t *testing.T) {
 	handler := newTestServer(t, sched)
 
 	recorder := httptest.NewRecorder()
-	request := httptest.NewRequest("POST", "/api/feeds/refresh", nil)
+	request := httptest.NewRequestWithContext(t.Context(), "POST", "/api/feeds/refresh", nil)
 	handler.ServeHTTP(recorder, request)
 
 	if recorder.Result().StatusCode != http.StatusOK {
@@ -80,7 +80,7 @@ func TestSchedulerSetRefreshRate(t *testing.T) {
 
 	body := strings.NewReader(`{"refresh_rate":15}`)
 	recorder := httptest.NewRecorder()
-	request := httptest.NewRequest("PUT", "/api/settings", body)
+	request := httptest.NewRequestWithContext(t.Context(), "PUT", "/api/settings", body)
 	request.Header.Set("Content-Type", "application/json")
 	handler.ServeHTTP(recorder, request)
 
@@ -96,14 +96,14 @@ func TestSchedulerDisabled(t *testing.T) {
 	handler := newTestServer(t, nil)
 
 	recorder := httptest.NewRecorder()
-	request := httptest.NewRequest("POST", "/api/feeds/refresh", nil)
+	request := httptest.NewRequestWithContext(t.Context(), "POST", "/api/feeds/refresh", nil)
 	handler.ServeHTTP(recorder, request)
 	if recorder.Result().StatusCode != http.StatusOK {
 		t.Fatalf("expected refresh 200, got %d", recorder.Result().StatusCode)
 	}
 
 	recorder = httptest.NewRecorder()
-	request = httptest.NewRequest("GET", "/api/status", nil)
+	request = httptest.NewRequestWithContext(t.Context(), "GET", "/api/status", nil)
 	handler.ServeHTTP(recorder, request)
 
 	var body map[string]any

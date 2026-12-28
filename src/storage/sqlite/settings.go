@@ -1,6 +1,7 @@
 package sqlite
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"log"
@@ -10,7 +11,7 @@ import (
 
 func (s *SQLiteStorage) GetSettings() model.Settings {
 	result := model.SettingsDefault()
-	rows, err := s.db.Query(`select key, val from settings;`)
+	rows, err := s.db.QueryContext(context.Background(), `select key, val from settings;`)
 	if err != nil {
 		log.Print(err)
 		return result
@@ -32,7 +33,7 @@ func (s *SQLiteStorage) GetSettings() model.Settings {
 }
 
 func (s *SQLiteStorage) UpdateSettings(params model.UpdateSettingsParams) bool {
-	tx, err := s.db.Begin()
+	tx, err := s.db.BeginTx(context.Background(), nil)
 	if err != nil {
 		log.Print(err)
 		return false
@@ -44,7 +45,7 @@ func (s *SQLiteStorage) UpdateSettings(params model.UpdateSettingsParams) bool {
 		if err != nil {
 			return err
 		}
-		_, err = tx.Exec(`
+		_, err = tx.ExecContext(context.Background(), `
 			insert into settings (key, val) values (:key, :val)
 			on conflict (key) do update set val=:val`,
 			sql.Named("key", key),

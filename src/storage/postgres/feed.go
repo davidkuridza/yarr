@@ -1,6 +1,7 @@
 package postgres
 
 import (
+	"context"
 	"database/sql"
 	"log"
 
@@ -12,7 +13,7 @@ func (s *PostgresStorage) CreateFeed(params model.CreateFeedParams) *model.Feed 
 	if title == "" {
 		title = params.FeedLink
 	}
-	row := s.db.QueryRow(`
+	row := s.db.QueryRowContext(context.Background(), `
 		insert into feeds (title, description, link, feed_link, folder_id)
 		values ($1, $2, $3, $4, $5)
 		on conflict (feed_link) do update set folder_id = $5
@@ -41,7 +42,7 @@ func (s *PostgresStorage) CreateFeed(params model.CreateFeedParams) *model.Feed 
 }
 
 func (s *PostgresStorage) DeleteFeed(feedId int64) bool {
-	result, err := s.db.Exec(`delete from feeds where id = $1`, feedId)
+	result, err := s.db.ExecContext(context.Background(), `delete from feeds where id = $1`, feedId)
 	if err != nil {
 		log.Print(err)
 		return false
@@ -55,7 +56,7 @@ func (s *PostgresStorage) DeleteFeed(feedId int64) bool {
 }
 
 func (s *PostgresStorage) UpdateFeed(feedId int64, params model.UpdateFeedParams) (bool, error) {
-	_, err := s.db.Exec(`
+	_, err := s.db.ExecContext(context.Background(), `
 		update feeds set
 			title     = coalesce($2, title),
 			feed_link = coalesce($3, feed_link),
@@ -80,7 +81,7 @@ func (s *PostgresStorage) UpdateFeed(feedId int64, params model.UpdateFeedParams
 
 func (s *PostgresStorage) ListFeeds() []model.Feed {
 	result := make([]model.Feed, 0)
-	rows, err := s.db.Query(`
+	rows, err := s.db.QueryContext(context.Background(), `
 		select id, folder_id, title, description, link, feed_link, icon
 		from feeds
 		order by lower(title)
@@ -113,7 +114,7 @@ func (s *PostgresStorage) ListFeeds() []model.Feed {
 
 func (s *PostgresStorage) GetFeed(id int64) *model.Feed {
 	var f model.Feed
-	err := s.db.QueryRow(`
+	err := s.db.QueryRowContext(context.Background(), `
 		select
 			id, folder_id, title, link, feed_link,
 			icon

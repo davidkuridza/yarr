@@ -11,7 +11,7 @@ func TestBaseRedirect(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 	}), "/base")
 
-	req := httptest.NewRequest("GET", "/base", nil)
+	req := httptest.NewRequestWithContext(t.Context(), "GET", "/base", nil)
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, req)
 
@@ -29,7 +29,7 @@ func TestBaseOutsidePath(t *testing.T) {
 		called = true
 	}), "/base")
 
-	req := httptest.NewRequest("GET", "/other", nil)
+	req := httptest.NewRequestWithContext(t.Context(), "GET", "/other", nil)
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, req)
 
@@ -47,7 +47,7 @@ func TestBaseStripPrefix(t *testing.T) {
 		gotPath = r.URL.Path
 	}), "/base")
 
-	req := httptest.NewRequest("GET", "/base/api/status", nil)
+	req := httptest.NewRequestWithContext(t.Context(), "GET", "/base/api/status", nil)
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, req)
 
@@ -61,7 +61,7 @@ func TestBaseEmpty(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 	}), "")
 
-	req := httptest.NewRequest("GET", "/api/status", nil)
+	req := httptest.NewRequestWithContext(t.Context(), "GET", "/api/status", nil)
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, req)
 

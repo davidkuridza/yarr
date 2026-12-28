@@ -37,7 +37,7 @@ func TestStatic(t *testing.T) {
 	url := "/static/bundle.js"
 
 	recorder := httptest.NewRecorder()
-	request := httptest.NewRequest("GET", url, nil)
+	request := httptest.NewRequestWithContext(t.Context(), "GET", url, nil)
 	handler.ServeHTTP(recorder, request)
 	if recorder.Result().StatusCode != 200 {
 		t.FailNow()
@@ -52,7 +52,7 @@ func TestStaticWithBase(t *testing.T) {
 	url := "/sub/static/bundle.js"
 
 	recorder := httptest.NewRecorder()
-	request := httptest.NewRequest("GET", url, nil)
+	request := httptest.NewRequestWithContext(t.Context(), "GET", url, nil)
 	handler.ServeHTTP(recorder, request)
 	if recorder.Result().StatusCode != 200 {
 		t.FailNow()
@@ -65,7 +65,7 @@ func TestStaticBanTemplates(t *testing.T) {
 	url := "/static/login.html"
 
 	recorder := httptest.NewRecorder()
-	request := httptest.NewRequest("GET", url, nil)
+	request := httptest.NewRequestWithContext(t.Context(), "GET", url, nil)
 	handler.ServeHTTP(recorder, request)
 	if recorder.Result().StatusCode != 404 {
 		t.FailNow()
@@ -79,7 +79,7 @@ func TestIndexGzipped(t *testing.T) {
 	url := "/"
 
 	recorder := httptest.NewRecorder()
-	request := httptest.NewRequest("GET", url, nil)
+	request := httptest.NewRequestWithContext(t.Context(), "GET", url, nil)
 	request.Header.Set("Accept-Encoding", "gzip")
 	handler.ServeHTTP(recorder, request)
 	response := recorder.Result()
@@ -110,7 +110,7 @@ func TestIndexSettingsWhenUnauthenticated(t *testing.T) {
 	server.Auth = NewLocalAuthProvider("u", "p", "")
 
 	recorder := httptest.NewRecorder()
-	request := httptest.NewRequest("GET", "/", nil)
+	request := httptest.NewRequestWithContext(t.Context(), "GET", "/", nil)
 	server.Handler().ServeHTTP(recorder, request)
 	body := recorder.Body.String()
 
@@ -143,7 +143,7 @@ func TestIndexSettingsWhenAuthenticated(t *testing.T) {
 	})
 
 	recorder := httptest.NewRecorder()
-	request := httptest.NewRequest("GET", "/", nil)
+	request := httptest.NewRequestWithContext(t.Context(), "GET", "/", nil)
 	server.Handler().ServeHTTP(recorder, request)
 	body := recorder.Body.String()
 
@@ -183,7 +183,7 @@ func newFeedCreateServer(t *testing.T, ingestor FeedIngestor) http.Handler {
 func feedCreateRequest(t *testing.T, handler http.Handler, body string) *httptest.ResponseRecorder {
 	t.Helper()
 	recorder := httptest.NewRecorder()
-	request := httptest.NewRequest("POST", "/api/feeds", strings.NewReader(body))
+	request := httptest.NewRequestWithContext(t.Context(), "POST", "/api/feeds", strings.NewReader(body))
 	request.Header.Set("Content-Type", "application/json")
 	handler.ServeHTTP(recorder, request)
 	return recorder
@@ -321,7 +321,7 @@ func crawlPage(t *testing.T, server *Server, pageURL, userAgent string) *httptes
 	items := db.ListItems(model.ItemFilter{}, 1, true, true)
 
 	recorder := httptest.NewRecorder()
-	request := httptest.NewRequest("GET", "/api/items/"+strconv.FormatInt(items[0].Id, 10)+"/crawl", nil)
+	request := httptest.NewRequestWithContext(t.Context(), "GET", "/api/items/"+strconv.FormatInt(items[0].Id, 10)+"/crawl", nil)
 	request.SetPathValue("id", strconv.FormatInt(items[0].Id, 10))
 	if userAgent != "" {
 		request.Header.Set("User-Agent", userAgent)
@@ -450,7 +450,7 @@ func TestUpdateFailureReturns500(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			req := httptest.NewRequest(tc.method, tc.path, strings.NewReader(tc.body))
+			req := httptest.NewRequestWithContext(t.Context(), tc.method, tc.path, strings.NewReader(tc.body))
 			req.Header.Set("Content-Type", "application/json")
 			rec := httptest.NewRecorder()
 			handler.ServeHTTP(rec, req)

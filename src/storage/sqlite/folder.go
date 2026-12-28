@@ -1,6 +1,7 @@
 package sqlite
 
 import (
+	"context"
 	"database/sql"
 	"log"
 
@@ -9,7 +10,7 @@ import (
 
 func (s *SQLiteStorage) CreateFolder(title string) *model.Folder {
 	expanded := true
-	row := s.db.QueryRow(`
+	row := s.db.QueryRowContext(context.Background(), `
 		insert into folders (title, is_expanded) values (:title, :is_expanded)
 		on conflict (title) do update set title = :title
         returning id`,
@@ -27,7 +28,7 @@ func (s *SQLiteStorage) CreateFolder(title string) *model.Folder {
 }
 
 func (s *SQLiteStorage) DeleteFolder(folderId int64) bool {
-	_, err := s.db.Exec(`delete from folders where id = :id`, sql.Named("id", folderId))
+	_, err := s.db.ExecContext(context.Background(), `delete from folders where id = :id`, sql.Named("id", folderId))
 	if err != nil {
 		log.Print(err)
 	}
@@ -35,7 +36,7 @@ func (s *SQLiteStorage) DeleteFolder(folderId int64) bool {
 }
 
 func (s *SQLiteStorage) UpdateFolder(folderId int64, params model.UpdateFolderParams) (bool, error) {
-	_, err := s.db.Exec(`
+	_, err := s.db.ExecContext(context.Background(), `
 		update folders set
 			title       = coalesce(:title, title),
 			is_expanded = coalesce(:is_expanded, is_expanded)
@@ -54,7 +55,7 @@ func (s *SQLiteStorage) UpdateFolder(folderId int64, params model.UpdateFolderPa
 
 func (s *SQLiteStorage) ListFolders() []model.Folder {
 	result := make([]model.Folder, 0)
-	rows, err := s.db.Query(`
+	rows, err := s.db.QueryContext(context.Background(), `
 		select id, title, is_expanded
 		from folders
 		order by title collate nocase

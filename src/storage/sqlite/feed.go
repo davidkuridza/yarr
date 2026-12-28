@@ -1,6 +1,7 @@
 package sqlite
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 	"log"
@@ -13,7 +14,7 @@ func (s *SQLiteStorage) CreateFeed(params model.CreateFeedParams) *model.Feed {
 	if title == "" {
 		title = params.FeedLink
 	}
-	row := s.db.QueryRow(`
+	row := s.db.QueryRowContext(context.Background(), `
 		insert into feeds (title, description, link, feed_link, folder_id)
 		values (:title, :description, :link, :feed_link, :folder_id)
 		on conflict (feed_link) do update set folder_id = :folder_id
@@ -42,7 +43,7 @@ func (s *SQLiteStorage) CreateFeed(params model.CreateFeedParams) *model.Feed {
 }
 
 func (s *SQLiteStorage) DeleteFeed(feedId int64) bool {
-	result, err := s.db.Exec(`delete from feeds where id = :id`, sql.Named("id", feedId))
+	result, err := s.db.ExecContext(context.Background(), `delete from feeds where id = :id`, sql.Named("id", feedId))
 	if err != nil {
 		log.Print(err)
 		return false
@@ -58,7 +59,7 @@ func (s *SQLiteStorage) DeleteFeed(feedId int64) bool {
 }
 
 func (s *SQLiteStorage) UpdateFeed(feedId int64, params model.UpdateFeedParams) (bool, error) {
-	_, err := s.db.Exec(`
+	_, err := s.db.ExecContext(context.Background(), `
 		update feeds set
 			title     = coalesce(:title, title),
 			feed_link = coalesce(:feed_link, feed_link),
@@ -83,7 +84,7 @@ func (s *SQLiteStorage) UpdateFeed(feedId int64, params model.UpdateFeedParams) 
 
 func (s *SQLiteStorage) ListFeeds() []model.Feed {
 	result := make([]model.Feed, 0)
-	rows, err := s.db.Query(`
+	rows, err := s.db.QueryContext(context.Background(), `
 		select id, folder_id, title, description, link, feed_link, icon
 		from feeds
 		order by title collate nocase
@@ -114,7 +115,7 @@ func (s *SQLiteStorage) ListFeeds() []model.Feed {
 
 func (s *SQLiteStorage) GetFeed(id int64) *model.Feed {
 	var f model.Feed
-	err := s.db.QueryRow(`
+	err := s.db.QueryRowContext(context.Background(), `
 		select
 			id, folder_id, title, link, feed_link,
 			icon

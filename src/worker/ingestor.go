@@ -17,7 +17,7 @@ var (
 )
 
 func (w *Worker) AddFeed(ctx context.Context, store storage.Storage, link server.FeedLink) (server.AddFeedResult, error) {
-	result, err := DiscoverFeed(w.client, link.URL)
+	result, err := DiscoverFeed(ctx, w.client, link.URL)
 	if err != nil {
 		return server.AddFeedResult{}, err
 	}
@@ -52,7 +52,8 @@ func (w *Worker) AddFeed(ctx context.Context, store storage.Storage, link server
 		store.CreateItems(items)
 	}
 	if feed.Icon == nil {
-		w.FindFeedFavicon(*feed)
+		// A cancelled lookup would save an empty icon for good.
+		w.FindFeedFavicon(context.WithoutCancel(ctx), *feed)
 	}
 	return server.AddFeedResult{Feed: feed}, nil
 }

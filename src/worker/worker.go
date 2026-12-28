@@ -42,8 +42,8 @@ func (w *Worker) StartFeedCleaner() {
 	}()
 }
 
-func (w *Worker) FindFeedFavicon(feed model.Feed) {
-	icon, err := findFavicon(w.client, feed.Link, feed.FeedLink)
+func (w *Worker) FindFeedFavicon(ctx context.Context, feed model.Feed) {
+	icon, err := findFavicon(ctx, w.client, feed.Link, feed.FeedLink)
 	if err != nil {
 		log.Printf("Failed to find favicon for %s (%s): %s", feed.FeedLink, feed.Link, err)
 	}
@@ -148,7 +148,7 @@ func (w *Worker) worker(ctx context.Context, srcqueue <-chan model.Feed, dstqueu
 			w.setFeedError(feed.Id, &errMsg)
 		}
 		if len(items) > 0 && feed.Icon == nil {
-			w.FindFeedFavicon(feed)
+			w.FindFeedFavicon(ctx, feed)
 		}
 		dstqueue <- items
 	}

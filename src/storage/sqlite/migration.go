@@ -1,6 +1,7 @@
 package sqlite
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"log"
@@ -30,7 +31,7 @@ var maxVersion = int64(len(migrations))
 
 func migrate(db *sql.DB) error {
 	var version int64
-	if err := db.QueryRow("pragma user_version").Scan(&version); err != nil {
+	if err := db.QueryRowContext(context.Background(), "pragma user_version").Scan(&version); err != nil {
 		return err
 	}
 
@@ -50,7 +51,7 @@ func migrate(db *sql.DB) error {
 		log.Printf("[migration:%d] starting", v)
 
 		if trickyAlteration {
-			if _, err := db.Exec("pragma foreign_keys=off;"); err != nil {
+			if _, err := db.ExecContext(context.Background(), "pragma foreign_keys=off;"); err != nil {
 				return err
 			}
 		}
@@ -58,7 +59,7 @@ func migrate(db *sql.DB) error {
 		err := migrateVersion(v, db)
 
 		if trickyAlteration {
-			if _, ferr := db.Exec("pragma foreign_keys=on;"); ferr != nil && err == nil {
+			if _, ferr := db.ExecContext(context.Background(), "pragma foreign_keys=on;"); ferr != nil && err == nil {
 				err = ferr
 			}
 		}
@@ -76,7 +77,7 @@ func migrateVersion(v int64, db *sql.DB) error {
 	var err error
 	var tx *sql.Tx
 	migratefunc := migrations[v-1]
-	if tx, err = db.Begin(); err != nil {
+	if tx, err = db.BeginTx(context.Background(), nil); err != nil {
 		log.Printf("[migration:%d] failed to start transaction", v)
 		return err
 	}
@@ -85,7 +86,7 @@ func migrateVersion(v int64, db *sql.DB) error {
 		_ = tx.Rollback()
 		return err
 	}
-	if _, err = tx.Exec(fmt.Sprintf("pragma user_version = %d", v)); err != nil {
+	if _, err = tx.ExecContext(context.Background(), fmt.Sprintf("pragma user_version = %d", v)); err != nil {
 		log.Printf("[migration:%d] failed to bump version", v)
 		_ = tx.Rollback()
 		return err
@@ -153,7 +154,7 @@ func m01_initial(tx *sql.Tx) error {
 		  delete from search where rowid = old.search_rowid;
 		end;
 	`
-	_, err := tx.Exec(sql)
+	_, err := tx.ExecContext(context.Background(), sql)
 	return err
 }
 
@@ -173,7 +174,7 @@ func m02_feed_states_and_errors(tx *sql.Tx) error {
 		 error          string
 		);
 	`
-	_, err := tx.Exec(sql)
+	_, err := tx.ExecContext(context.Background(), sql)
 	return err
 }
 
@@ -248,7 +249,7 @@ func m03_on_delete_actions(tx *sql.Tx) error {
 		-- 06. check consistency
 		pragma foreign_key_check;
 	`
-	_, err := tx.Exec(sql)
+	_, err := tx.ExecContext(context.Background(), sql)
 	return err
 }
 
@@ -256,7 +257,7 @@ func m04_item_podcasturl(tx *sql.Tx) error {
 	sql := `
 		alter table items add column podcast_url text
 	`
-	_, err := tx.Exec(sql)
+	_, err := tx.ExecContext(context.Background(), sql)
 	return err
 }
 
@@ -265,7 +266,7 @@ func m05_move_description_to_content(tx *sql.Tx) error {
 		update items set content=description
 		where length(content) = 0 or content is null
 	`
-	_, err := tx.Exec(sql)
+	_, err := tx.ExecContext(context.Background(), sql)
 	return err
 }
 
@@ -273,7 +274,7 @@ func m06_fill_missing_dates(tx *sql.Tx) error {
 	sql := `
 		update items set date = 0 where date is null;
 	`
-	_, err := tx.Exec(sql)
+	_, err := tx.ExecContext(context.Background(), sql)
 	return err
 }
 
@@ -284,12 +285,12 @@ func m07_add_feed_size(tx *sql.Tx) error {
 		 size           integer not null default 0
 		);
 	`
-	_, err := tx.Exec(sql)
+	_, err := tx.ExecContext(context.Background(), sql)
 	return err
 }
 
 func m08_normalize_datetime(tx *sql.Tx) error {
-	rows, err := tx.Query(`select id, date_arrived from items;`)
+	rows, err := tx.QueryContext(context.Background(), `select id, date_arrived from items;`)
 	if err != nil {
 		return err
 	}
@@ -300,7 +301,7 @@ func m08_normalize_datetime(tx *sql.Tx) error {
 		if err != nil {
 			return err
 		}
-		_, err = tx.Exec(`update items set date_arrived = :date_arrived where id = :id;`,
+		_, err = tx.ExecContext(context.Background(), `update items set date_arrived = :date_arrived where id = :id;`,
 			sql.Named("date_arrived", dateArrived.UTC()),
 			sql.Named("id", id),
 		)
@@ -308,7 +309,7 @@ func m08_normalize_datetime(tx *sql.Tx) error {
 			return err
 		}
 	}
-	_, err = tx.Exec(`update items set date = strftime('%Y-%m-%d %H:%M:%f', date);`)
+	_, err = tx.ExecContext(context.Background(), `update items set date = strftime('%Y-%m-%d %H:%M:%f', date);`)
 	return err
 }
 
@@ -317,7 +318,7 @@ func m09_change_item_index(tx *sql.Tx) error {
         drop index if exists idx_item_status;
 		create index if not exists idx_item__date_id_status on items(date,id,status);
 	`
-	_, err := tx.Exec(sql)
+	_, err := tx.ExecContext(context.Background(), sql)
 	return err
 }
 
@@ -339,18 +340,18 @@ func m10_add_item_medialinks(tx *sql.Tx) error {
 		alter table items drop column image;
 		alter table items drop column podcast_url;
 	`
-	_, err := tx.Exec(sql)
+	_, err := tx.ExecContext(context.Background(), sql)
 	return err
 }
 
 func m11_add_item_last_arrived(tx *sql.Tx) error {
 	sql := `alter table items add column last_arrived datetime`
-	_, err := tx.Exec(sql)
+	_, err := tx.ExecContext(context.Background(), sql)
 	return err
 }
 
 func m12_remove_feed_sizes(tx *sql.Tx) error {
-	_, err := tx.Exec(`drop table if exists feed_sizes`)
+	_, err := tx.ExecContext(context.Background(), `drop table if exists feed_sizes`)
 	return err
 }
 
@@ -386,7 +387,7 @@ func m13_consolidate_feed_states(tx *sql.Tx) error {
 		drop table http_states;
 		drop table feed_errors;
 	`
-	_, err := tx.Exec(sql)
+	_, err := tx.ExecContext(context.Background(), sql)
 	return err
 }
 
@@ -423,12 +424,12 @@ func m14_upgrade_fts5(tx *sql.Tx) error {
 		-- 5. Populate FTS5 table with existing data
 		insert into search(rowid, title, content) select id, title, strip_html(content) from items;
 	`
-	_, err := tx.Exec(sql)
+	_, err := tx.ExecContext(context.Background(), sql)
 	return err
 }
 
 func m15_update_item_update_trigger(tx *sql.Tx) error {
-	_, err := tx.Exec(`
+	_, err := tx.ExecContext(context.Background(), `
 		drop trigger if exists items_au;
 		create trigger items_au after update of title, content on items begin
 		  insert into search(search, rowid, title, content) values('delete', old.id, old.title, strip_html(old.content));
@@ -439,7 +440,7 @@ func m15_update_item_update_trigger(tx *sql.Tx) error {
 }
 
 func m16_add_item_feed_status_index(tx *sql.Tx) error {
-	_, err := tx.Exec(`
+	_, err := tx.ExecContext(context.Background(), `
 		create index if not exists idx_item_feed_status on items(feed_id, status);
 	`)
 	return err

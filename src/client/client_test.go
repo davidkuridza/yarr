@@ -17,7 +17,11 @@ func (f stubRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
 
 func get(t *testing.T, client *http.Client, url string) {
 	t.Helper()
-	res, err := client.Get(url)
+	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, url, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	res, err := client.Do(req)
 	if err != nil {
 		t.Fatal(err)
 	}

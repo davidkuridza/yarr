@@ -1,6 +1,7 @@
 package postgres
 
 import (
+	"context"
 	"encoding/json"
 	"log"
 
@@ -9,7 +10,7 @@ import (
 
 func (s *PostgresStorage) GetSettings() model.Settings {
 	result := model.SettingsDefault()
-	rows, err := s.db.Query(`select key, val from settings;`)
+	rows, err := s.db.QueryContext(context.Background(), `select key, val from settings;`)
 	if err != nil {
 		log.Print(err)
 		return result
@@ -31,7 +32,7 @@ func (s *PostgresStorage) GetSettings() model.Settings {
 }
 
 func (s *PostgresStorage) UpdateSettings(params model.UpdateSettingsParams) bool {
-	tx, err := s.db.Begin()
+	tx, err := s.db.BeginTx(context.Background(), nil)
 	if err != nil {
 		log.Print(err)
 		return false
@@ -43,7 +44,7 @@ func (s *PostgresStorage) UpdateSettings(params model.UpdateSettingsParams) bool
 		if err != nil {
 			return err
 		}
-		_, err = tx.Exec(`
+		_, err = tx.ExecContext(context.Background(), `
 			insert into settings (key, val) values ($1, $2)
 			on conflict (key) do update set val = $2`,
 			key,

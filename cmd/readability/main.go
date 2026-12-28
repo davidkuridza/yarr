@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"log"
@@ -20,7 +21,11 @@ func main() {
 	var r io.Reader
 
 	if strings.HasPrefix(url, "http") {
-		res, err := http.Get(url)
+		req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, url, nil)
+		if err != nil {
+			log.Fatalf("failed to get url %s: %s", url, err)
+		}
+		res, err := http.DefaultClient.Do(req)
 		if err != nil {
 			log.Fatalf("failed to get url %s: %s", url, err)
 		}

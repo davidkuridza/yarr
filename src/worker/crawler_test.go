@@ -31,7 +31,7 @@ func TestDiscoverFeedLinkCycle(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	_, err := DiscoverFeed(srv.Client(), srv.URL+"/a")
+	_, err := DiscoverFeed(t.Context(), srv.Client(), srv.URL+"/a")
 	if err == nil {
 		t.Fatal("expected an error, got nil")
 	}

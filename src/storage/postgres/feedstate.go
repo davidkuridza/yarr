@@ -1,6 +1,7 @@
 package postgres
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 
@@ -8,7 +9,7 @@ import (
 )
 
 func (s *PostgresStorage) ListFeedStates() ([]model.FeedState, error) {
-	rows, err := s.db.Query(`
+	rows, err := s.db.QueryContext(context.Background(), `
 		select
 			feed_id
 			, last_refreshed
@@ -42,7 +43,7 @@ func (s *PostgresStorage) ListFeedStates() ([]model.FeedState, error) {
 
 func (s *PostgresStorage) GetFeedState(feedID int64) (*model.FeedState, error) {
 	var state model.FeedState
-	err := s.db.QueryRow(`
+	err := s.db.QueryRowContext(context.Background(), `
 		select
 			feed_id
 			, last_refreshed
@@ -67,7 +68,7 @@ func (s *PostgresStorage) GetFeedState(feedID int64) (*model.FeedState, error) {
 }
 
 func (s *PostgresStorage) UpdateFeedState(feedID int64, params model.UpdateFeedStateParams) (bool, error) {
-	_, err := s.db.Exec(`
+	_, err := s.db.ExecContext(context.Background(), `
 		insert into feed_states (
 			feed_id
 			, last_refreshed

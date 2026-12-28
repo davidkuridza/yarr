@@ -80,9 +80,9 @@ func (s *Server) Start() {
 		if err != nil {
 			log.Print(err)
 		}
-		ln, err = net.Listen("unix", path)
+		ln, err = (&net.ListenConfig{}).Listen(context.Background(), "unix", path)
 	} else {
-		ln, err = net.Listen("tcp", s.Addr)
+		ln, err = (&net.ListenConfig{}).Listen(context.Background(), "tcp", s.Addr)
 	}
 
 	if err != nil {

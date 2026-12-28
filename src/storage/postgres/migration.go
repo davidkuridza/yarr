@@ -1,6 +1,7 @@
 package postgres
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"log"
@@ -14,14 +15,14 @@ var migrations = []func(*sql.Tx) error{
 var maxVersion = int64(len(migrations))
 
 func migrate(db *sql.DB) error {
-	if _, err := db.Exec(
+	if _, err := db.ExecContext(context.Background(),
 		`create table if not exists schema_version (version bigint primary key)`,
 	); err != nil {
 		return fmt.Errorf("create schema_version table: %w", err)
 	}
 
 	var version int64
-	err := db.QueryRow(
+	err := db.QueryRowContext(context.Background(),
 		`select coalesce(max(version), 0) from schema_version`,
 	).Scan(&version)
 	if err != nil {
@@ -37,7 +38,7 @@ func migrate(db *sql.DB) error {
 	for v := version + 1; v <= maxVersion; v++ {
 		log.Printf("[migration:%d] starting", v)
 
-		tx, err := db.Begin()
+		tx, err := db.BeginTx(context.Background(), nil)
 		if err != nil {
 			return fmt.Errorf("migration %d begin tx: %w", v, err)
 		}
@@ -47,7 +48,7 @@ func migrate(db *sql.DB) error {
 			return fmt.Errorf("migration %d: %w", v, err)
 		}
 
-		if _, err := tx.Exec(
+		if _, err := tx.ExecContext(context.Background(),
 			`insert into schema_version (version) values ($1)
 			 on conflict do nothing`, v,
 		); err != nil {
@@ -65,7 +66,7 @@ func migrate(db *sql.DB) error {
 }
 
 func m01_initial(tx *sql.Tx) error {
-	_, err := tx.Exec(`
+	_, err := tx.ExecContext(context.Background(), `
 		create table if not exists folders (
 			id          bigserial primary key,
 			title       text not null,
@@ -121,7 +122,7 @@ func m01_initial(tx *sql.Tx) error {
 }
 
 func m02_add_item_feed_status_index(tx *sql.Tx) error {
-	_, err := tx.Exec(`
+	_, err := tx.ExecContext(context.Background(), `
 		create index if not exists idx_item_feed_status on items(feed_id, status);
 	`)
 	return err

@@ -2,8 +2,11 @@
 
 package platform
 
-import "os/exec"
+import (
+	"context"
+	"os/exec"
+)
 
 func open(input string) *exec.Cmd {
-	return exec.Command("xdg-open", input)
+	return exec.CommandContext(context.Background(), "xdg-open", input)
 }

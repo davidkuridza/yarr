@@ -92,7 +92,7 @@ func TestUserAgentSetsAndOverwritesHeader(t *testing.T) {
 func TestConditionalRequestsReadsFromStore(t *testing.T) {
 	store := &memoryStateStore{state: State{ETag: "abc"}}
 
-	req, _ := http.NewRequest(http.MethodGet, "http://example.com/", nil)
+	req, _ := http.NewRequestWithContext(t.Context(), http.MethodGet, "http://example.com/", nil)
 	roundTrip(t, ConditionalRequests(store), req)
 
 	if store.gets != 1 {
@@ -102,7 +102,7 @@ func TestConditionalRequestsReadsFromStore(t *testing.T) {
 
 func TestConditionalRequestsPassesHeaders(t *testing.T) {
 	store := &memoryStateStore{state: State{ETag: "abc", LastModified: lmodFixture}}
-	req, _ := http.NewRequest(http.MethodGet, "http://example.com/", nil)
+	req, _ := http.NewRequestWithContext(t.Context(), http.MethodGet, "http://example.com/", nil)
 	seen := roundTrip(t, ConditionalRequests(store), req)
 	if got := seen.Header.Get("If-None-Match"); got != "abc" {
 		t.Errorf("If-None-Match = %q; want %q", got, "abc")
@@ -118,7 +118,7 @@ func TestConditionalRequestsPassesHeaders(t *testing.T) {
 func TestConditionalRequestsStoresHeaders(t *testing.T) {
 	t.Run("200 stores response validators", func(t *testing.T) {
 		store := &memoryStateStore{state: State{ETag: "old", LastModified: lmodFixtureUpdated}}
-		req, _ := http.NewRequest(http.MethodGet, "http://example.com/", nil)
+		req, _ := http.NewRequestWithContext(t.Context(), http.MethodGet, "http://example.com/", nil)
 		res, err := ConditionalRequests(store)(statusResponder(http.StatusOK, validatorHeader("new-etag", lmodFixture))).
 			RoundTrip(req)
 		if err != nil {
@@ -140,7 +140,7 @@ func TestConditionalRequestsContinuesOnStoreGetError(t *testing.T) {
 		getErr: errors.New("store unavailable"),
 	}
 
-	req, _ := http.NewRequest(http.MethodGet, "http://example.com/", nil)
+	req, _ := http.NewRequestWithContext(t.Context(), http.MethodGet, "http://example.com/", nil)
 	seen := roundTrip(t, ConditionalRequests(store), req)
 
 	if got := seen.Header.Get("If-None-Match"); got != "" {
@@ -153,7 +153,7 @@ func TestConditionalRequestsContinuesOnStoreGetError(t *testing.T) {
 
 func TestConditionalRequestsContinuesOnStorePutError(t *testing.T) {
 	store := &memoryStateStore{putErr: errors.New("store write failed")}
-	req, _ := http.NewRequest(http.MethodGet, "http://example.com/", nil)
+	req, _ := http.NewRequestWithContext(t.Context(), http.MethodGet, "http://example.com/", nil)
 	res, err := ConditionalRequests(store)(statusResponder(http.StatusOK, validatorHeader("etag", ""))).
 		RoundTrip(req)
 	if err != nil {

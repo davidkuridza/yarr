@@ -2,6 +2,7 @@ package server
 
 import (
 	"bytes"
+	"context"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
@@ -56,7 +57,7 @@ func newFeverTest(t *testing.T) *feverTest {
 func (f *feverTest) mark(form url.Values) *httptest.ResponseRecorder {
 	form.Set("api_key", f.apiKey)
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequest("POST", "/fever/", strings.NewReader(form.Encode()))
+	req := httptest.NewRequestWithContext(context.Background(), "POST", "/fever/", strings.NewReader(form.Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	f.handler.ServeHTTP(rec, req)
 	return rec
@@ -289,7 +290,7 @@ func TestFeverMultipartForm(t *testing.T) {
 	}
 
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequest("POST", "/fever/?api", &body)
+	req := httptest.NewRequestWithContext(t.Context(), "POST", "/fever/?api", &body)
 	req.Header.Set("Content-Type", mw.FormDataContentType())
 	f.handler.ServeHTTP(rec, req)
 

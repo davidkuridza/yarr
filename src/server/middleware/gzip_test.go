@@ -14,7 +14,7 @@ func TestGzipPassThrough(t *testing.T) {
 		_, _ = io.WriteString(w, payload)
 	}))
 
-	req := httptest.NewRequest("GET", "/", nil)
+	req := httptest.NewRequestWithContext(t.Context(), "GET", "/", nil)
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, req)
 
@@ -32,7 +32,7 @@ func TestGzipCompressed(t *testing.T) {
 		_, _ = io.WriteString(w, payload)
 	}))
 
-	req := httptest.NewRequest("GET", "/", nil)
+	req := httptest.NewRequestWithContext(t.Context(), "GET", "/", nil)
 	req.Header.Set("Accept-Encoding", "gzip")
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, req)

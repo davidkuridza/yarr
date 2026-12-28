@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"cmp"
+	"context"
 	"database/sql/driver"
 	"encoding/json"
 	"fmt"
@@ -32,7 +33,7 @@ func (m MediaLinks) Value() (driver.Value, error) {
 }
 
 func (s *PostgresStorage) CreateItems(items []model.Item) bool {
-	tx, err := s.db.Begin()
+	tx, err := s.db.BeginTx(context.Background(), nil)
 	if err != nil {
 		log.Print(err)
 		return false
@@ -48,7 +49,7 @@ func (s *PostgresStorage) CreateItems(items []model.Item) bool {
 
 	for _, item := range items {
 		searchText := item.Title + " " + htmlutil.ExtractText(item.Content)
-		_, err = tx.Exec(`
+		_, err = tx.ExecContext(context.Background(), `
 			insert into items (
 				guid, feed_id, title, link, date,
 				content, media_links,
@@ -161,7 +162,7 @@ func listQueryPredicate(filter model.ItemFilter, newestFirst bool) (string, []an
 
 func (s *PostgresStorage) CountItems() int {
 	var count int
-	err := s.db.QueryRow(`select count(*) from items`).Scan(&count)
+	err := s.db.QueryRowContext(context.Background(), `select count(*) from items`).Scan(&count)
 	if err != nil {
 		log.Print(err)
 		return 0
@@ -202,7 +203,7 @@ func (s *PostgresStorage) ListItems(
 		order by %s
 		limit %d
 		`, selectCols, predicate, order, limit)
-	rows, err := s.db.Query(query, args...)
+	rows, err := s.db.QueryContext(context.Background(), query, args...)
 	if err != nil {
 		log.Print(err)
 		return result
@@ -227,7 +228,7 @@ func (s *PostgresStorage) ListItems(
 
 func (s *PostgresStorage) GetItem(id int64) *model.Item {
 	i := &model.Item{}
-	err := s.db.QueryRow(`
+	err := s.db.QueryRowContext(context.Background(), `
 		select
 			i.id, i.guid, i.feed_id, i.title, i.link, i.content,
 			i.date, i.status, i.media_links
@@ -248,7 +249,7 @@ func (s *PostgresStorage) UpdateItem(id int64, params model.UpdateItemParams) bo
 	if params.Status == nil {
 		return true
 	}
-	_, err := s.db.Exec(`update items set status = $1 where id = $2`, *params.Status, id)
+	_, err := s.db.ExecContext(context.Background(), `update items set status = $1 where id = $2`, *params.Status, id)
 	return err == nil
 }
 
@@ -262,7 +263,7 @@ func (s *PostgresStorage) MarkItemsRead(filter model.MarkFilter) bool {
 		update items as i set status = %d
 		where %s and i.status != %d
 		`, model.READ, predicate, model.STARRED)
-	_, err := s.db.Exec(query, args...)
+	_, err := s.db.ExecContext(context.Background(), query, args...)
 	if err != nil {
 		log.Print(err)
 	}
@@ -271,7 +272,7 @@ func (s *PostgresStorage) MarkItemsRead(filter model.MarkFilter) bool {
 
 func (s *PostgresStorage) FeedStats() []model.FeedStat {
 	result := make([]model.FeedStat, 0)
-	rows, err := s.db.Query(fmt.Sprintf(`
+	rows, err := s.db.QueryContext(context.Background(), fmt.Sprintf(`
 		select
 			feed_id,
 			sum(case status when %d then 1 else 0 end),
@@ -303,7 +304,7 @@ var (
 
 func (s *PostgresStorage) DeleteOldItems() {
 	keepDaysLimit := fmt.Sprintf("-%d days", itemsKeepDays)
-	result, err := s.db.Exec(`
+	result, err := s.db.ExecContext(context.Background(), `
 		delete from items
 		where id in (
 			select id

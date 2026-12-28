@@ -1,6 +1,7 @@
 package postgres
 
 import (
+	"context"
 	"log"
 
 	"github.com/nkanaev/yarr/src/storage/model"
@@ -8,7 +9,7 @@ import (
 
 func (s *PostgresStorage) CreateFolder(title string) *model.Folder {
 	expanded := true
-	row := s.db.QueryRow(`
+	row := s.db.QueryRowContext(context.Background(), `
 		insert into folders (title, is_expanded) values ($1, $2)
 		on conflict (title) do update set title = $1
 		returning id`,
@@ -26,7 +27,7 @@ func (s *PostgresStorage) CreateFolder(title string) *model.Folder {
 }
 
 func (s *PostgresStorage) DeleteFolder(folderId int64) bool {
-	_, err := s.db.Exec(`delete from folders where id = $1`, folderId)
+	_, err := s.db.ExecContext(context.Background(), `delete from folders where id = $1`, folderId)
 	if err != nil {
 		log.Print(err)
 	}
@@ -34,7 +35,7 @@ func (s *PostgresStorage) DeleteFolder(folderId int64) bool {
 }
 
 func (s *PostgresStorage) UpdateFolder(folderId int64, params model.UpdateFolderParams) (bool, error) {
-	_, err := s.db.Exec(`
+	_, err := s.db.ExecContext(context.Background(), `
 		update folders set
 			title       = coalesce($2, title),
 			is_expanded = coalesce($3, is_expanded)
@@ -53,7 +54,7 @@ func (s *PostgresStorage) UpdateFolder(folderId int64, params model.UpdateFolder
 
 func (s *PostgresStorage) ListFolders() []model.Folder {
 	result := make([]model.Folder, 0)
-	rows, err := s.db.Query(`
+	rows, err := s.db.QueryContext(context.Background(), `
 		select id, title, is_expanded
 		from folders
 		order by lower(title)

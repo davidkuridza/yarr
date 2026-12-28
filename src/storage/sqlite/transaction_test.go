@@ -26,7 +26,7 @@ func TestBeginReservesWriter(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	tx, err := s.db.Begin()
+	tx, err := s.db.BeginTx(t.Context(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}

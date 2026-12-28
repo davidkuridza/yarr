@@ -50,7 +50,7 @@ func startPostgresContainer(t *testing.T, image string) (string, func()) {
 	testHash := sha256.Sum256([]byte(t.Name()))
 	containerName := fmt.Sprintf("yarr-test-pg-%x-%d", testHash[:8], time.Now().UnixNano())
 
-	cmd := exec.Command(
+	cmd := exec.CommandContext(t.Context(),
 		"docker", "run", "-d", "--rm",
 		"--name", containerName,
 		"-p", "0:5432",
@@ -65,7 +65,7 @@ func startPostgresContainer(t *testing.T, image string) (string, func()) {
 	}
 
 	// retrieve the host port assigned by docker
-	portCmd := exec.Command("docker", "port", containerName, "5432/tcp")
+	portCmd := exec.CommandContext(t.Context(), "docker", "port", containerName, "5432/tcp")
 	portOut, err := portCmd.Output()
 	if err != nil {
 		t.Fatalf("failed to get container port: %v", err)
@@ -103,7 +103,7 @@ func startPostgresContainer(t *testing.T, image string) (string, func()) {
 ready:
 	// return connection url and a cleanup function that stops the container
 	return pgUrl, func() {
-		stop := exec.Command("docker", "stop", containerName)
+		stop := exec.CommandContext(context.Background(), "docker", "stop", containerName)
 		if err := stop.Run(); err != nil {
 			t.Logf("failed to stop container %s: %v", containerName, err)
 		}
