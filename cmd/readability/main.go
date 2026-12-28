@@ -14,7 +14,7 @@ import (
 
 func main() {
 	if len(os.Args) != 2 {
-		fmt.Println("usage: <script> [url]")
+		_, _ = fmt.Fprintln(os.Stdout, "usage: <script> [url]")
 		return
 	}
 	url := os.Args[1]
@@ -43,5 +43,5 @@ func main() {
 	if err != nil {
 		log.Fatalf("failed to extract content: %s", err)
 	}
-	fmt.Println(content)
+	_, _ = fmt.Fprintln(os.Stdout, content)
 }

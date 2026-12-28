@@ -130,7 +130,7 @@ func main() {
 	flag.Parse()
 
 	if ver {
-		fmt.Printf("%s (%s)\n", Version, GitHash)
+		_, _ = fmt.Fprintf(os.Stdout, "%s (%s)\n", Version, GitHash)
 		return
 	}
 

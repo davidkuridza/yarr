@@ -15,7 +15,7 @@ import (
 
 func main() {
 	if len(os.Args) != 2 {
-		fmt.Println("usage: <script> [url|filepath]")
+		_, _ = fmt.Fprintln(os.Stdout, "usage: <script> [url|filepath]")
 		return
 	}
 	url := os.Args[1]
@@ -47,5 +47,5 @@ func main() {
 	if err != nil {
 		log.Fatalf("failed to marshall feed: %s", err)
 	}
-	fmt.Println(string(body))
+	_, _ = fmt.Fprintln(os.Stdout, string(body))
 }
