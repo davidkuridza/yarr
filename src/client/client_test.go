@@ -43,7 +43,10 @@ func TestNewBuilderUsesDefaults(t *testing.T) {
 	wantTransport := DefaultTransport()
 	wantTimeout := DefaultTimeout()
 	client := NewBuilder().Build()
-	transport := client.Transport.(*http.Transport)
+	transport, ok := client.Transport.(*http.Transport)
+	if !ok {
+		t.Fatalf("Transport is %T; want *http.Transport", client.Transport)
+	}
 
 	if transport.MaxIdleConns != wantTransport.MaxIdleConns {
 		t.Errorf("MaxIdleConns = %d; want %d from DefaultTransport()", transport.MaxIdleConns, wantTransport.MaxIdleConns)

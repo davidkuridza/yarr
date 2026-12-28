@@ -128,7 +128,11 @@ func TestSettingsExhaustive(t *testing.T) {
 				}
 			}
 
-			if ok := s.UpdateSettings(paramsValue.Interface().(model.UpdateSettingsParams)); !ok {
+			params, ok := reflect.TypeAssert[model.UpdateSettingsParams](paramsValue)
+			if !ok {
+				t.Fatalf("params for %q are %T; want model.UpdateSettingsParams", jsonKey, paramsValue.Interface())
+			}
+			if ok := s.UpdateSettings(params); !ok {
 				t.Errorf("UpdateSettings failed for %q", jsonKey)
 			}
 

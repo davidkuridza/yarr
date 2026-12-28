@@ -7,7 +7,6 @@ import (
 	"io"
 	"log"
 	"net/http"
-	"reflect"
 	"strconv"
 	"strings"
 	"time"
@@ -274,25 +273,19 @@ func (s *Server) handleFeed(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		params := model.UpdateFeedParams{}
-		if title, ok := body["title"]; ok && title != nil {
-			if reflect.TypeOf(title).Kind() == reflect.String {
-				t := title.(string)
-				params.Title = &t
-			}
+		if title, ok := body["title"].(string); ok {
+			params.Title = &title
 		}
 		if f_id, ok := body["folder_id"]; ok {
 			if f_id == nil {
 				params.FolderID = model.SetNullable[int64](nil)
-			} else if reflect.TypeOf(f_id).Kind() == reflect.Float64 {
-				folderId := int64(f_id.(float64))
+			} else if num, ok := f_id.(float64); ok {
+				folderId := int64(num)
 				params.FolderID = model.SetNullable(&folderId)
 			}
 		}
-		if link, ok := body["feed_link"]; ok && link != nil {
-			if reflect.TypeOf(link).Kind() == reflect.String {
-				l := link.(string)
-				params.FeedLink = &l
-			}
+		if link, ok := body["feed_link"].(string); ok {
+			params.FeedLink = &link
 		}
 		if _, err := s.db(r).UpdateFeed(id, params); err != nil {
 			log.Print(err)

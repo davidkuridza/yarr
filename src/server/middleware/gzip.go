@@ -34,13 +34,17 @@ func Gzip(next http.Handler) http.HandlerFunc {
 			return
 		}
 
-		// 2. Set headers
+		// 2. Acquire gzip writer from pool
+		gz, ok := gzipPool.Get().(*gzip.Writer)
+		if !ok {
+			next.ServeHTTP(w, r)
+			return
+		}
+		defer gzipPool.Put(gz)
+
+		// 3. Set headers
 		w.Header().Set("Content-Encoding", "gzip")
 		w.Header().Set("Vary", "Accept-Encoding")
-
-		// 3. Acquire gzip writer from pool
-		gz := gzipPool.Get().(*gzip.Writer)
-		defer gzipPool.Put(gz)
 
 		gz.Reset(w)
 		defer func() { _ = gz.Close() }()

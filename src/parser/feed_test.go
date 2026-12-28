@@ -182,7 +182,7 @@ func runTestCaseFile(t *testing.T, path string) {
 		if rerr != nil {
 			t.Fatalf("run assertion %q: %v", assertion, rerr)
 		}
-		if !out.(bool) {
+		if passed, ok := out.(bool); !ok || !passed {
 			t.Logf("feed=%#v\n", feed)
 			t.Errorf("assertion failed: @ %s\n", assertion)
 		}

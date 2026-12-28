@@ -96,7 +96,11 @@ func TestIndexGzipped(t *testing.T) {
 
 func TestIndexSettingsWhenUnauthenticated(t *testing.T) {
 	server := testServer()
-	db := server.Storage.(*localStorage).storage
+	local, ok := server.Storage.(*localStorage)
+	if !ok {
+		t.Fatalf("Storage is %T; want *localStorage", server.Storage)
+	}
+	db := local.storage
 	db.UpdateSettings(model.UpdateSettingsParams{
 		Language:      new("fr"),
 		ThemeName:     new("night"),
@@ -126,7 +130,11 @@ func TestIndexSettingsWhenUnauthenticated(t *testing.T) {
 
 func TestIndexSettingsWhenAuthenticated(t *testing.T) {
 	server := testServer()
-	db := server.Storage.(*localStorage).storage
+	local, ok := server.Storage.(*localStorage)
+	if !ok {
+		t.Fatalf("Storage is %T; want *localStorage", server.Storage)
+	}
+	db := local.storage
 	db.UpdateSettings(model.UpdateSettingsParams{
 		Language:      new("fr"),
 		ThemeName:     new("night"),
@@ -220,7 +228,7 @@ func TestFeedCreateMultiple(t *testing.T) {
 	if resp["status"] != "multiple" {
 		t.Fatalf("expected multiple, got %v", resp["status"])
 	}
-	if len(resp["choice"].([]any)) != 1 {
+	if choices, ok := resp["choice"].([]any); !ok || len(choices) != 1 {
 		t.Fatalf("expected 1 choice, got %v", resp["choice"])
 	}
 }
@@ -295,7 +303,11 @@ func newCrawlTestServer(t *testing.T, handler http.HandlerFunc) *Server {
 func crawlPage(t *testing.T, server *Server, pageURL, userAgent string) *httptest.ResponseRecorder {
 	t.Helper()
 
-	db := server.Storage.(*localStorage).storage
+	local, ok := server.Storage.(*localStorage)
+	if !ok {
+		t.Fatalf("Storage is %T; want *localStorage", server.Storage)
+	}
+	db := local.storage
 	feed := db.CreateFeed(model.CreateFeedParams{
 		Title:    "test",
 		FeedLink: pageURL + "/feed.xml",
