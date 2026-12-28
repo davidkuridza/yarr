@@ -82,6 +82,6 @@ func (w *Worker) AddOPML(ctx context.Context, store storage.Storage, file io.Rea
 		}
 	}
 
-	w.RefreshFeeds()
+	w.RefreshFeeds(ctx)
 	return nil
 }

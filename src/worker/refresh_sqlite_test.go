@@ -75,7 +75,7 @@ func TestSQLiteRefreshETags(t *testing.T) {
 	w := NewWorker(db, c)
 	for pass := 1; pass <= 3; pass++ {
 		hits.Store(0)
-		w.RefreshFeeds()
+		w.RefreshFeeds(t.Context())
 		deadline := time.Now().Add(time.Minute)
 		for w.FeedsPending() != 0 {
 			if time.Now().After(deadline) {

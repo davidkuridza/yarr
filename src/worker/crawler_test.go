@@ -56,7 +56,7 @@ func TestListItemsRejectsOversizedBody(t *testing.T) {
 
 	errCh := make(chan error, 1)
 	go func() {
-		_, err := listItems(srv.Client(), model.Feed{FeedLink: srv.URL})
+		_, err := listItems(t.Context(), srv.Client(), model.Feed{FeedLink: srv.URL})
 		errCh <- err
 	}()
 

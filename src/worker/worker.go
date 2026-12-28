@@ -1,6 +1,7 @@
 package worker
 
 import (
+	"context"
 	"log"
 	"net/http"
 	"sync"
@@ -74,7 +75,7 @@ func (w *Worker) SetRefreshRate(minute int64) {
 			select {
 			case <-fire:
 				log.Printf("auto-refresh %dm: firing", m)
-				w.RefreshFeeds()
+				w.RefreshFeeds(context.Background())
 			case <-stop:
 				log.Printf("auto-refresh %dm: stopping", m)
 				return
@@ -83,7 +84,7 @@ func (w *Worker) SetRefreshRate(minute int64) {
 	}(w.refresh.C, w.stopper, minute)
 }
 
-func (w *Worker) RefreshFeeds() {
+func (w *Worker) RefreshFeeds(ctx context.Context) {
 	w.reflock.Lock()
 	defer w.reflock.Unlock()
 
@@ -100,17 +101,18 @@ func (w *Worker) RefreshFeeds() {
 
 	log.Print("Refreshing feeds")
 	w.pending.Store(int32(len(feeds)))
-	go w.refresher(feeds)
+	// The refresh outlives the caller (e.g. an HTTP request), so drop its cancellation.
+	go w.refresher(context.WithoutCancel(ctx), feeds)
 }
 
-func (w *Worker) refresher(feeds []model.Feed) {
+func (w *Worker) refresher(ctx context.Context, feeds []model.Feed) {
 	// w.db.ResetFeedErrors()
 
 	srcqueue := make(chan model.Feed, len(feeds))
 	dstqueue := make(chan []model.Item)
 
 	for range NUM_WORKERS {
-		go w.worker(srcqueue, dstqueue)
+		go w.worker(ctx, srcqueue, dstqueue)
 	}
 
 	for _, feed := range feeds {
@@ -135,12 +137,12 @@ func (w *Worker) setFeedError(feedID int64, msg *string) {
 	}
 }
 
-func (w *Worker) worker(srcqueue <-chan model.Feed, dstqueue chan<- []model.Item) {
+func (w *Worker) worker(ctx context.Context, srcqueue <-chan model.Feed, dstqueue chan<- []model.Item) {
 	for feed := range srcqueue {
 		empty := ""
 		w.setFeedError(feed.Id, &empty)
 
-		items, err := listItems(w.client, feed)
+		items, err := listItems(ctx, w.client, feed)
 		if err != nil {
 			errMsg := err.Error()
 			w.setFeedError(feed.Id, &errMsg)

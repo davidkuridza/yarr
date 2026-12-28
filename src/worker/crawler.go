@@ -165,8 +165,8 @@ func ConvertItems(items []parser.Item, feed model.Feed) []model.Item {
 	return result
 }
 
-func listItems(c *http.Client, f model.Feed) ([]model.Item, error) {
-	ctx := contextSetFeedID(context.Background(), f.Id)
+func listItems(ctx context.Context, c *http.Client, f model.Feed) ([]model.Item, error) {
+	ctx = contextSetFeedID(ctx, f.Id)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, f.FeedLink, nil)
 	if err != nil {
 		return nil, err

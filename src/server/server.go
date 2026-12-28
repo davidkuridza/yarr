@@ -17,7 +17,7 @@ import (
 
 type FeedScheduler interface {
 	FeedsPending() int32
-	RefreshFeeds()
+	RefreshFeeds(ctx context.Context)
 	SetRefreshRate(minutes int64)
 }
 

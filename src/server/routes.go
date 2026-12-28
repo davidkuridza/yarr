@@ -185,7 +185,7 @@ func (s *Server) handleFeedRefresh(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodPost:
 		if s.Scheduler != nil {
-			s.Scheduler.RefreshFeeds()
+			s.Scheduler.RefreshFeeds(r.Context())
 		}
 		w.WriteHeader(http.StatusOK)
 	default:

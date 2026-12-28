@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -16,8 +17,8 @@ type fakeScheduler struct {
 	rates     []int64
 }
 
-func (f *fakeScheduler) FeedsPending() int32 { return f.pending }
-func (f *fakeScheduler) RefreshFeeds()       { f.refreshes++ }
+func (f *fakeScheduler) FeedsPending() int32          { return f.pending }
+func (f *fakeScheduler) RefreshFeeds(context.Context) { f.refreshes++ }
 func (f *fakeScheduler) SetRefreshRate(min int64) {
 	f.rates = append(f.rates, min)
 }
