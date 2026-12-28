@@ -16,5 +16,8 @@
     "bootstrap": "^5.3.8",
     "lucide": "^1.47.0",
     "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2"
   }
 }
