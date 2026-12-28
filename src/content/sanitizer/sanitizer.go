@@ -53,6 +53,8 @@ func sanitizeChildren(parent *html.Node, baseURL string) {
 			sanitizeElement(parent, node, baseURL)
 		case html.CommentNode, html.DoctypeNode:
 			parent.RemoveChild(node)
+		case html.ErrorNode, html.TextNode, html.DocumentNode, html.RawNode:
+			// kept as they are
 		}
 		node = next
 	}

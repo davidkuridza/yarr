@@ -121,9 +121,11 @@ func TestSettingsExhaustive(t *testing.T) {
 				if pJsonTag == jsonKey {
 					// Create a new value of the underlying type
 					val := reflect.New(field.Type).Elem()
-					switch field.Type.Kind() {
+					switch field.Type.Kind() { //nolint:exhaustive // only the kinds model.Settings uses
 					case reflect.String:
 						val.SetString("test_" + jsonKey)
+					case reflect.Float64:
+						val.SetFloat(1.5)
 					case reflect.Int, reflect.Int64:
 						val.SetInt(42)
 					case reflect.Bool:
@@ -145,10 +147,14 @@ func TestSettingsExhaustive(t *testing.T) {
 			updated := s.GetSettings()
 			updatedValue := reflect.ValueOf(updated).Field(i)
 
-			switch field.Type.Kind() {
+			switch field.Type.Kind() { //nolint:exhaustive // only the kinds model.Settings uses
 			case reflect.String:
 				if updatedValue.String() != "test_"+jsonKey {
 					t.Errorf("Round-trip failed for %q: expected %q, got %q (check UpdateSettings/GetSettings switch)", jsonKey, "test_"+jsonKey, updatedValue.String())
+				}
+			case reflect.Float64:
+				if updatedValue.Float() != 1.5 {
+					t.Errorf("Round-trip failed for %q: expected 1.5, got %v (check UpdateSettings/GetSettings switch)", jsonKey, updatedValue.Float())
 				}
 			case reflect.Int, reflect.Int64:
 				if updatedValue.Int() != 42 {
