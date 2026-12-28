@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -37,16 +38,16 @@ func parseAuthfile(authfile io.Reader) (string, string, error) {
 		line := scanner.Text()
 		parts := strings.SplitN(line, ":", 2)
 		if len(parts) != 2 {
-			return "", "", fmt.Errorf("wrong syntax (expected `username:password`)")
+			return "", "", errors.New("wrong syntax (expected `username:password`)")
 		}
 		username = strings.TrimSpace(parts[0])
 		password = strings.TrimSpace(parts[1])
 
 		if username == "" || password == "" {
-			return "", "", fmt.Errorf("missing username and/or password")
+			return "", "", errors.New("missing username and/or password")
 		}
 	} else {
-		return "", "", fmt.Errorf("empty auth line")
+		return "", "", errors.New("empty auth line")
 	}
 	return username, password, nil
 }
@@ -61,7 +62,7 @@ func resolveDuration(raw string) (time.Duration, error) {
 		return 0, err
 	}
 	if duration <= 0 {
-		return 0, fmt.Errorf("must be greater than zero")
+		return 0, errors.New("must be greater than zero")
 	}
 	return duration, nil
 }

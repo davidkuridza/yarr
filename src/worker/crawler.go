@@ -189,7 +189,7 @@ func listItems(ctx context.Context, c *http.Client, f model.Feed) ([]model.Item,
 	switch {
 	case res.StatusCode < 200 || res.StatusCode > 399:
 		if res.StatusCode == 404 {
-			return nil, fmt.Errorf("feed not found")
+			return nil, errors.New("feed not found")
 		}
 		return nil, fmt.Errorf("status code %d", res.StatusCode)
 	case res.StatusCode == http.StatusNotModified:

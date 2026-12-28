@@ -1,6 +1,7 @@
 package server
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"net/netip"
@@ -14,7 +15,7 @@ func newCrawlClient() *http.Client {
 	httpClient := client.NewBuilder().Build()
 	httpClient.CheckRedirect = func(req *http.Request, via []*http.Request) error {
 		if len(via) >= 10 {
-			return fmt.Errorf("stopped after 10 redirects")
+			return errors.New("stopped after 10 redirects")
 		}
 		if isInternalFromURL(req.URL.String()) {
 			return fmt.Errorf("redirect to internal address %s", req.URL.Host)
