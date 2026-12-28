@@ -9,7 +9,7 @@ Contributions are welcome. In particular:
 
 Please follow these rules:
 
-- open a [ticket] or a [discussion] and agree on the change first
+- open a [ticket] and agree on the change first
 - send small, focused pull requests
 - add unit tests when applicable
 - report security issues privately
@@ -22,8 +22,7 @@ AI usage policy:
 - Human interaction preferred; English not required.
 - Code responsibly, verify, disclose.
 
-[ticket]: https://github.com/nkanaev/yarr/issues
-[discussion]: https://github.com/nkanaev/yarr/discussions
+[ticket]: https://github.com/davidkuridza/yarr/issues
 
 # Guidelines
 

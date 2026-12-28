@@ -2,15 +2,14 @@
 
 **yarr** (yet another rss reader) is a web-based feed aggregator.
 
+> **This is a hard fork** of [nkanaev/yarr](https://github.com/nkanaev/yarr), created by Nazar Kanaev.
+> It is developed independently, from upstream's code after v3.0, and no longer merges upstream changes.
+
 ![screenshot](etc/promo.png)
 
 * Single binary, no dependencies
 * Cross-platform - Windows / macOS / Linux
-* Self-hosted or [Hosted](https://yarrd.co/)
+* Self-hosted
 * SQLite or Postgres
 
-<div align="center">
-  <a href="https://nkanaev.github.io/yarr/en/">documentation</a> / 
-  <a href="https://github.com/nkanaev/yarr/releases">releases</a>
-    (<a href="https://github.com/nkanaev/yarr/releases.atom">feed</a>)
-</div>
+[Build from source](etc/build.md)

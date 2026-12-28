@@ -8,7 +8,7 @@ Prerequisies:
 
 Get the source code:
 
-    git clone https://github.com/nkanaev/yarr.git
+    git clone https://github.com/davidkuridza/yarr.git
 
 Compile:
 
