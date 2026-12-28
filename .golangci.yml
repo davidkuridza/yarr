@@ -62,3 +62,25 @@ linters:
       test:
         # dbtest callbacks take (t, db) but are test bodies, not helpers
         begin: false
+
+formatters:
+  enable:
+    - gci
+    - gofmt
+    - gofumpt
+    - goimports
+  settings:
+    gci:
+      sections:
+        - Standard
+        - Default
+        - Prefix(github.com/nkanaev/yarr)
+    goimports:
+      local-prefixes:
+        - github.com/nkanaev/yarr
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - examples$

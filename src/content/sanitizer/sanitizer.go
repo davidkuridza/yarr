@@ -7,8 +7,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/nkanaev/yarr/src/content/htmlutil"
 	"golang.org/x/net/html"
+
+	"github.com/nkanaev/yarr/src/content/htmlutil"
 )
 
 var splitSrcsetRegex = regexp.MustCompile(`,\s+`)
@@ -362,7 +363,7 @@ func isValidWidthOrDensityDescriptor(value string) bool {
 }
 
 func isValidDataAttribute(value string) bool {
-	var dataAttributeAllowList = []string{
+	dataAttributeAllowList := []string{
 		"data:image/avif",
 		"data:image/apng",
 		"data:image/png",

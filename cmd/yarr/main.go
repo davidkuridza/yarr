@@ -21,8 +21,10 @@ import (
 	"github.com/nkanaev/yarr/src/worker"
 )
 
-var Version string = "0.0"
-var GitHash string = "unknown"
+var (
+	Version string = "0.0"
+	GitHash string = "unknown"
+)
 
 func opt(envVar, defaultValue string) string {
 	value := os.Getenv(envVar)
@@ -136,7 +138,7 @@ func main() {
 
 	log.SetFlags(log.Ldate | log.Ltime | log.Lshortfile)
 	if logfile != "" {
-		file, err := os.OpenFile(logfile, os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0600) //nolint:gosec
+		file, err := os.OpenFile(logfile, os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0o600) //nolint:gosec
 		if err != nil {
 			log.Fatal("Failed to setup log file: ", err)
 		}
@@ -157,7 +159,7 @@ func main() {
 		}
 
 		storagePath := filepath.Join(configPath, "yarr")
-		if err := os.MkdirAll(storagePath, 0750); err != nil {
+		if err := os.MkdirAll(storagePath, 0o750); err != nil {
 			log.Fatal("Failed to create app config dir: ", err)
 		}
 		db = filepath.Join(storagePath, "storage.db")

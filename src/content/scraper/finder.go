@@ -6,13 +6,14 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/nkanaev/yarr/src/content/htmlutil"
 	"golang.org/x/net/html"
+
+	"github.com/nkanaev/yarr/src/content/htmlutil"
 )
 
 type FeedLink struct {
-	URL           string `json:"url"`
-	Title         string `json:"title"`
+	URL   string `json:"url"`
+	Title string `json:"title"`
 }
 
 func FindFeeds(body string, base string) []FeedLink {
@@ -64,16 +65,16 @@ func FindFeeds(body string, base string) []FeedLink {
 						Title: ytTitle + " - All",
 					}
 					candidates[baseURL+"UULF"+channelID] = FeedLink{
-						URL:           baseURL + "UULF" + channelID,
-						Title:         ytTitle + " - Videos",
+						URL:   baseURL + "UULF" + channelID,
+						Title: ytTitle + " - Videos",
 					}
 					candidates[baseURL+"UULV"+channelID] = FeedLink{
-						URL:           baseURL + "UULV" + channelID,
-						Title:         ytTitle + " - Live Streams",
+						URL:   baseURL + "UULV" + channelID,
+						Title: ytTitle + " - Live Streams",
 					}
 					candidates[baseURL+"UUSH"+channelID] = FeedLink{
-						URL:           baseURL + "UUSH" + channelID,
-						Title:         ytTitle + " - Short videos",
+						URL:   baseURL + "UUSH" + channelID,
+						Title: ytTitle + " - Short videos",
 					}
 				}
 			}

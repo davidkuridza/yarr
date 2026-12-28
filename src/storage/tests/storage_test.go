@@ -12,6 +12,7 @@ import (
 	"time"
 
 	_ "github.com/lib/pq"
+
 	"github.com/nkanaev/yarr/src/storage"
 )
 

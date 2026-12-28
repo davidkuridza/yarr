@@ -10,10 +10,11 @@ import (
 	"net/http"
 	"net/url"
 
+	"golang.org/x/net/html/charset"
+
 	"github.com/nkanaev/yarr/src/content/scraper"
 	"github.com/nkanaev/yarr/src/parser"
 	"github.com/nkanaev/yarr/src/storage/model"
-	"golang.org/x/net/html/charset"
 )
 
 const (
@@ -85,13 +86,15 @@ func discoverFeed(ctx context.Context, c *http.Client, candidateUrl string, visi
 	return result, nil
 }
 
-var emptyIcon = make(model.Icon, 0)
-var imageTypes = map[string]bool{
-	"image/x-icon": true,
-	"image/png":    true,
-	"image/jpeg":   true,
-	"image/gif":    true,
-}
+var (
+	emptyIcon  = make(model.Icon, 0)
+	imageTypes = map[string]bool{
+		"image/x-icon": true,
+		"image/png":    true,
+		"image/jpeg":   true,
+		"image/gif":    true,
+	}
+)
 
 func findFavicon(ctx context.Context, c *http.Client, siteUrl, feedUrl string) (*model.Icon, error) {
 	urls := make([]string, 0)

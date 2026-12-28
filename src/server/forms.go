@@ -16,7 +16,7 @@ type FolderUpdateForm struct {
 }
 
 type FeedCreateForm struct {
-	Url           string `json:"url"`
-	Title         string `json:"title,omitempty"`
-	FolderID      *int64 `json:"folder_id,omitempty"`
+	Url      string `json:"url"`
+	Title    string `json:"title,omitempty"`
+	FolderID *int64 `json:"folder_id,omitempty"`
 }

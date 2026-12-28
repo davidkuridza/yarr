@@ -19,7 +19,6 @@ func (s *PostgresStorage) CreateFolder(title string) *model.Folder {
 	)
 	var id int64
 	err := row.Scan(&id)
-
 	if err != nil {
 		log.Print(err)
 		return nil

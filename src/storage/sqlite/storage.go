@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"github.com/mattn/go-sqlite3"
+
 	"github.com/nkanaev/yarr/src/content/htmlutil"
 )
 

@@ -13,8 +13,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nkanaev/yarr/src/content/htmlutil"
 	"golang.org/x/net/html/charset"
+
+	"github.com/nkanaev/yarr/src/content/htmlutil"
 )
 
 var ErrUnknownFormat = errors.New("unknown feed format")
