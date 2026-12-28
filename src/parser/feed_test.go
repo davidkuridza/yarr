@@ -168,8 +168,8 @@ func runTestCaseFile(t *testing.T, path string) {
 			"UTC":       time.UTC,
 			"FixedZone": time.FixedZone,
 			"Now":       time.Now,
-			"Date": func(year, month, day, hour, min, sec, nsec int, loc *time.Location) time.Time {
-				return time.Date(year, time.Month(month), day, hour, min, sec, 0, loc)
+			"Date": func(year, month, day, hour, minutes, sec, nsec int, loc *time.Location) time.Time {
+				return time.Date(year, time.Month(month), day, hour, minutes, sec, 0, loc)
 			},
 		},
 	}

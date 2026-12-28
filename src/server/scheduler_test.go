@@ -19,8 +19,8 @@ type fakeScheduler struct {
 
 func (f *fakeScheduler) FeedsPending() int32          { return f.pending }
 func (f *fakeScheduler) RefreshFeeds(context.Context) { f.refreshes++ }
-func (f *fakeScheduler) SetRefreshRate(min int64) {
-	f.rates = append(f.rates, min)
+func (f *fakeScheduler) SetRefreshRate(minutes int64) {
+	f.rates = append(f.rates, minutes)
 }
 
 func newTestServer(t *testing.T, sched FeedScheduler) http.Handler {

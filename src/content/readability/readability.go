@@ -95,13 +95,13 @@ func getArticle(best *html.Node, scores nodeScores) string {
 	}
 
 	for _, node := range nodelist {
-		append := false
+		keep := false
 		isP := node.Data == "p"
 
 		if node == best {
-			append = true
+			keep = true
 		} else if scores[node] >= siblingScoreThreshold {
-			append = true
+			keep = true
 		} else {
 			if isP {
 				linkDensity := getLinkDensity(node)
@@ -109,13 +109,13 @@ func getArticle(best *html.Node, scores nodeScores) string {
 				contentLength := len(content)
 
 				if contentLength >= 80 && linkDensity < .25 {
-					append = true
+					keep = true
 				} else if contentLength < 80 && linkDensity == 0 && sentenceRegexp.MatchString(content) {
-					append = true
+					keep = true
 				}
 			}
 		}
-		if append {
+		if keep {
 			tag := "div"
 			if isP {
 				tag = "p"
@@ -155,12 +155,12 @@ func removeUnlikelyCandidates(root *html.Node) {
 
 func getTopCandidate(scores nodeScores) *html.Node {
 	var top *html.Node
-	var max float32
+	var maxScore float32
 
 	for node, score := range scores {
-		if score > max {
+		if score > maxScore {
 			top = node
-			max = score
+			maxScore = score
 		}
 	}
 
