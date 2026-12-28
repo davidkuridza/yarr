@@ -54,7 +54,7 @@ func TestSQLiteRefreshETags(t *testing.T) {
 		_, _ = fmt.Fprint(w, `<rss version="2.0"><channel><title>Test</title><link>https://example.org/</link><description>Test</description>`)
 		for i := range items {
 			url := fmt.Sprintf("https://example.org%s/%d", r.URL.Path, i)
-			_, _ = fmt.Fprintf(w, "<item><title>%[1]s</title><link>%[1]s</link><guid>%[1]s</guid></item>", url)
+			_, _ = fmt.Fprintf(w, "<item><title>%[1]s</title><link>%[1]s</link><guid>%[1]s</guid></item>", url) //nolint:gosec
 		}
 		_, _ = fmt.Fprint(w, "</channel></rss>")
 	}))

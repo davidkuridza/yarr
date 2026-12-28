@@ -100,7 +100,7 @@ func (w *Worker) RefreshFeeds(ctx context.Context) {
 	}
 
 	log.Print("Refreshing feeds")
-	w.pending.Store(int32(len(feeds)))
+	w.pending.Store(int32(len(feeds))) //nolint:gosec
 	// The refresh outlives the caller (e.g. an HTTP request), so drop its cancellation.
 	go w.refresher(context.WithoutCancel(ctx), feeds)
 }

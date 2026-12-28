@@ -68,7 +68,7 @@ func TestIsAuthenticated(t *testing.T) {
 	now := time.Now()
 	cookie := func(value string) *http.Request {
 		req := httptest.NewRequestWithContext(t.Context(), "GET", "/", nil)
-		req.AddCookie(&http.Cookie{Name: authCookieName, Value: value})
+		req.AddCookie(&http.Cookie{Name: authCookieName, Value: value}) //nolint:gosec
 		return req
 	}
 
@@ -113,7 +113,7 @@ func TestLocalAuth(t *testing.T) {
 	for _, test := range tests {
 		req := httptest.NewRequestWithContext(t.Context(), "GET", "/", nil)
 		if test.cookie != "" {
-			req.AddCookie(&http.Cookie{Name: authCookieName, Value: test.cookie})
+			req.AddCookie(&http.Cookie{Name: authCookieName, Value: test.cookie}) //nolint:gosec
 		}
 		rec := httptest.NewRecorder()
 		handler.ServeHTTP(rec, req)
@@ -144,7 +144,7 @@ func TestLocalAuthRefreshesCookie(t *testing.T) {
 			t.Parallel()
 
 			req := httptest.NewRequestWithContext(t.Context(), "GET", "/", nil)
-			req.AddCookie(&http.Cookie{Name: authCookieName, Value: authCookieValue(username, password, test.issued)})
+			req.AddCookie(&http.Cookie{Name: authCookieName, Value: authCookieValue(username, password, test.issued)}) //nolint:gosec
 			rec := httptest.NewRecorder()
 			handler.ServeHTTP(rec, req)
 

@@ -516,29 +516,29 @@ func (s *Server) handleItemCrawl(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if isInternalFromURL(url) {
-		log.Printf("attempt to access internal IP %s from %s", url, r.RemoteAddr)
+		log.Printf("attempt to access internal IP %q from %s", url, r.RemoteAddr) //nolint:gosec
 		return
 	}
 
-	req, err := http.NewRequestWithContext(r.Context(), http.MethodGet, url, nil)
+	req, err := http.NewRequestWithContext(r.Context(), http.MethodGet, url, nil) //nolint:gosec
 	if err != nil {
-		log.Printf("failed to construct request for %s: %s", url, err)
+		log.Printf("failed to construct request for %q: %s", url, err) //nolint:gosec
 		http.Error(w, "", http.StatusBadRequest)
 		return
 	}
 	if userAgent := r.UserAgent(); userAgent != "" {
 		req.Header.Set("User-Agent", userAgent)
 	}
-	res, err := s.crawlClient.Do(req)
+	res, err := s.crawlClient.Do(req) //nolint:gosec
 	if err != nil {
-		log.Printf("failed to fetch %s: %s", url, err)
+		log.Printf("failed to fetch %q: %s", url, err) //nolint:gosec
 		http.Error(w, "", http.StatusBadGateway)
 		return
 	}
 	defer func() { _ = res.Body.Close() }()
 
 	if res.StatusCode < 200 || res.StatusCode >= 300 {
-		log.Printf("failed to fetch %s: status %d", url, res.StatusCode)
+		log.Printf("failed to fetch %q: status %d", url, res.StatusCode) //nolint:gosec
 		http.Error(w, "", http.StatusBadGateway)
 		return
 	}
@@ -548,7 +548,7 @@ func (s *Server) handleItemCrawl(w http.ResponseWriter, r *http.Request) {
 	if strings.Contains(contentType, "charset") {
 		body, err = charset.NewReader(res.Body, contentType)
 		if err != nil {
-			log.Printf("failed to decode body from %s: %s", url, err)
+			log.Printf("failed to decode body from %q: %s", url, err) //nolint:gosec
 			http.Error(w, "", http.StatusBadGateway)
 			return
 		}

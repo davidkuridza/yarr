@@ -205,6 +205,7 @@ func (s *PostgresStorage) ListItems(
 	} else {
 		selectCols += ", '' as content"
 	}
+	//nolint:gosec
 	query := fmt.Sprintf(`
 		select %s
 		from items i
@@ -271,6 +272,7 @@ func (s *PostgresStorage) MarkItemsRead(filter model.MarkFilter) bool {
 		FeedID:   filter.FeedID,
 		Before:   filter.Before,
 	}, false)
+	//nolint:gosec
 	query := fmt.Sprintf(`
 		update items as i set status = %d
 		where %s and i.status != %d

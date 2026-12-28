@@ -1,7 +1,7 @@
 package server
 
 import (
-	"crypto/md5"
+	"crypto/md5" //nolint:gosec // the Fever API defines the key as an MD5
 	"encoding/hex"
 	"fmt"
 	"net/http"
@@ -48,6 +48,6 @@ func (a *localAuth) Logout(rw http.ResponseWriter) {
 }
 
 func (a *localAuth) FeverAPIKey(r *http.Request) string {
-	md5HashValue := md5.Sum(fmt.Appendf(nil, "%s:%s", a.Username, a.Password))
+	md5HashValue := md5.Sum(fmt.Appendf(nil, "%s:%s", a.Username, a.Password)) //nolint:gosec
 	return hex.EncodeToString(md5HashValue[:])
 }

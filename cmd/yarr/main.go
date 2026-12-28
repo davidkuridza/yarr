@@ -136,7 +136,7 @@ func main() {
 
 	log.SetFlags(log.Ldate | log.Ltime | log.Lshortfile)
 	if logfile != "" {
-		file, err := os.OpenFile(logfile, os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0644)
+		file, err := os.OpenFile(logfile, os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0600) //nolint:gosec
 		if err != nil {
 			log.Fatal("Failed to setup log file: ", err)
 		}
@@ -157,7 +157,7 @@ func main() {
 		}
 
 		storagePath := filepath.Join(configPath, "yarr")
-		if err := os.MkdirAll(storagePath, 0755); err != nil {
+		if err := os.MkdirAll(storagePath, 0750); err != nil {
 			log.Fatal("Failed to create app config dir: ", err)
 		}
 		db = filepath.Join(storagePath, "storage.db")
@@ -169,7 +169,7 @@ func main() {
 
 	var username, password string
 	if authfile != "" {
-		f, err := os.Open(authfile)
+		f, err := os.Open(authfile) //nolint:gosec
 		if err != nil {
 			log.Fatal("Failed to open auth file: ", err)
 		}

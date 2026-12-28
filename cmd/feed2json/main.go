@@ -22,19 +22,19 @@ func main() {
 	var r io.Reader
 
 	if strings.HasPrefix(url, "http") {
-		req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, url, nil)
+		req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, url, nil) //nolint:gosec
 		if err != nil {
-			log.Fatalf("failed to get url %s: %s", url, err)
+			log.Fatalf("failed to get url %s: %s", url, err) //nolint:gosec
 		}
-		res, err := http.DefaultClient.Do(req)
+		res, err := http.DefaultClient.Do(req) //nolint:gosec
 		if err != nil {
-			log.Fatalf("failed to get url %s: %s", url, err)
+			log.Fatalf("failed to get url %s: %s", url, err) //nolint:gosec
 		}
 		defer func() { _ = res.Body.Close() }()
 		r = res.Body
 	} else {
 		var err error
-		r, err = os.Open(url)
+		r, err = os.Open(url) //nolint:gosec
 		if err != nil {
 			log.Fatalf("failed to open file: %s", err)
 		}

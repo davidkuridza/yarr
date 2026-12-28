@@ -11,7 +11,7 @@ const baseURL = "http://example.org/"
 
 func readFixture(t *testing.T, path string) string {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec
 	if err != nil {
 		t.Fatalf("unable to read fixture %q: %v", path, err)
 	}

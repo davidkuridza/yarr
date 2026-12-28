@@ -156,7 +156,7 @@ func TestParseCases(t *testing.T) {
 }
 
 func runTestCaseFile(t *testing.T, path string) {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec
 	if err != nil {
 		t.Fatalf("read %s: %v", path, err)
 	}

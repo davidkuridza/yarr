@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/nkanaev/yarr/src/storage"
 	"github.com/nkanaev/yarr/src/storage/model"
@@ -36,6 +37,9 @@ type FeedIngestor interface {
 	AddFeed(ctx context.Context, store storage.Storage, feed FeedLink) (AddFeedResult, error)
 	AddOPML(ctx context.Context, store storage.Storage, file io.Reader) error
 }
+
+// readHeaderTimeout stops slow clients from holding connections open (Slowloris).
+const readHeaderTimeout = 10 * time.Second
 
 type Server struct {
 	Addr     string
@@ -89,7 +93,7 @@ func (s *Server) Start() {
 		log.Fatal(err)
 	}
 
-	httpserver := &http.Server{Handler: s.Handler()}
+	httpserver := &http.Server{Handler: s.Handler(), ReadHeaderTimeout: readHeaderTimeout}
 	if s.CertFile != "" && s.KeyFile != "" {
 		err = httpserver.ServeTLS(ln, s.CertFile, s.KeyFile)
 		_ = ln.Close()

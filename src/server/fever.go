@@ -91,7 +91,7 @@ const maxFeverBodySize = 1 << 10 // 1 KB
 
 func (s *Server) handleFever(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxFeverBodySize)
-	if err := r.ParseMultipartForm(maxFeverBodySize); err != nil && !errors.Is(err, http.ErrNotMultipart) {
+	if err := r.ParseMultipartForm(maxFeverBodySize); err != nil && !errors.Is(err, http.ErrNotMultipart) { //nolint:gosec
 		log.Print(err)
 	}
 	if !s.feverAuth(r) {

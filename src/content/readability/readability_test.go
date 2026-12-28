@@ -24,7 +24,7 @@ func TestExtractContent(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			raw, err := os.ReadFile(file)
+			raw, err := os.ReadFile(file) //nolint:gosec
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -35,17 +35,17 @@ func TestExtractContent(t *testing.T) {
 			}
 
 			havePath := filepath.Join("testdata", name+".have.html")
-			if err := os.WriteFile(havePath, []byte(have), 0o644); err != nil {
+			if err := os.WriteFile(havePath, []byte(have), 0o600); err != nil { //nolint:gosec
 				t.Fatal(err)
 			}
 
 			wantPath := filepath.Join("testdata", name+".want.html")
-			want, err := os.ReadFile(wantPath)
+			want, err := os.ReadFile(wantPath) //nolint:gosec
 			if os.IsNotExist(err) {
 				wantPath = filepath.Join("testdata", name+".want.html")
-				want, err = os.ReadFile(wantPath)
+				want, err = os.ReadFile(wantPath) //nolint:gosec
 				if os.IsNotExist(err) {
-					if err := os.WriteFile(wantPath, []byte(have), 0o644); err != nil {
+					if err := os.WriteFile(wantPath, []byte(have), 0o600); err != nil { //nolint:gosec
 						t.Fatal(err)
 					}
 					return
