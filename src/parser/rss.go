@@ -22,6 +22,8 @@ type rssFeed struct {
 }
 
 type rssItem struct {
+	media
+
 	GUID        rssGuid        `xml:"rss guid"`
 	Title       string         `xml:"rss title"`
 	Link        string         `xml:"rss link"`
@@ -34,8 +36,6 @@ type rssItem struct {
 
 	OrigLink          string `xml:"http://rssnamespace.org/feedburner/ext/1.0 origLink"`
 	OrigEnclosureLink string `xml:"http://rssnamespace.org/feedburner/ext/1.0 origEnclosureLink"`
-
-	media
 }
 
 type rssGuid struct {

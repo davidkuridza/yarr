@@ -16,6 +16,7 @@ import (
 
 type feverTestStorage struct {
 	storage.Storage
+
 	markedRead   *model.MarkFilter
 	itemStatusID int64
 	itemStatus   *model.ItemStatus

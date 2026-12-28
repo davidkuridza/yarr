@@ -18,6 +18,7 @@ import (
 
 type recordingStorage struct {
 	storage.Storage
+
 	failures atomic.Int32
 }
 

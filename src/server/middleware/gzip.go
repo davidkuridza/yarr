@@ -11,6 +11,7 @@ import (
 // gzipResponseWriter wraps http.ResponseWriter to route writes through gzip.Writer
 type gzipResponseWriter struct {
 	http.ResponseWriter
+
 	Writer io.Writer
 }
 

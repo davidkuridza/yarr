@@ -18,6 +18,8 @@ type atomFeed struct {
 }
 
 type atomEntry struct {
+	media
+
 	ID        string    `xml:"id"`
 	Title     atomText  `xml:"title"`
 	Summary   atomText  `xml:"summary"`
@@ -26,8 +28,6 @@ type atomEntry struct {
 	Links     atomLinks `xml:"link"`
 	Content   atomText  `xml:"http://www.w3.org/2005/Atom content"`
 	OrigLink  string    `xml:"http://rssnamespace.org/feedburner/ext/1.0 origLink"`
-
-	media
 }
 
 type atomText struct {
