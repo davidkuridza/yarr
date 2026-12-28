@@ -35,6 +35,7 @@ func dbtest(t *testing.T, testcase func(t *testing.T, db storage.Storage)) {
 			t.Fatalf("failed to init storage for %s: %v", url, err)
 		}
 		t.Run(testname, func(t *testing.T) {
+			t.Parallel()
 			testcase(t, db)
 		})
 	}

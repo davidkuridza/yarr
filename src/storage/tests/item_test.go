@@ -336,6 +336,8 @@ func TestMarkItemsReadByFeed(t *testing.T) {
 }
 
 func TestDeleteOldItems(t *testing.T) {
+	t.Parallel()
+
 	t.Run("keeps at least 50 items", func(t *testing.T) {
 		dbtest(t, func(t *testing.T, db storage.Storage) {
 			synctest.Test(t, func(t *testing.T) {
