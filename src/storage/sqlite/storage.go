@@ -4,18 +4,19 @@ import (
 	"database/sql"
 	"log"
 	"strings"
+	"sync"
 
 	"github.com/mattn/go-sqlite3"
 	"github.com/nkanaev/yarr/src/content/htmlutil"
 )
 
-func init() {
+var registerDriver = sync.OnceFunc(func() {
 	sql.Register("sqlite3_yarr", &sqlite3.SQLiteDriver{
 		ConnectHook: func(conn *sqlite3.SQLiteConn) error {
 			return conn.RegisterFunc("strip_html", htmlutil.ExtractText, true)
 		},
 	})
-}
+})
 
 type SQLiteStorage struct {
 	db *sql.DB
@@ -28,6 +29,7 @@ func New(path string) (*SQLiteStorage, error) {
 		path = path + "?" + params
 	}
 
+	registerDriver()
 	db, err := sql.Open("sqlite3_yarr", path)
 	if err != nil {
 		return nil, err
