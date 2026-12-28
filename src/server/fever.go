@@ -151,12 +151,14 @@ func feedGroups(db storage.Storage) []*FeverFeedsGroup {
 		}
 		groupFeeds[*feed.FolderId] = append(groupFeeds[*feed.FolderId], feed.Id)
 	}
-	result := make([]*FeverFeedsGroup, 0)
+	result := make([]*FeverFeedsGroup, len(groupFeeds))
+	i := 0
 	for groupId, feedIds := range groupFeeds {
-		result = append(result, &FeverFeedsGroup{
+		result[i] = &FeverFeedsGroup{
 			GroupID: groupId,
 			FeedIDs: joinInts(feedIds),
-		})
+		}
+		i++
 	}
 	return result
 }

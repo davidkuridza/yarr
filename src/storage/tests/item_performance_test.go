@@ -139,23 +139,23 @@ func BenchmarkFeedStats_MultipleFeeds(b *testing.B) {
 	db := perfDB(b)
 
 	numFeeds := 1000
-	var feeds []*model.Feed
+	feeds := make([]*model.Feed, numFeeds)
 	for k := range numFeeds {
-		feeds = append(feeds, db.CreateFeed(model.CreateFeedParams{
+		feeds[k] = db.CreateFeed(model.CreateFeedParams{
 			FeedLink: fmt.Sprintf("http://f%d.xml", k),
-		}))
+		})
 	}
 
 	now := time.Now()
-	var all []model.Item
-	for i := range 100_000 {
-		all = append(all, model.Item{
+	all := make([]model.Item, 100_000)
+	for i := range all {
+		all[i] = model.Item{
 			GUID:   fmt.Sprintf("i-%d", i),
 			FeedId: feeds[i%numFeeds].Id,
 			Title:  "t",
 			Date:   now.Add(time.Duration(i) * time.Second),
 			Status: model.ItemStatus(i % 3),
-		})
+		}
 	}
 	db.CreateItems(all)
 
@@ -196,15 +196,15 @@ func BenchmarkListItems_Search(b *testing.B) {
 	db := perfDB(b)
 	feed := db.CreateFeed(model.CreateFeedParams{FeedLink: "http://search.xml"})
 	now := time.Now()
-	var all []model.Item
-	for i := range 10000 {
-		all = append(all, model.Item{
+	all := make([]model.Item, 10000)
+	for i := range all {
+		all[i] = model.Item{
 			GUID:    fmt.Sprintf("s-%d", i),
 			FeedId:  feed.Id,
 			Title:   fmt.Sprintf("searchable title %d", i),
 			Content: "common text for full-text search indexing",
 			Date:    now.Add(time.Duration(i) * time.Second),
-		})
+		}
 	}
 	db.CreateItems(all)
 	query := "searchable"
@@ -249,19 +249,21 @@ func BenchmarkMarkItemsRead_ByFolder(b *testing.B) {
 
 	folder := db.CreateFolder("perf")
 	now := time.Now()
-	var all []model.Item
+	const perFeed = 1_000_000 / 5
+	all := make([]model.Item, 5*perFeed)
 	for k := range 5 {
 		feed := db.CreateFeed(model.CreateFeedParams{
 			FeedLink: fmt.Sprintf("http://f%d.xml", k),
 			FolderID: &folder.Id,
 		})
-		for i := range 1_000_000 / 5 {
-			all = append(all, model.Item{
+		for i := range perFeed {
+			idx := k * perFeed * i
+			all[idx] = model.Item{
 				GUID:   fmt.Sprintf("f%d-i%d", k, i),
 				FeedId: feed.Id,
 				Title:  "t",
 				Date:   now.Add(time.Duration(len(all)) * time.Second),
-			})
+			}
 		}
 	}
 	db.CreateItems(all)

@@ -146,9 +146,9 @@ func testItemsSetup(db storage.Storage) testItemScope {
 }
 
 func getItemGuids(items []model.Item) []string {
-	guids := make([]string, 0)
-	for _, item := range items {
-		guids = append(guids, item.GUID)
+	guids := make([]string, len(items))
+	for i, item := range items {
+		guids[i] = item.GUID
 	}
 	return guids
 }

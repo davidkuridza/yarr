@@ -35,12 +35,13 @@ func Attr(node *html.Node, key string) string {
 }
 
 func Text(node *html.Node) string {
-	text := make([]string, 0)
 	isTextNode := func(n *html.Node) bool {
 		return n.Type == html.TextNode
 	}
-	for _, n := range FindNodes(node, isTextNode) {
-		text = append(text, strings.TrimSpace(n.Data))
+	nodes := FindNodes(node, isTextNode)
+	text := make([]string, len(nodes))
+	for i, n := range FindNodes(node, isTextNode) {
+		text[i] = strings.TrimSpace(n.Data)
 	}
 	return strings.Join(text, " ")
 }
