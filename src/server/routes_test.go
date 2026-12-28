@@ -80,17 +80,17 @@ func TestIndexGzipped(t *testing.T) {
 
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequest("GET", url, nil)
-	request.Header.Set("accept-encoding", "gzip")
+	request.Header.Set("Accept-Encoding", "gzip")
 	handler.ServeHTTP(recorder, request)
 	response := recorder.Result()
 	if response.StatusCode != 200 {
 		t.FailNow()
 	}
-	if response.Header.Get("content-encoding") != "gzip" {
-		t.Errorf("invalid content-encoding header: %#v", response.Header.Get("content-encoding"))
+	if response.Header.Get("Content-Encoding") != "gzip" {
+		t.Errorf("invalid content-encoding header: %#v", response.Header.Get("Content-Encoding"))
 	}
-	if response.Header.Get("content-type") != "text/html" {
-		t.Errorf("invalid content-type header: %#v", response.Header.Get("content-type"))
+	if response.Header.Get("Content-Type") != "text/html" {
+		t.Errorf("invalid content-type header: %#v", response.Header.Get("Content-Type"))
 	}
 }
 

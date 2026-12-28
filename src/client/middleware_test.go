@@ -46,7 +46,7 @@ func statusResponder(status int, header http.Header) http.RoundTripper {
 func validatorHeader(etag, lastModified string) http.Header {
 	header := http.Header{}
 	if etag != "" {
-		header.Set("Etag", etag)
+		header.Set("ETag", etag)
 	}
 	if lastModified != "" {
 		header.Set("Last-Modified", lastModified)
