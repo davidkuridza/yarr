@@ -201,7 +201,7 @@ func getCandidates(root *html.Node) nodeScores {
 		contentScore += float32(strings.Count(text, ",") + 1)
 
 		// For every 100 characters in this paragraph, add another point. Up to 3 points.
-		contentScore += float32(math.Min(float64(int(len(text)/100.0)), 3))
+		contentScore += float32(math.Min(float64(len(text)/100), 3))
 
 		scores[parentNode] += contentScore
 		if grandParentNode != nil {
