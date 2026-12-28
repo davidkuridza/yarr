@@ -25,7 +25,8 @@ type feedProbe struct {
 	encoding string
 }
 
-func sniff(lookup string) (out feedProbe) {
+func sniff(lookup string) feedProbe {
+	var out feedProbe
 	lookup = strings.TrimSpace(lookup)
 	lookup = strings.TrimLeft(lookup, "\x00\uFEFF\uFFFD")
 

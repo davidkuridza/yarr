@@ -189,26 +189,27 @@ func runTestCaseFile(t *testing.T, path string) {
 	}
 }
 
-func extractComment(data string) (comment, rest string, ok bool) {
+func extractComment(data string) (string, string, bool) {
 	s := strings.TrimLeft(data, " \t\r\n\ufeff")
 	switch {
 	case strings.HasPrefix(s, "<!--"):
 		end := strings.Index(s, "-->")
 		if end < 0 {
-			return
+			return "", "", false
 		}
 		return s[4:end], s[end+3:], true
 	case strings.HasPrefix(s, "/*"):
 		end := strings.Index(s, "*/")
 		if end < 0 {
-			return
+			return "", "", false
 		}
 		return s[2:end], s[end+2:], true
 	}
-	return
+	return "", "", false
 }
 
-func extractAssertions(comment string) (assertions []string) {
+func extractAssertions(comment string) []string {
+	var assertions []string
 	indicator := "@"
 	for line := range strings.SplitSeq(comment, "\n") {
 		trimmed := strings.TrimSpace(line)
@@ -220,7 +221,7 @@ func extractAssertions(comment string) (assertions []string) {
 			continue
 		}
 	}
-	return
+	return assertions
 }
 
 func TestParseAndFixBadURLKeepsFeed(t *testing.T) {

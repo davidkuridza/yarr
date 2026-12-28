@@ -131,7 +131,7 @@ func (xr *safexmlreader) Read(p []byte) (int, error) {
 // Decide whether the given rune is in the XML Character Range, per
 // the Char production of https://www.xml.com/axml/testaxml.htm,
 // Section 2.2 Characters.
-func isInCharacterRange(r rune) (inrange bool) {
+func isInCharacterRange(r rune) bool {
 	return r == 0x09 ||
 		r == 0x0A ||
 		r == 0x0D ||

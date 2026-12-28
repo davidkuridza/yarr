@@ -31,7 +31,8 @@ func opt(envVar, defaultValue string) string {
 	return defaultValue
 }
 
-func parseAuthfile(authfile io.Reader) (username, password string, err error) {
+func parseAuthfile(authfile io.Reader) (string, string, error) {
+	var username, password string
 	if scanner := bufio.NewScanner(authfile); scanner.Scan() {
 		line := scanner.Text()
 		parts := strings.SplitN(line, ":", 2)
