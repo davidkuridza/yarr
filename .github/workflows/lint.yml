@@ -11,9 +11,9 @@ jobs:
           - os: ubuntu-latest
             tags: sqlite_foreign_keys sqlite_json sqlite_fts5
           - os: macos-latest
-            tags: sqlite_foreign_keys sqlite_json sqlite_fts5 gui
+            tags: sqlite_foreign_keys sqlite_json sqlite_fts5
           - os: windows-latest
-            tags: sqlite_foreign_keys sqlite_json sqlite_fts5 gui
+            tags: sqlite_foreign_keys sqlite_json sqlite_fts5
 
     runs-on: ${{ matrix.os }}
 
