@@ -14,10 +14,15 @@ jobs:
     needs: [lint, test]
     if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/master'
     uses: ./.github/workflows/build-docker.yml
+    permissions:
+      contents: read
+      packages: write
     secrets: inherit
 
   build-releases:
     needs: [lint, test]
     if: startsWith(github.ref, 'refs/tags/v')
     uses: ./.github/workflows/build-releases.yml
+    permissions:
+      contents: write
     secrets: inherit
