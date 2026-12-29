@@ -1,49 +1,45 @@
 ## Compilation
 
-Prerequisies:
+Prerequisites:
 
-* Go >= 1.23
-* C Compiler (GCC / Clang / ...)
-* Zig >= 0.14.0 (optional, for cross-compiling CLI versions)
+* [mise](https://mise.jdx.dev), which installs Go, Node, Zig, golangci-lint and Hugo
+* C Compiler (Xcode Command Line Tools / GCC)
+* Git
+* Docker (only for tests and the image)
 
 Get the source code:
 
     git clone https://github.com/davidkuridza/yarr.git
+    cd yarr
+
+Install the tools:
+
+    mise trust
+    mise install
 
 Compile:
 
     # create cli for the host OS/architecture
-    make host               # out/yarr
+    mise run build                  # out/yarr
 
-    # create cli, cross-compiles within any OS/architecture
-    make linux_amd64
-    make linux_arm64
-    make linux_armv7
-    make windows_amd64
-    make windows_arm64
+    # create cli for another OS/architecture, in out/<os>_<arch>/
+    mise run build:linux_amd64
+    mise run build:linux_arm64
+    mise run build:linux_armv7
+    mise run build:windows_amd64
+    mise run build:windows_arm64
+
+    # macOS only
+    mise run build:darwin_amd64
+    mise run build:darwin_arm64
 
     # ... or build a docker image
     docker build -t yarr -f etc/Dockerfile .
 
-## ARM compilation
+## Development
 
-The instructions below are to cross-compile *yarr* to `Linux/ARM*`.
-
-Build:
-
-    docker build -t yarr.arm -f etc/dockerfile.arm .
-
-Test:
-
-    # inside host
-    docker run -it --rm yarr.arm
-
-    # then, inside container
-    cd /root/out
-    qemu-aarch64 -L /usr/aarch64-linux-gnu/ yarr.arm64
-
-Extract files from images:
-
-    CID=$(docker create yarr.arm)
-    docker cp -a "$CID:/root/out" .
-    docker rm "$CID"
+    mise run serve                  # run from source on 127.0.0.1:7071
+    mise run check                  # type-check the UI and vet Go code
+    mise run lint                   # run golangci-lint
+    mise run test                   # run tests (needs Docker)
+    mise run docs                   # build the documentation site into doc/public
