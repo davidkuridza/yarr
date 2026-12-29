@@ -52,7 +52,6 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/{$}", s.handleIndex)
 	mux.HandleFunc("/login", s.handleLogin)
 	mux.HandleFunc("/static/{path...}", http.StripPrefix("/static/", staticFS).ServeHTTP)
-	mux.HandleFunc("/fever/", s.handleFever)
 	mux.HandleFunc("/manifest.json", s.handleManifest)
 	mux.HandleFunc("/api/status", secure(s.handleStatus))
 	mux.HandleFunc("/api/folders", secure(s.handleFolderList))

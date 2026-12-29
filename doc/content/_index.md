@@ -32,7 +32,6 @@ Hassle-free feed management.
 - Feed formats: Atom, RSS, RDF and JSON
 - OPML import/export
 - Background feed scheduler
-- Fever-compatible API for third-party mobile apps
 - REST API for scripting and automation
 
 Private by design. Secure without extra work.

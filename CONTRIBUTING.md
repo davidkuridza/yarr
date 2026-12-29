@@ -5,7 +5,7 @@ Contributions are welcome. In particular:
 - bug reports and fixes, security reports
 - code improvements: performance, accessibility, Docker
 - documentation, localisation, proofreading
-- feedback: UI/UX, Fever API validation
+- feedback: UI/UX
 
 Please follow these rules:
 

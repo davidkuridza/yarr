@@ -11,7 +11,6 @@ import (
 
 type Storage interface {
 	Close() error
-	CountItems() int
 	CreateFeed(params model.CreateFeedParams) *model.Feed
 	CreateFolder(title string) *model.Folder
 	CreateItems(items []model.Item) bool

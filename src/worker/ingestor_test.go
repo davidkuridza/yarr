@@ -8,6 +8,7 @@ import (
 
 	"github.com/davidkuridza/yarr/src/client"
 	"github.com/davidkuridza/yarr/src/server"
+	"github.com/davidkuridza/yarr/src/storage/model"
 )
 
 const feedFixture = `<?xml version="1.0"?>
@@ -57,7 +58,7 @@ func TestAddFeedTitle(t *testing.T) {
 			if result.Feed.Title != tc.want {
 				t.Errorf("title = %q; want %q", result.Feed.Title, tc.want)
 			}
-			if items := db.CountItems(); items != 1 {
+			if items := len(db.ListItems(model.ItemFilter{}, 2, false, false)); items != 1 {
 				t.Errorf("stored items = %d; want 1", items)
 			}
 		})

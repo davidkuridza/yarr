@@ -1,9 +1,6 @@
 package server
 
 import (
-	"crypto/md5" //nolint:gosec // the Fever API defines the key as an MD5
-	"encoding/hex"
-	"fmt"
 	"net/http"
 
 	"github.com/davidkuridza/yarr/src/server/middleware"
@@ -14,7 +11,6 @@ type AuthProvider interface {
 	IsAuthenticated(request *http.Request) bool
 	Authenticate(rw http.ResponseWriter, username, password string) bool
 	Logout(rw http.ResponseWriter)
-	FeverAPIKey(request *http.Request) string
 }
 
 type localAuth struct {
@@ -45,9 +41,4 @@ func (a *localAuth) Authenticate(rw http.ResponseWriter, username, password stri
 
 func (a *localAuth) Logout(rw http.ResponseWriter) {
 	middleware.Logout(rw, a.BasePath)
-}
-
-func (a *localAuth) FeverAPIKey(r *http.Request) string {
-	md5HashValue := md5.Sum(fmt.Appendf(nil, "%s:%s", a.Username, a.Password)) //nolint:gosec
-	return hex.EncodeToString(md5HashValue[:])
 }

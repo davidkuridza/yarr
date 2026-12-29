@@ -86,7 +86,7 @@ func TestSQLiteRefreshETags(t *testing.T) {
 			}
 			time.Sleep(time.Millisecond)
 		}
-		n := db.CountItems()
+		n := len(db.ListItems(model.ItemFilter{}, feeds*items+1, false, false))
 		t.Logf("pass=%d rows=%d want=%d 304s=%d cumulative_failed_batches=%d",
 			pass, n, feeds*items, hits.Load(), db.failures.Load())
 		if n != feeds*items || db.failures.Load() != 0 {

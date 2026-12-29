@@ -140,43 +140,12 @@ func listQueryPredicate(filter model.ItemFilter, newestFirst bool) (string, []an
 		))
 		args = append(args, *filter.After)
 	}
-	if filter.IDs != nil && len(*filter.IDs) > 0 {
-		placeholders := make([]string, len(*filter.IDs))
-		for i, id := range *filter.IDs {
-			placeholders[i] = fmt.Sprintf("$%d", next())
-			args = append(args, id)
-		}
-		cond = append(cond, "i.id in ("+strings.Join(placeholders, ",")+")")
-	}
-	if filter.SinceID != nil {
-		cond = append(cond, fmt.Sprintf("i.id > $%d", next()))
-		args = append(args, filter.SinceID)
-	}
-	if filter.MaxID != nil {
-		cond = append(cond, fmt.Sprintf("i.id < $%d", next()))
-		args = append(args, filter.MaxID)
-	}
-	if filter.Before != nil {
-		cond = append(cond, fmt.Sprintf("i.date < $%d", next()))
-		args = append(args, filter.Before)
-	}
-
 	predicate := "true"
 	if len(cond) > 0 {
 		predicate = strings.Join(cond, " and ")
 	}
 
 	return predicate, args
-}
-
-func (s *PostgresStorage) CountItems() int {
-	var count int
-	err := s.db.QueryRowContext(context.Background(), `select count(*) from items`).Scan(&count)
-	if err != nil {
-		log.Print(err)
-		return 0
-	}
-	return count
 }
 
 func (s *PostgresStorage) ListItems(
@@ -191,12 +160,6 @@ func (s *PostgresStorage) ListItems(
 	order := "date desc, id desc"
 	if !newestFirst {
 		order = "date asc, id asc"
-	}
-	if filter.IDs != nil || filter.SinceID != nil {
-		order = "i.id asc"
-	}
-	if filter.MaxID != nil {
-		order = "i.id desc"
 	}
 
 	selectCols := "i.id, i.guid, i.feed_id, i.title, i.link, i.date, i.status, i.media_links"
@@ -270,7 +233,6 @@ func (s *PostgresStorage) MarkItemsRead(filter model.MarkFilter) bool {
 	predicate, args := listQueryPredicate(model.ItemFilter{
 		FolderID: filter.FolderID,
 		FeedID:   filter.FeedID,
-		Before:   filter.Before,
 	}, false)
 	//nolint:gosec
 	query := fmt.Sprintf(`

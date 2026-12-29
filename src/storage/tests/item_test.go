@@ -440,27 +440,6 @@ func TestDeleteOldItems(t *testing.T) {
 	// })
 }
 
-func TestCountItems(t *testing.T) {
-	t.Parallel()
-
-	dbtest(t, func(t *testing.T, db storage.Storage) {
-		if count := db.CountItems(); count != 0 {
-			t.Errorf("expected 0, got %d", count)
-		}
-
-		feed := db.CreateFeed(model.CreateFeedParams{FeedLink: "http://test.com/feed.xml"})
-		db.CreateItems([]model.Item{
-			{GUID: "i1", FeedId: feed.Id},
-			{GUID: "i2", FeedId: feed.Id},
-			{GUID: "i3", FeedId: feed.Id},
-		})
-
-		if count := db.CountItems(); count != 3 {
-			t.Errorf("expected 3, got %d", count)
-		}
-	})
-}
-
 func TestSearch(t *testing.T) {
 	t.Parallel()
 
