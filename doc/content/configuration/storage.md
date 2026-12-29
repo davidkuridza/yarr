@@ -7,17 +7,17 @@ weight: 4
 yarr stores all data in a database. You can choose between SQLite and
 PostgreSQL by setting the `-db` flag (or the `YARR_DB` environment variable).
 
+The commands below create a `yarr` container.
+If you already have one, remove it first with `docker rm -f yarr`.
+A new database location starts empty.
+
 ## SQLite
 
 SQLite is the default and is used when the `-db` value is an ordinary file path.
-If no database path is given, yarr stores the data in a `storage.db` file inside
-the user's config directory:
+The image stores the data in `/data/yarr.db`, which the [Docker examples]({{< relref "/installation/docker" >}}) keep in the `yarr-data` volume.
 
-- Linux - `$XDG_CONFIG_HOME/yarr/storage.db` (or `~/.config/yarr/storage.db`)
-- macOS - `~/Library/Application Support/yarr/storage.db`
-- Windows - `%AppData%\yarr\storage.db`
-
-To use a custom SQLite file:
+A custom path must be on a volume, or the data is lost when the container is removed.
+To keep the database in a folder on the host:
 
 {{< code "storage-sqlite.sh" >}}
 
