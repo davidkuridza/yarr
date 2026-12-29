@@ -15,7 +15,7 @@ One small container on your own server.
 - Self-hosted server
 - Responsive web UI for desktop, tablet and mobile
 - Installable as a home-screen web app (PWA)
-- SQLite or Postgres storage
+- SQLite storage
 
 Quiet to look at. Comfortable to use.
 

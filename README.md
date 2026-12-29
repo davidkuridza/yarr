@@ -8,6 +8,6 @@ It is developed independently, from upstream's code after v3.0, and no longer me
 ![screenshot](etc/promo.png)
 
 * Self-hosted
-* SQLite or Postgres
+* SQLite
 
 [Run with Docker](https://davidkuridza.github.io/yarr/installation/docker/) · [Build from source](etc/build.md)
