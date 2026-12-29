@@ -4,7 +4,7 @@ description: Run yarr in a Docker container with a persistent volume.
 weight: 3
 ---
 
-The image is available on [Docker Hub](https://hub.docker.com/r/nkanaev/yarr) and [GitHub Container Registry](https://github.com/nkanaev/yarr/pkgs/container/yarr).
+The image is available on [GitHub Container Registry](https://github.com/davidkuridza/yarr/pkgs/container/yarr).
 
 Pull the image from the registry:
 

@@ -1,6 +1,6 @@
 services:
   yarr:
-    image: nkanaev/yarr:latest
+    image: ghcr.io/davidkuridza/yarr:latest
     environment:
       YARR_DB: postgres://dbuser:dbpass@postgres:5432/dbname?sslmode=disable
       YARR_AUTH: username:password

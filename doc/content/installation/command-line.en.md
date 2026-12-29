@@ -6,17 +6,17 @@ weight: 2
 
 ## Download
 
-Download the command line version from the [releases page](https://github.com/nkanaev/yarr/releases/latest).
+Download the command line version from the [releases page](https://github.com/davidkuridza/yarr/releases/latest).
 
 | OS | Architecture | Download |
 |---|---|---|
-| macOS | Apple Silicon | [yarr_darwin_arm64.zip](https://github.com/nkanaev/yarr/releases/latest/download/yarr_darwin_arm64.zip) |
-| macOS | Intel | [yarr_darwin_amd64.zip](https://github.com/nkanaev/yarr/releases/latest/download/yarr_darwin_amd64.zip) |
-| Windows | ARM64 | [yarr_windows_arm64.zip](https://github.com/nkanaev/yarr/releases/latest/download/yarr_windows_arm64.zip) |
-| Windows | x86-64 | [yarr_windows_amd64.zip](https://github.com/nkanaev/yarr/releases/latest/download/yarr_windows_amd64.zip) |
-| Linux | ARM64 | [yarr_linux_arm64.zip](https://github.com/nkanaev/yarr/releases/latest/download/yarr_linux_arm64.zip) |
-| Linux | ARMv7 | [yarr_linux_armv7.zip](https://github.com/nkanaev/yarr/releases/latest/download/yarr_linux_armv7.zip) |
-| Linux | x86-64 | [yarr_linux_amd64.zip](https://github.com/nkanaev/yarr/releases/latest/download/yarr_linux_amd64.zip) |
+| macOS | Apple Silicon | [yarr_darwin_arm64.zip](https://github.com/davidkuridza/yarr/releases/latest/download/yarr_darwin_arm64.zip) |
+| macOS | Intel | [yarr_darwin_amd64.zip](https://github.com/davidkuridza/yarr/releases/latest/download/yarr_darwin_amd64.zip) |
+| Windows | ARM64 | [yarr_windows_arm64.zip](https://github.com/davidkuridza/yarr/releases/latest/download/yarr_windows_arm64.zip) |
+| Windows | x86-64 | [yarr_windows_amd64.zip](https://github.com/davidkuridza/yarr/releases/latest/download/yarr_windows_amd64.zip) |
+| Linux | ARM64 | [yarr_linux_arm64.zip](https://github.com/davidkuridza/yarr/releases/latest/download/yarr_linux_arm64.zip) |
+| Linux | ARMv7 | [yarr_linux_armv7.zip](https://github.com/davidkuridza/yarr/releases/latest/download/yarr_linux_armv7.zip) |
+| Linux | x86-64 | [yarr_linux_amd64.zip](https://github.com/davidkuridza/yarr/releases/latest/download/yarr_linux_amd64.zip) |
 
 ## Run
 
