@@ -77,8 +77,7 @@ description = "Run golangci-lint"
 run = 'golangci-lint run --verbose --build-tags "$GO_TAGS"'
 
 [tasks.test]
-description = "Run Go tests with race detector against Postgres"
-env = { YARR_POSTGRES_TEST_IMAGE = '{{ env.YARR_POSTGRES_TEST_IMAGE | default(value="postgres:18.7") }}' }
+description = "Run Go tests with race detector"
 run = [
     { task = "assets" },
     { task = "check" },

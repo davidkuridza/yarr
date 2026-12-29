@@ -5,7 +5,7 @@ Prerequisites:
 * [mise](https://mise.jdx.dev), which installs Go, Node, Zig, golangci-lint and Hugo
 * C Compiler (Xcode Command Line Tools / GCC)
 * Git
-* Docker (only for tests and the image)
+* Docker (only for the image)
 
 Get the source code:
 
@@ -35,5 +35,5 @@ Compile:
     mise run serve                  # run from source on 127.0.0.1:7071
     mise run check                  # type-check the UI and vet Go code
     mise run lint                   # run golangci-lint
-    mise run test                   # run tests (needs Docker)
+    mise run test                   # run tests
     mise run docs                   # build the documentation site into doc/public
