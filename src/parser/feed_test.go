@@ -1,6 +1,7 @@
 package parser
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -248,5 +249,79 @@ func TestParseAndFixBadURLKeepsFeed(t *testing.T) {
 	}
 	if len(feed.Items) != 2 {
 		t.Fatalf("got %d items; want 2", len(feed.Items))
+	}
+}
+
+func parseRSS(t *testing.T, items string) []Item {
+	t.Helper()
+
+	rss := `<?xml version="1.0"?><rss version="2.0" xmlns:feedburner="http://rssnamespace.org/feedburner/ext/1.0">` +
+		`<channel><link>http://example.com/</link>` + items + `</channel></rss>`
+	feed, err := ParseAndFix(strings.NewReader(rss), "http://example.com", "")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	return feed.Items
+}
+
+func TestParseAndFixUndatedGUIDIsStable(t *testing.T) {
+	t.Parallel()
+
+	synctest.Test(t, func(t *testing.T) {
+		const item = `<item><title>T</title><description>C</description>` +
+			`<enclosure url="http://example.com/a.mp3" type="audio/mpeg"/></item>`
+		// sha256 of "T;;C;;http://example.com/a.mp3": changing it adds stored articles again
+		const want = "ffd5563730713ba61cb7610c15703f7dace717814283f2e1c375bba0fbf76a4e"
+
+		first := parseRSS(t, item)[0]
+		time.Sleep(time.Hour)
+		second := parseRSS(t, item)[0]
+
+		if first.GUID != want || second.GUID != want {
+			t.Errorf("got GUIDs %s and %s; want %s", first.GUID, second.GUID, want)
+		}
+		if second.Date.IsZero() {
+			t.Error("date was not filled in")
+		}
+
+		afterBadLink := parseRSS(t, `<item><title>bad</title><link>http://example.com/%zz</link></item>`+item)[1]
+		if afterBadLink.GUID != want {
+			t.Errorf("after a bad link got GUID %s; want %s", afterBadLink.GUID, want)
+		}
+	})
+}
+
+func TestParseAndFixUndatedGUIDIsDistinct(t *testing.T) {
+	t.Parallel()
+
+	const audio = `<enclosure url="http://example.com/%s.mp3" type="audio/mpeg"/>`
+	testcases := map[string][2]string{
+		"title":     {`<title>a</title>`, `<title>b</title>`},
+		"content":   {`<description>a</description>`, `<description>b</description>`},
+		"enclosure": {fmt.Sprintf(audio, "a"), fmt.Sprintf(audio, "b")},
+	}
+	for name, tc := range testcases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			items := parseRSS(t, "<item>"+tc[0]+"</item><item>"+tc[1]+"</item>")
+			if items[0].GUID == items[1].GUID {
+				t.Errorf("both items got GUID %s", items[0].GUID)
+			}
+		})
+	}
+}
+
+func TestParseAndFixDatedGUIDUnchanged(t *testing.T) {
+	t.Parallel()
+
+	items := parseRSS(t, `<item><title>T</title><description>C</description>`+
+		`<pubDate>Fri, 02 Jan 2026 15:04:05 GMT</pubDate>`+
+		`<feedburner:origLink>http://example.com/p</feedburner:origLink></item>`)
+
+	// sha256 of "T;;2026-01-02T15:04:05Z;;http://example.com/p"
+	const want = "e7568ec277dc6d7a523b8f34665f19285af0befc48f7a09c277ede58e4ae5610"
+	if items[0].GUID != want {
+		t.Errorf("got GUID %s; want %s", items[0].GUID, want)
 	}
 }

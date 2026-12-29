@@ -145,8 +145,8 @@ func ParseAndFix(r io.Reader, baseURL, fallbackEncoding string) (*Feed, error) {
 	if err := feed.TranslateURLs(baseURL); err != nil {
 		log.Printf("parser: %s", err)
 	}
-	feed.SetMissingDatesTo(time.Now())
 	feed.SetMissingGUIDs()
+	feed.SetMissingDatesTo(time.Now())
 	return feed, nil
 }
 
@@ -206,7 +206,14 @@ func (feed *Feed) TranslateURLs(base string) error {
 func (feed *Feed) SetMissingGUIDs() {
 	for i, item := range feed.Items {
 		if item.GUID == "" {
-			id := strings.Join([]string{item.Title, item.Date.Format(time.RFC3339), item.URL}, ";;")
+			parts := []string{item.Title, item.Date.Format(time.RFC3339), item.URL}
+			if item.Date.IsZero() {
+				parts = []string{item.Title, item.Content}
+				for _, link := range item.MediaLinks {
+					parts = append(parts, link.URL)
+				}
+			}
+			id := strings.Join(parts, ";;")
 			feed.Items[i].GUID = fmt.Sprintf("%x", sha256.Sum256([]byte(id)))
 		}
 	}
