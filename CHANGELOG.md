@@ -8,6 +8,7 @@
 - (breaking): requests from other websites are rejected (CSRF)
 - (breaking): removed "Read Here", its "i" shortcut and the /api/items/{id}/crawl endpoint
 - (feat) Docker image for ARMv7 (`linux/arm/v7`)
+- (fix) stopping yarr lets open requests finish, for up to 8 seconds
 - (fix) login not working over plain HTTP; TLS proxies must send X-Forwarded-Proto: https
 - (fix) articles without an ID and date added again on every refresh
 - (fix) articles lost when a feed failed to parse or be stored, but was marked as already fetched

@@ -2,14 +2,17 @@ package main
 
 import (
 	"bufio"
+	"context"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/davidkuridza/yarr/src/assets"
@@ -68,6 +71,17 @@ func resolveDuration(raw string) (time.Duration, error) {
 }
 
 func main() {
+	if err := run(context.Background()); err != nil {
+		slog.ErrorContext(context.Background(), "yarr stopped", "error", err)
+		os.Exit(1)
+	}
+}
+
+func run(ctx context.Context) error {
+	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	context.AfterFunc(ctx, stop)
+
 	var addr, db, authfile, auth, basepath, clientTimeout string
 	var ver bool
 
@@ -108,26 +122,24 @@ func main() {
 
 	if ver {
 		_, _ = fmt.Fprintf(os.Stdout, "%s (%s)\n", Version, GitHash)
-		return
+		return nil
 	}
 
-	log.SetFlags(log.Ldate | log.Ltime | log.Lshortfile)
-	log.SetOutput(os.Stdout)
+	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelDebug})))
 
 	if db == "" {
 		configPath, err := os.UserConfigDir()
 		if err != nil {
-			log.Fatal("Failed to get config dir: ", err)
+			return fmt.Errorf("get config directory: %w", err)
 		}
 
 		storagePath := filepath.Join(configPath, "yarr")
 		if err := os.MkdirAll(storagePath, 0o750); err != nil {
-			log.Fatal("Failed to create app config dir: ", err)
+			return fmt.Errorf("create config directory: %w", err)
 		}
 		db = filepath.Join(storagePath, "storage.db")
 	}
-
-	log.Printf("using db file %s", db)
+	slog.InfoContext(ctx, "using db file", "path", db)
 
 	var err error
 
@@ -135,28 +147,28 @@ func main() {
 	if authfile != "" {
 		f, err := os.Open(authfile) //nolint:gosec
 		if err != nil {
-			log.Fatal("Failed to open auth file: ", err)
+			return fmt.Errorf("open auth file: %w", err)
 		}
 		defer func() { _ = f.Close() }()
 		username, password, err = parseAuthfile(f)
 		if err != nil {
-			log.Fatal("Failed to parse auth file: ", err) //nolint:gocritic
+			return fmt.Errorf("parse auth file: %w", err)
 		}
 	} else if auth != "" {
 		username, password, err = parseAuthfile(strings.NewReader(auth))
 		if err != nil {
-			log.Fatal("Failed to parse auth literal: ", err)
+			return fmt.Errorf("parse auth literal: %w", err)
 		}
 	}
 
 	store, err := storage.New(db)
 	if err != nil {
-		log.Fatal("Failed to initialise database: ", err)
+		return fmt.Errorf("initialise database: %w", err)
 	}
 
 	timeoutDuration, err := resolveDuration(clientTimeout)
 	if err != nil {
-		log.Fatal("Invalid client timeout: ", err)
+		return fmt.Errorf("invalid client timeout: %w", err)
 	}
 
 	httpTimeout := client.DefaultTimeout()
@@ -187,8 +199,12 @@ func main() {
 	srv.Scheduler = wrk
 	srv.Ingestor = wrk
 
-	log.Printf("starting server at %s", srv.GetAddr())
+	slog.InfoContext(ctx, "starting server", "addr", srv.GetAddr())
+
 	wrk.StartFeedCleaner()
-	wrk.SetRefreshRate(store.GetSettings().RefreshRate)
-	srv.Start()
+	wrk.SetRefreshRate(store.GetSettings().RefreshRate) //nolint:contextcheck
+	if err := srv.Start(ctx); err != nil {
+		return fmt.Errorf("run server: %w", err)
+	}
+	return nil
 }

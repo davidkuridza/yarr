@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"errors"
+	"fmt"
 	"html/template"
 	"io"
 	"io/fs"
@@ -41,6 +42,10 @@ type FeedIngestor interface {
 // readHeaderTimeout stops slow clients from holding connections open (Slowloris).
 const readHeaderTimeout = 10 * time.Second
 
+// shutdownTimeout is above the 5s after which Shutdown drops a connection that sent nothing,
+// and below the 10s after which Docker kills the container.
+const shutdownTimeout = 8 * time.Second
+
 type Server struct {
 	Addr     string
 	BasePath string
@@ -64,30 +69,41 @@ func (h *Server) GetAddr() string {
 	return "http://" + h.Addr + h.BasePath
 }
 
-func (s *Server) Start() {
+func (s *Server) Start(ctx context.Context) error {
 	var ln net.Listener
 	var err error
 
+	listenCtx := context.WithoutCancel(ctx)
 	if path, isUnix := strings.CutPrefix(s.Addr, "unix:"); isUnix {
 		err = os.Remove(path)
 		if err != nil {
 			log.Print(err)
 		}
-		ln, err = (&net.ListenConfig{}).Listen(context.Background(), "unix", path)
+		ln, err = (&net.ListenConfig{}).Listen(listenCtx, "unix", path)
 	} else {
-		ln, err = (&net.ListenConfig{}).Listen(context.Background(), "tcp", s.Addr)
+		ln, err = (&net.ListenConfig{}).Listen(listenCtx, "tcp", s.Addr)
 	}
 
 	if err != nil {
-		log.Fatal(err)
+		return fmt.Errorf("listen: %w", err)
 	}
 
 	httpserver := &http.Server{Handler: s.Handler(), ReadHeaderTimeout: readHeaderTimeout}
-	err = httpserver.Serve(ln)
+	done := make(chan error, 1)
+	go func() {
+		<-ctx.Done()
+		shutdownCtx, cancel := context.WithTimeout(listenCtx, shutdownTimeout)
+		defer cancel()
+		done <- httpserver.Shutdown(shutdownCtx)
+	}()
 
-	if !errors.Is(err, http.ErrServerClosed) {
-		log.Fatal(err)
+	if err := httpserver.Serve(ln); !errors.Is(err, http.ErrServerClosed) {
+		return fmt.Errorf("serve: %w", err)
 	}
+	if err := <-done; err != nil {
+		return fmt.Errorf("shut down: %w", err)
+	}
+	return nil
 }
 
 func (s *Server) db(r *http.Request) storage.Storage {
