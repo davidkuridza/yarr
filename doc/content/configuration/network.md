@@ -15,6 +15,8 @@ It is recommended to set a password if you leave out `127.0.0.1:`:
 
 ## Reverse proxy
 
+yarr serves over plain HTTP only, use a reverse proxy for HTTPS.
+
 The proxy must pass the original `Host` header, including the port.
 Otherwise, logging in and making changes over plain HTTP fail with `403 Forbidden`.
 
@@ -22,6 +24,7 @@ A proxy that serves HTTPS must also send `X-Forwarded-Proto: https`.
 Otherwise the login cookie is not marked `Secure`, and the browser sends it over plain HTTP too.
 
 With nginx, set the headers yourself.
+The example listens on plain HTTP, replace `listen 80` with `listen 443 ssl` and add a certificate to serve HTTPS.
 Use `$http_host` for `Host`, because `$host` drops the port:
 
 {{< code "reverse-proxy-nginx.conf" >}}

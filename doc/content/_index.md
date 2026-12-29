@@ -35,6 +35,6 @@ Hassle-free feed management.
 Private by design. Secure without extra work.
 
 - Basic auth for remote access
-- HTTPS with custom TLS certificates
+- HTTPS behind a reverse proxy
 - Strict Referrer Policies to prevent cross-site tracking
 - Content sanitization for safe reading.

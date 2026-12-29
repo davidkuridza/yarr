@@ -13,15 +13,14 @@ A command line flag takes precedence over its environment variable.
 | `-base`      | `YARR_BASE`          | Base path of the service URL                                                 |
 | `-auth`      | `YARR_AUTH`          | Username and password in the format `username:password`                      |
 | `-auth-file` | `YARR_AUTHFILE`      | Path to a file containing `username:password`. Takes precedence over `-auth` |
-| `-cert-file` | `YARR_CERTFILE`      | Path to the TLS certificate file                                             |
-| `-key-file`  | `YARR_KEYFILE`       | Path to the TLS key file                                                     |
 | `-db`        | `YARR_DB`            | Storage file path                                                            |
 | `-log-file`  | `YARR_LOGFILE`       | Path to the log file                                                         |
 | `-client-timeout` | `YARR_CLIENT_TIMEOUT` | Overall HTTP timeout for feed and site fetches (default `30s`)     |
 
 ## HTTPS
 
-Both `-cert-file` and `-key-file` are required to enable HTTPS.
+yarr serves over plain HTTP only.
+Use a [reverse proxy]({{< relref "network" >}}#reverse-proxy) in front of it for HTTPS.
 Without HTTPS, your password and login cookie travel in clear text.
 
 ## Timeout
