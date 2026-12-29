@@ -2,7 +2,6 @@ import type {
   Feed,
   Folder,
   Item,
-  Settings,
   StatusResponse,
   ItemListResponse,
   FeedCreateResponse,
@@ -136,9 +135,6 @@ export default {
     },
   },
   settings: {
-    get(): Promise<Settings> {
-      return api("get", "./api/settings").then(json<Settings>);
-    },
     update(data: SettingsUpdateData): Promise<Response> {
       return api("put", "./api/settings", { json: data });
     },
@@ -148,8 +144,5 @@ export default {
   },
   upload_opml(form: HTMLFormElement): Promise<Response> {
     return api("post", "./opml/import", { body: new FormData(form) });
-  },
-  logout(): Promise<Response> {
-    return api("post", "./logout");
   },
 };

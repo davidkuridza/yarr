@@ -209,16 +209,6 @@
     "zh": "快捷键",
     "ru": "Горячие клавиши"
   },
-  "log_out": {
-    "en": "Log out",
-    "de": "Abmelden",
-    "fr": "Déconnexion",
-    "es": "Cerrar sesión",
-    "ja": "ログアウト",
-    "pt": "Sair",
-    "zh": "登出",
-    "ru": "Выйти"
-  },
   "all_unread": {
     "en": "All Unread",
     "de": "Alle ungelesenen",
@@ -709,46 +699,6 @@
     "zh": "在指定的网址未找到订阅源。",
     "ru": "Лент по данному адресу не найдено."
   },
-  "login": {
-    "en": "Login",
-    "de": "Anmelden",
-    "fr": "Connexion",
-    "es": "Iniciar sesión",
-    "ja": "ログイン",
-    "pt": "Entrar",
-    "zh": "登录",
-    "ru": "Вход"
-  },
-  "login_error": {
-    "en": "Invalid username or password",
-    "de": "Ungültiger Benutzername oder Passwort",
-    "fr": "Nom d'utilisateur ou mot de passe invalide",
-    "es": "Nombre de usuario o contraseña inválidos",
-    "ja": "ユーザー名またはパスワードが無効です",
-    "pt": "Nome de usuário ou senha inválidos",
-    "zh": "用户名或密码错误",
-    "ru": "Неверное имя пользователя или пароль"
-  },
-  "username": {
-    "en": "Username",
-    "de": "Benutzername",
-    "fr": "Nom d'utilisateur",
-    "es": "Nombre de usuario",
-    "ja": "ユーザー名",
-    "pt": "Nome de usuário",
-    "zh": "用户名",
-    "ru": "Имя пользователя"
-  },
-  "password": {
-    "en": "Password",
-    "de": "Passwort",
-    "fr": "Mot de passe",
-    "es": "Contraseña",
-    "ja": "パスワード",
-    "pt": "Senha",
-    "zh": "密码",
-    "ru": "Пароль"
-  },
   "error_network": {
     "en": "Network connection error",
     "de": "Netzwerkfehler",
@@ -838,15 +788,5 @@
     "pt": "Falha ao importar",
     "zh": "导入失败",
     "ru": "Не удалось импортировать"
-  },
-  "fail_logout": {
-    "en": "Failed to log out",
-    "de": "Fehler beim Abmelden",
-    "fr": "Échec de la déconnexion",
-    "es": "Error al cerrar sesión",
-    "ja": "ログアウトに失敗しました",
-    "pt": "Falha ao sair",
-    "zh": "退出登录失败",
-    "ru": "Не удалось выйти из системы"
   }
 }

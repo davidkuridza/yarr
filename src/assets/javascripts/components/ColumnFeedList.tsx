@@ -34,7 +34,6 @@ interface ColumnFeedListProps {
   settings: AppSettings;
   registry: AppRegistry;
   selectedFeedId: Signal<number | null>;
-  requiresAuth: boolean;
   onShowShortcuts: () => void;
 }
 
@@ -42,7 +41,6 @@ export default function ColumnFeedList({
   settings,
   registry,
   selectedFeedId,
-  requiresAuth,
   onShowShortcuts,
 }: ColumnFeedListProps) {
   const { t } = useI18n();
@@ -169,12 +167,6 @@ export default function ColumnFeedList({
     }
   };
 
-  const logout = async () => {
-    const [err] = await to(api.logout());
-    if (err) showToast({ title: "fail_logout", description: err }, { level: "fail" });
-    else document.location.reload();
-  };
-
   const navigateToFeed = useCallback((dir: number) => {
     const list: string[] = [""];
     for (const node of feedTree.value) {
@@ -211,8 +203,6 @@ export default function ColumnFeedList({
         <DropdownApp
           settings={settings}
           onShowShortcuts={onShowShortcuts}
-          requiresAuth={requiresAuth}
-          onLogout={logout}
         />
         <div class="d-flex flex-row gap-1">
           <Tooltip label={t("unread")}>

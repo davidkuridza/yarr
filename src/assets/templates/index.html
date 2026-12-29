@@ -6,14 +6,12 @@
     <link rel="stylesheet" href="./static/bundle.css">
     <link rel="icon" href="./static/favicon.svg" type="image/svg+xml">
     <link rel="alternate icon" href="./static/favicon.png" type="image/png">
-    <link rel="manifest" href="./manifest.json" />
+    <link rel="manifest" href="./manifest.json" crossorigin="use-credentials" />
     <meta name="theme-color" content="" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <script>
         window.app = window.app || {}
         window.app.settings = {{ .settings }};
-        window.app.authenticated = {{ .authenticated }};
-        window.app.requiresAuth = {{ .requiresAuth }};
     </script>
 </head>
 <body>

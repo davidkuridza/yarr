@@ -13,8 +13,3 @@ body {
   background-color: var(--v-bg);
 }
 
-/* login icon */
-.login-logo .c-icon {
-  width: 4rem;
-  height: auto;
-}

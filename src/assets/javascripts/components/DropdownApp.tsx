@@ -26,15 +26,11 @@ const LAYOUTS: { code: Layout; name: TranslationKey; icon: IconName }[] = [
 interface DropdownAppProps {
   settings: AppSettings;
   onShowShortcuts: () => void;
-  requiresAuth: boolean;
-  onLogout: () => void;
 }
 
 export default function DropdownApp({
   settings,
   onShowShortcuts,
-  requiresAuth,
-  onLogout,
 }: DropdownAppProps) {
   const { t } = useI18n();
 
@@ -115,19 +111,6 @@ export default function DropdownApp({
           ))}
         </div>
       </div>
-
-      {requiresAuth && (
-        <>
-          <div className="c-dropdown-divider" />
-          <button
-            type="button"
-            className="c-dropdown-item w-100 text-start d-flex gap-1"
-            onClick={onLogout}>
-            <Icon className="me-1" name="log-out" />
-            {t("log_out")}
-          </button>
-        </>
-      )}
     </Dropdown>
   );
 }

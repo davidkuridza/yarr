@@ -52,7 +52,6 @@ type Server struct {
 
 	Storage   StorageProvider
 	Scheduler FeedScheduler
-	Auth      AuthProvider
 	Ingestor  FeedIngestor
 
 	StaticFS fs.FS

@@ -36,31 +36,22 @@ func writeHTML(w http.ResponseWriter, status int, tmpl *template.Template, data 
 func (s *Server) Handler() http.Handler {
 	staticFS := http.FileServer(http.FS(s.StaticFS))
 
-	secure := func(next http.HandlerFunc) http.HandlerFunc {
-		if s.Auth == nil {
-			return next
-		}
-		return s.Auth.Middleware(next)
-	}
-
 	mux := http.NewServeMux()
 	mux.HandleFunc("/{$}", s.handleIndex)
-	mux.HandleFunc("/login", s.handleLogin)
 	mux.HandleFunc("/static/{path...}", http.StripPrefix("/static/", staticFS).ServeHTTP)
 	mux.HandleFunc("/manifest.json", s.handleManifest)
-	mux.HandleFunc("/api/status", secure(s.handleStatus))
-	mux.HandleFunc("/api/folders", secure(s.handleFolderList))
-	mux.HandleFunc("/api/folders/{id}", secure(s.handleFolder))
-	mux.HandleFunc("/api/feeds", secure(s.handleFeedList))
-	mux.HandleFunc("/api/feeds/refresh", secure(s.handleFeedRefresh))
-	mux.HandleFunc("/api/feeds/errors", secure(s.handleFeedErrors))
-	mux.HandleFunc("/api/feeds/{id}", secure(s.handleFeed))
-	mux.HandleFunc("/api/items", secure(s.handleItemList))
-	mux.HandleFunc("/api/items/{id}", secure(s.handleItem))
-	mux.HandleFunc("/api/settings", secure(s.handleSettings))
-	mux.HandleFunc("/opml/import", secure(s.handleOPMLImport))
-	mux.HandleFunc("/opml/export", secure(s.handleOPMLExport))
-	mux.HandleFunc("/logout", secure(s.handleLogout))
+	mux.HandleFunc("/api/status", s.handleStatus)
+	mux.HandleFunc("/api/folders", s.handleFolderList)
+	mux.HandleFunc("/api/folders/{id}", s.handleFolder)
+	mux.HandleFunc("/api/feeds", s.handleFeedList)
+	mux.HandleFunc("/api/feeds/refresh", s.handleFeedRefresh)
+	mux.HandleFunc("/api/feeds/errors", s.handleFeedErrors)
+	mux.HandleFunc("/api/feeds/{id}", s.handleFeed)
+	mux.HandleFunc("/api/items", s.handleItemList)
+	mux.HandleFunc("/api/items/{id}", s.handleItem)
+	mux.HandleFunc("/api/settings", s.handleSettings)
+	mux.HandleFunc("/opml/import", s.handleOPMLImport)
+	mux.HandleFunc("/opml/export", s.handleOPMLExport)
 
 	csrf := http.NewCrossOriginProtection()
 	csrf.SetDenyHandler(http.HandlerFunc(denyCrossOrigin))
@@ -83,21 +74,10 @@ func denyCrossOrigin(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
-	requiresAuth := s.Auth != nil
-	isAuthenticated := !requiresAuth || s.Auth.IsAuthenticated(r)
-
 	settings := s.db(r).GetSettings()
-	if !isAuthenticated {
-		settings = model.Settings{
-			Language:  settings.Language,
-			ThemeName: settings.ThemeName,
-		}
-	}
 
 	writeHTML(w, http.StatusOK, s.Template.Lookup("index.html"), map[string]any{
-		"settings":      settings.Map(),
-		"authenticated": isAuthenticated,
-		"requiresAuth":  requiresAuth,
+		"settings": settings.Map(),
 	})
 }
 
@@ -497,25 +477,4 @@ func (s *Server) handleOPMLExport(w http.ResponseWriter, r *http.Request) {
 	default:
 		w.WriteHeader(http.StatusMethodNotAllowed)
 	}
-}
-
-func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
-	switch r.Method {
-	case http.MethodPost:
-		username := r.FormValue("username")
-		password := r.FormValue("password")
-		if s.Auth == nil || !s.Auth.Authenticate(w, r, username, password) {
-			w.WriteHeader(http.StatusUnauthorized)
-			return
-		}
-	default:
-		w.WriteHeader(http.StatusMethodNotAllowed)
-	}
-}
-
-func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
-	if s.Auth != nil {
-		s.Auth.Logout(w, r)
-	}
-	w.WriteHeader(http.StatusNoContent)
 }

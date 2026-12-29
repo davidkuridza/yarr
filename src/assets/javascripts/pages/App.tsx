@@ -120,7 +120,6 @@ export default function App() {
         settings={settings}
         registry={registry}
         selectedFeedId={itemModel.selectedFeedId}
-        requiresAuth={Boolean(window.app?.requiresAuth)}
         onShowShortcuts={() => (showModal.value = "shortcuts")}
       />
       <ColumnItemList settings={settings} registry={registry} itemList={itemList} />

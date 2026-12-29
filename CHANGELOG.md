@@ -1,6 +1,8 @@
 # upcoming
 
 - (breaking): removed PostgreSQL
+- (breaking): removed the login (`-auth`, `-auth-file`, `YARR_AUTH`, `YARR_AUTHFILE`)
+  require it at a reverse proxy
 - (breaking): removed built-in TLS
 - (breaking): removed `-log-file`
 - (breaking): the desktop apps, release binaries and `-open` flag are removed, run the Docker image instead
@@ -9,9 +11,8 @@
 - (breaking): removed "Read Here", its "i" shortcut and the /api/items/{id}/crawl endpoint
 - (breaking): removed `-client-timeout`
 - (feat) Docker image for ARMv7 (`linux/arm/v7`)
-- (fix) -help no longer prints environment variable values, such as YARR_AUTH
+- (fix) -help no longer prints environment variable values
 - (fix) stopping yarr lets open requests finish, for up to 8 seconds
-- (fix) login not working over plain HTTP; TLS proxies must send X-Forwarded-Proto: https
 - (fix) articles without an ID and date added again on every refresh
 - (fix) articles lost when a feed failed to parse or be stored, but was marked as already fetched
 - (fix) SQLite database locks leaving items unsaved on refresh (thanks to @vovavili)
