@@ -23,6 +23,7 @@ A command line flag takes precedence over its environment variable.
 ## HTTPS
 
 Both `-cert-file` and `-key-file` are required to enable HTTPS.
+Without HTTPS, your password and login cookie travel in clear text.
 
 ## Timeout
 

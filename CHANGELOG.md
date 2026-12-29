@@ -3,6 +3,7 @@
 - (breaking): the desktop apps are removed.
 - (breaking): the Fever API (/fever) is removed
 - (breaking): requests from other websites are rejected (CSRF)
+- (fix) login not working over plain HTTP; TLS proxies must send X-Forwarded-Proto: https
 - (fix) articles without an ID and date added again on every refresh
 - (fix) articles lost when a feed failed to parse or be stored, but was marked as already fetched
 - (fix) SQLite database locks leaving items unsaved on refresh (thanks to @vovavili)

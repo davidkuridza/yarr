@@ -20,6 +20,9 @@ You can also listen on a Unix socket instead of TCP. Prefix the socket path with
 The proxy must pass the original `Host` header, including the port.
 Otherwise, logging in and making changes over plain HTTP fail with `403 Forbidden`.
 
+A proxy that serves HTTPS must also send `X-Forwarded-Proto: https`.
+Otherwise the login cookie is not marked `Secure`, and the browser sends it over plain HTTP too.
+
 With nginx, set the headers yourself.
 Use `$http_host` for `Host`, because `$host` drops the port:
 

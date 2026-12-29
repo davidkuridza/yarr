@@ -587,7 +587,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	case http.MethodPost:
 		username := r.FormValue("username")
 		password := r.FormValue("password")
-		if s.Auth == nil || !s.Auth.Authenticate(w, username, password) {
+		if s.Auth == nil || !s.Auth.Authenticate(w, r, username, password) {
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
@@ -598,7 +598,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
 	if s.Auth != nil {
-		s.Auth.Logout(w)
+		s.Auth.Logout(w, r)
 	}
 	w.WriteHeader(http.StatusNoContent)
 }

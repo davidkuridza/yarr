@@ -36,7 +36,8 @@ func TestNewAuthCookie(t *testing.T) {
 
 	username, password, basepath := "user", "pass", "/base"
 	issued := time.Unix(time.Now().Unix(), 0)
-	cookie := newAuthCookie(username, password, basepath, issued)
+	secureReq := httptest.NewRequestWithContext(t.Context(), "GET", "https://example.com/", nil)
+	cookie := newAuthCookie(secureReq, username, password, basepath, issued)
 	if cookie.Name != authCookieName {
 		t.Errorf("name = %q; want %q", cookie.Name, authCookieName)
 	}
@@ -134,10 +135,12 @@ func TestLocalAuthRefreshesCookie(t *testing.T) {
 	tests := []struct {
 		name        string
 		issued      time.Time
+		proto       string
 		wantRefresh bool
 	}{
-		{"fresh cookie", time.Now(), false},
-		{"stale cookie", time.Now().Add(-authMaxAge/2 - time.Minute), true},
+		{"fresh cookie", time.Now(), "", false},
+		{"stale cookie", time.Now().Add(-authMaxAge/2 - time.Minute), "", true},
+		{"stale cookie over https", time.Now().Add(-authMaxAge/2 - time.Minute), "https", true},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -145,6 +148,7 @@ func TestLocalAuthRefreshesCookie(t *testing.T) {
 
 			req := httptest.NewRequestWithContext(t.Context(), "GET", "/", nil)
 			req.AddCookie(&http.Cookie{Name: authCookieName, Value: authCookieValue(username, password, test.issued)}) //nolint:gosec
+			req.Header.Set("X-Forwarded-Proto", test.proto)
 			rec := httptest.NewRecorder()
 			handler.ServeHTTP(rec, req)
 
@@ -155,6 +159,9 @@ func TestLocalAuthRefreshesCookie(t *testing.T) {
 			if !test.wantRefresh {
 				return
 			}
+			if want := test.proto == "https"; cookies[0].Secure != want {
+				t.Errorf("Secure = %v; want %v", cookies[0].Secure, want)
+			}
 			if cookies[0].Path != basepath {
 				t.Errorf("path = %q; want %q", cookies[0].Path, basepath)
 			}
@@ -162,6 +169,44 @@ func TestLocalAuthRefreshesCookie(t *testing.T) {
 			req.AddCookie(cookies[0])
 			if _, ok := parseAuthCookie(req, username, password); !ok {
 				t.Error("refreshed cookie is not valid")
+			}
+		})
+	}
+}
+
+func TestCookieSecureOnlyOverHTTPS(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name   string
+		url    string
+		proto  string
+		secure bool
+	}{
+		{"plain http", "http://example.com/", "", false},
+		{"tls", "https://example.com/", "", true},
+		{"proxy https", "http://example.com/", "https", true},
+		{"proxy chain", "http://example.com/", "HTTPS, http", true},
+		{"proxy http", "http://example.com/", "http", false},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
+			req := httptest.NewRequestWithContext(t.Context(), "POST", test.url, nil)
+			req.Header.Set("X-Forwarded-Proto", test.proto)
+			rec := httptest.NewRecorder()
+			Authenticate(rec, req, "user", "pass", "")
+			Logout(rec, req, "")
+
+			cookies := rec.Result().Cookies()
+			if len(cookies) != 2 {
+				t.Fatalf("cookies = %d; want 2", len(cookies))
+			}
+			for _, cookie := range cookies {
+				if cookie.Secure != test.secure {
+					t.Errorf("Secure = %v; want %v (max age %d)", cookie.Secure, test.secure, cookie.MaxAge)
+				}
 			}
 		})
 	}

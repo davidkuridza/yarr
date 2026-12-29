@@ -39,14 +39,19 @@ func parseAuthCookie(req *http.Request, username, password string) (time.Time, b
 	return issued, true
 }
 
-func newAuthCookie(username, password, basepath string, issued time.Time) *http.Cookie {
+func isHTTPS(req *http.Request) bool {
+	proto, _, _ := strings.Cut(req.Header.Get("X-Forwarded-Proto"), ",")
+	return req.TLS != nil || strings.EqualFold(strings.TrimSpace(proto), "https")
+}
+
+func newAuthCookie(req *http.Request, username, password, basepath string, issued time.Time) *http.Cookie {
 	ts := strconv.FormatInt(issued.Unix(), 10)
-	return &http.Cookie{
+	return &http.Cookie{ //nolint:gosec
 		Name:     authCookieName,
 		Value:    username + ":" + ts + ":" + secret(username+":"+ts, password),
 		MaxAge:   int(authMaxAge / time.Second),
 		Path:     basepath,
-		Secure:   true,
+		Secure:   isHTTPS(req),
 		SameSite: http.SameSiteLaxMode,
 		HttpOnly: true,
 	}
@@ -57,17 +62,17 @@ func IsAuthenticated(req *http.Request, username, password string) bool {
 	return ok
 }
 
-func Authenticate(rw http.ResponseWriter, username, password, basepath string) {
-	http.SetCookie(rw, newAuthCookie(username, password, basepath, time.Now()))
+func Authenticate(rw http.ResponseWriter, req *http.Request, username, password, basepath string) {
+	http.SetCookie(rw, newAuthCookie(req, username, password, basepath, time.Now()))
 }
 
-func Logout(rw http.ResponseWriter, basepath string) {
-	http.SetCookie(rw, &http.Cookie{
+func Logout(rw http.ResponseWriter, req *http.Request, basepath string) {
+	http.SetCookie(rw, &http.Cookie{ //nolint:gosec
 		Name:     authCookieName,
 		Value:    "",
 		MaxAge:   -1,
 		Path:     basepath,
-		Secure:   true,
+		Secure:   isHTTPS(req),
 		SameSite: http.SameSiteLaxMode,
 		HttpOnly: true,
 	})
@@ -92,7 +97,7 @@ func LocalAuth(next http.Handler, username, password, basepath string) http.Hand
 			return
 		}
 		if time.Since(issued) > authMaxAge/2 {
-			http.SetCookie(w, newAuthCookie(username, password, basepath, time.Now()))
+			http.SetCookie(w, newAuthCookie(r, username, password, basepath, time.Now()))
 		}
 		next.ServeHTTP(w, r)
 	}
