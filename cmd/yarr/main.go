@@ -68,7 +68,7 @@ func resolveDuration(raw string) (time.Duration, error) {
 }
 
 func main() {
-	var addr, db, authfile, auth, certfile, keyfile, basepath, logfile, clientTimeout string
+	var addr, db, authfile, auth, basepath, logfile, clientTimeout string
 	var ver bool
 
 	flag.CommandLine.SetOutput(os.Stdout)
@@ -95,18 +95,6 @@ func main() {
 		"auth",
 		opt("YARR_AUTH", ""),
 		"credentials as `username:password`\n(env: YARR_AUTH)",
-	)
-	flag.StringVar(
-		&certfile,
-		"cert-file",
-		opt("YARR_CERTFILE", ""),
-		"`path` to the TLS certificate file, requires -key-file\n(env: YARR_CERTFILE)",
-	)
-	flag.StringVar(
-		&keyfile,
-		"key-file",
-		opt("YARR_KEYFILE", ""),
-		"`path` to the TLS private key file, requires -cert-file\n(env: YARR_KEYFILE)",
 	)
 	flag.StringVar(&db, "db", opt("YARR_DB", ""), "storage database `path`\n(env: YARR_DB)")
 	flag.StringVar(
@@ -176,10 +164,6 @@ func main() {
 		}
 	}
 
-	if (certfile != "" || keyfile != "") && (certfile == "" || keyfile == "") {
-		log.Fatalf("Both cert & key files are required")
-	}
-
 	store, err := storage.New(db)
 	if err != nil {
 		log.Fatal("Failed to initialise database: ", err)
@@ -207,11 +191,6 @@ func main() {
 
 	if basepath != "" {
 		srv.BasePath = "/" + strings.Trim(basepath, "/")
-	}
-
-	if certfile != "" && keyfile != "" {
-		srv.CertFile = certfile
-		srv.KeyFile = keyfile
 	}
 
 	wrk := worker.NewWorker(store, httpClient)

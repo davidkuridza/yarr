@@ -36,7 +36,8 @@ func TestNewAuthCookie(t *testing.T) {
 
 	username, password, basepath := "user", "pass", "/base"
 	issued := time.Unix(time.Now().Unix(), 0)
-	secureReq := httptest.NewRequestWithContext(t.Context(), "GET", "https://example.com/", nil)
+	secureReq := httptest.NewRequestWithContext(t.Context(), "GET", "/", nil)
+	secureReq.Header.Set("X-Forwarded-Proto", "https")
 	cookie := newAuthCookie(secureReq, username, password, basepath, issued)
 	if cookie.Name != authCookieName {
 		t.Errorf("name = %q; want %q", cookie.Name, authCookieName)
@@ -179,21 +180,19 @@ func TestCookieSecureOnlyOverHTTPS(t *testing.T) {
 
 	tests := []struct {
 		name   string
-		url    string
 		proto  string
 		secure bool
 	}{
-		{"plain http", "http://example.com/", "", false},
-		{"tls", "https://example.com/", "", true},
-		{"proxy https", "http://example.com/", "https", true},
-		{"proxy chain", "http://example.com/", "HTTPS, http", true},
-		{"proxy http", "http://example.com/", "http", false},
+		{"plain http", "", false},
+		{"proxy https", "https", true},
+		{"proxy chain", "HTTPS, http", true},
+		{"proxy http", "http", false},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 
-			req := httptest.NewRequestWithContext(t.Context(), "POST", test.url, nil)
+			req := httptest.NewRequestWithContext(t.Context(), "POST", "http://example.com/", nil)
 			req.Header.Set("X-Forwarded-Proto", test.proto)
 			rec := httptest.NewRecorder()
 			Authenticate(rec, req, "user", "pass", "")

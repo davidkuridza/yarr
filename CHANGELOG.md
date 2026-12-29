@@ -1,6 +1,7 @@
 # upcoming
 
 - (breaking): removed PostgreSQL
+- (breaking): removed built-in TLS
 - (breaking): the desktop apps, release binaries and `-open` flag are removed, run the Docker image instead
 - (breaking): the Fever API (/fever) is removed
 - (breaking): requests from other websites are rejected (CSRF)

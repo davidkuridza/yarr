@@ -52,10 +52,6 @@ type Server struct {
 
 	StaticFS fs.FS
 	Template *template.Template
-
-	// https
-	CertFile string
-	KeyFile  string
 }
 
 func NewServer(addr string) *Server {
@@ -65,11 +61,7 @@ func NewServer(addr string) *Server {
 }
 
 func (h *Server) GetAddr() string {
-	proto := "http"
-	if h.CertFile != "" && h.KeyFile != "" {
-		proto = "https"
-	}
-	return proto + "://" + h.Addr + h.BasePath
+	return "http://" + h.Addr + h.BasePath
 }
 
 func (s *Server) Start() {
@@ -91,12 +83,7 @@ func (s *Server) Start() {
 	}
 
 	httpserver := &http.Server{Handler: s.Handler(), ReadHeaderTimeout: readHeaderTimeout}
-	if s.CertFile != "" && s.KeyFile != "" {
-		err = httpserver.ServeTLS(ln, s.CertFile, s.KeyFile)
-		_ = ln.Close()
-	} else {
-		err = httpserver.Serve(ln)
-	}
+	err = httpserver.Serve(ln)
 
 	if !errors.Is(err, http.ErrServerClosed) {
 		log.Fatal(err)

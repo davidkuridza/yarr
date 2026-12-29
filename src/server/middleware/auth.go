@@ -41,7 +41,7 @@ func parseAuthCookie(req *http.Request, username, password string) (time.Time, b
 
 func isHTTPS(req *http.Request) bool {
 	proto, _, _ := strings.Cut(req.Header.Get("X-Forwarded-Proto"), ",")
-	return req.TLS != nil || strings.EqualFold(strings.TrimSpace(proto), "https")
+	return strings.EqualFold(strings.TrimSpace(proto), "https")
 }
 
 func newAuthCookie(req *http.Request, username, password, basepath string, issued time.Time) *http.Cookie {
