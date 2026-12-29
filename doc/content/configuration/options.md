@@ -14,14 +14,9 @@ A command line flag takes precedence over its environment variable.
 | `-auth`      | `YARR_AUTH`          | Username and password in the format `username:password`                      |
 | `-auth-file` | `YARR_AUTHFILE`      | Path to a file containing `username:password`. Takes precedence over `-auth` |
 | `-db`        | `YARR_DB`            | Storage file path                                                            |
-| `-client-timeout` | `YARR_CLIENT_TIMEOUT` | Overall HTTP timeout for feed and site fetches (default `30s`)     |
 
 ## HTTPS
 
 yarr serves over plain HTTP only.
 Use a [reverse proxy]({{< relref "network" >}}#reverse-proxy) in front of it for HTTPS.
 Without HTTPS, your password and login cookie travel in clear text.
-
-## Timeout
-
-`-client-timeout` accepts a human-readable duration such as `120s`, `2m` or `1m30s`. Increase it when slow upstreams (e.g. self-hosted feed generators) take longer than the default `30s` to respond.

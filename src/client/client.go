@@ -48,10 +48,10 @@ func DefaultTransport() Transport {
 
 func DefaultTimeout() Timeout {
 	return Timeout{
-		Request:        30 * time.Second,
+		Request:        120 * time.Second,
 		Dial:           10 * time.Second,
 		TLSHandshake:   10 * time.Second,
-		ResponseHeader: 15 * time.Second,
+		ResponseHeader: 0,
 		ExpectContinue: time.Second,
 	}
 }

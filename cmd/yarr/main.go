@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"cmp"
 	"context"
 	"errors"
 	"flag"
@@ -13,7 +14,6 @@ import (
 	"path/filepath"
 	"strings"
 	"syscall"
-	"time"
 
 	"github.com/davidkuridza/yarr/src/assets"
 	"github.com/davidkuridza/yarr/src/client"
@@ -27,12 +27,9 @@ var (
 	GitHash string = "unknown"
 )
 
-func opt(envVar, defaultValue string) string {
-	value := os.Getenv(envVar)
-	if value != "" {
-		return value
-	}
-	return defaultValue
+func getFlagEnv(fs *flag.FlagSet, p *string, name, env, def, usage string) {
+	fs.StringVar(p, name, def, usage+"\nenv: "+env)
+	*p = cmp.Or(os.Getenv(env), def)
 }
 
 func parseAuthfile(authfile io.Reader) (string, string, error) {
@@ -55,21 +52,6 @@ func parseAuthfile(authfile io.Reader) (string, string, error) {
 	return username, password, nil
 }
 
-func resolveDuration(raw string) (time.Duration, error) {
-	if raw == "" {
-		raw = "30s"
-	}
-
-	duration, err := time.ParseDuration(raw)
-	if err != nil {
-		return 0, fmt.Errorf("resolve duration: %w", err)
-	}
-	if duration <= 0 {
-		return 0, errors.New("must be greater than zero")
-	}
-	return duration, nil
-}
-
 func main() {
 	if err := run(context.Background()); err != nil {
 		slog.ErrorContext(context.Background(), "yarr stopped", "error", err)
@@ -82,45 +64,40 @@ func run(ctx context.Context) error {
 	defer stop()
 	context.AfterFunc(ctx, stop)
 
-	var addr, db, authfile, auth, basepath, clientTimeout string
-	var ver bool
+	var addr, db, authfile, auth, basepath string
+	var version bool
 
-	flag.CommandLine.SetOutput(os.Stdout)
-	flag.StringVar(
-		&addr,
-		"addr",
-		opt("YARR_ADDR", "127.0.0.1:7070"),
-		"listen `address` (host:port or unix:/path/socket)\n(env: YARR_ADDR)",
+	getFlagEnv(flag.CommandLine, &addr,
+		"addr", "YARR_ADDR", "127.0.0.1:7070",
+		"listen on `address`, host:port or unix:/path/socket",
 	)
-	flag.StringVar(
-		&basepath,
-		"base",
-		opt("YARR_BASE", ""),
-		"`path` prefix for the service url, e.g. /news\n(env: YARR_BASE)",
+	getFlagEnv(flag.CommandLine, &basepath,
+		"base", "YARR_BASE", "",
+		"serve under a `path` prefix, e.g. /news",
 	)
-	flag.StringVar(
-		&authfile,
-		"auth-file",
-		opt("YARR_AUTHFILE", ""),
-		"`path` to a file with username:password,\ntakes precedence over -auth\n(env: YARR_AUTHFILE)",
+	getFlagEnv(flag.CommandLine, &authfile,
+		"auth-file", "YARR_AUTHFILE", "",
+		"read username:password from the file at `path`, overrides -auth and YARR_AUTH",
 	)
-	flag.StringVar(
-		&auth,
-		"auth",
-		opt("YARR_AUTH", ""),
-		"credentials as `username:password`\n(env: YARR_AUTH)",
+	getFlagEnv(flag.CommandLine, &auth,
+		"auth", "YARR_AUTH", "",
+		"require this login, as `username:password`",
 	)
-	flag.StringVar(&db, "db", opt("YARR_DB", ""), "storage database `path`\n(env: YARR_DB)")
-	flag.StringVar(
-		&clientTimeout,
-		"client-timeout",
-		opt("YARR_CLIENT_TIMEOUT", "30s"),
-		"overall HTTP `timeout` for feed and site fetches, e.g. 120s or 2m\n(env: YARR_CLIENT_TIMEOUT)",
+	getFlagEnv(flag.CommandLine, &db,
+		"db", "YARR_DB", "",
+		"database file `path`, default yarr/storage.db in the user config directory",
 	)
-	flag.BoolVar(&ver, "version", false, "print version and exit")
+	flag.BoolVar(&version, "version", false, "print version and exit")
+	flag.Usage = func() {
+		_, _ = fmt.Fprint(flag.CommandLine.Output(), "yarr is a web-based feed reader.\n\n"+
+			"Usage: yarr [flags]\n\n"+
+			"A flag overrides its environment variable, which overrides the default.\n\n",
+		)
+		flag.PrintDefaults()
+	}
 	flag.Parse()
 
-	if ver {
+	if version {
 		_, _ = fmt.Fprintf(os.Stdout, "%s (%s)\n", Version, GitHash)
 		return nil
 	}
@@ -166,16 +143,7 @@ func run(ctx context.Context) error {
 		return fmt.Errorf("initialise database: %w", err)
 	}
 
-	timeoutDuration, err := resolveDuration(clientTimeout)
-	if err != nil {
-		return fmt.Errorf("invalid client timeout: %w", err)
-	}
-
-	httpTimeout := client.DefaultTimeout()
-	httpTimeout.Request = timeoutDuration
-	httpTimeout.ResponseHeader = 0
 	httpClient := client.NewBuilder().
-		Timeout(httpTimeout).
 		Middleware(
 			client.UserAgent("Yarr/"+Version),
 			client.ConditionalRequests(worker.NewFeedStateStore(store)),

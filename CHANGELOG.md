@@ -7,7 +7,9 @@
 - (breaking): the Fever API (/fever) is removed
 - (breaking): requests from other websites are rejected (CSRF)
 - (breaking): removed "Read Here", its "i" shortcut and the /api/items/{id}/crawl endpoint
+- (breaking): removed `-client-timeout`
 - (feat) Docker image for ARMv7 (`linux/arm/v7`)
+- (fix) -help no longer prints environment variable values, such as YARR_AUTH
 - (fix) stopping yarr lets open requests finish, for up to 8 seconds
 - (fix) login not working over plain HTTP; TLS proxies must send X-Forwarded-Proto: https
 - (fix) articles without an ID and date added again on every refresh
