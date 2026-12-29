@@ -34,7 +34,7 @@ depends = ["assets"]
 run = '''
 # cross builds go to out/<os>_<arch>[v<arm>]/, host builds to out/; Go adds .exe
 dir=${GOOS:+${GOOS}_${GOARCH}${GOARM:+v$GOARM}/}
-version=$(git describe --exact-match --tags HEAD 2>/dev/null || echo dev)
+version=$(git describe --exact-match --tags HEAD 2>/dev/null || echo latest)
 githash=$(git rev-parse --short=8 HEAD || true)
 go build -tags "$GO_TAGS" -ldflags="-s -w -X 'main.Version=$version' -X 'main.GitHash=$githash'" -o "out/$dir" ./cmd/yarr
 '''
