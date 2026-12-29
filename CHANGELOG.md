@@ -1,14 +1,14 @@
 # upcoming
 
-- (breaking): the desktop apps are removed.
+- (breaking): the desktop apps, release binaries and `-open` flag are removed, run the Docker image instead
 - (breaking): the Fever API (/fever) is removed
 - (breaking): requests from other websites are rejected (CSRF)
 - (breaking): removed "Read Here", its "i" shortcut and the /api/items/{id}/crawl endpoint
+- (feat) Docker image for ARMv7 (`linux/arm/v7`)
 - (fix) login not working over plain HTTP; TLS proxies must send X-Forwarded-Proto: https
 - (fix) articles without an ID and date added again on every refresh
 - (fix) articles lost when a feed failed to parse or be stored, but was marked as already fetched
 - (fix) SQLite database locks leaving items unsaved on refresh (thanks to @vovavili)
-- (fix) Intel macOS command line release containing an Apple Silicon binary
 
 # v3.0 (2026-12-24)
 

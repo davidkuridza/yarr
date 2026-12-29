@@ -9,10 +9,9 @@ description: Self-hosted web-based feed aggregator.
 
 ## Features
 
-One small app that runs almost anywhere.
+One small container on your own server.
 
-- Cross-platform: Windows, macOS and Linux
-- Single binary with zero dependencies
+- Docker image for amd64, arm64 and ARMv7
 - Self-hosted server
 - Responsive web UI for desktop, tablet and mobile
 - Installable as a home-screen web app (PWA)
