@@ -2,6 +2,7 @@
 title: Docker
 description: Run yarr in a Docker container with a persistent volume.
 weight: 3
+aliases: [/installation/command-line/]
 ---
 
 The image is available on [GitHub Container Registry](https://github.com/davidkuridza/yarr/pkgs/container/yarr).
@@ -16,7 +17,8 @@ Run the container:
 
 The database is stored in the volume `yarr-data`.
 
-The image sets `YARR_ADDR=0.0.0.0:7070` and `YARR_DB=/data/yarr.db`. Add [command-line options]({{< relref "command-line" >}}) after the image name or as `YARR_*` environment variables (`-e`); both override these defaults.
+The image sets `YARR_ADDR=0.0.0.0:7070` and `YARR_DB=/data/yarr.db`.
+Add [command-line options]({{< relref "/configuration/options" >}}) after the image name or as `YARR_*` environment variables (`-e`); both override these defaults.
 
 ## Docker Compose with SQLite
 

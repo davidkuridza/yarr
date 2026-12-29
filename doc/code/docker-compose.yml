@@ -1,17 +1,19 @@
 services:
   yarr:
     image: ghcr.io/davidkuridza/yarr:latest
+    restart: unless-stopped
     environment:
       YARR_DB: postgres://dbuser:dbpass@postgres:5432/dbname?sslmode=disable
       YARR_AUTH: username:password
     ports:
-      - "7070:7070"
+      - "127.0.0.1:7070:7070"
     depends_on:
       postgres:
         condition: service_healthy
 
   postgres:
     image: postgres:18.7-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: dbuser
       POSTGRES_PASSWORD: dbpass
