@@ -71,12 +71,6 @@ export default function Shortcuts() {
         </div>
         <div className="d-flex py-1">
           <div className="w-25">
-            <kbd>i</kbd>
-          </div>
-          <div className="w-75">{t("kb_read_here")}</div>
-        </div>
-        <div className="d-flex py-1">
-          <div className="w-25">
             <kbd>f</kbd> <kbd>b</kbd>
           </div>
           <div className="w-75">{t("kb_scroll_content")}</div>

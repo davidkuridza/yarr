@@ -253,15 +253,6 @@
   background-color: rgba(0, 0, 0, 0.9);
 }
 
-@keyframes stroke {
-  from {
-    stroke-dashoffset: 120;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 .c-icon {
   display: inline-flex;
   align-self: center;
@@ -273,11 +264,6 @@
     width: 0.6rem;
     height: 0.6rem;
     vertical-align: 0.0625em;
-  }
-
-  &.is-loading {
-    animation: stroke 2s infinite normal;
-    stroke-dasharray: 60;
   }
 
   &.indicator {

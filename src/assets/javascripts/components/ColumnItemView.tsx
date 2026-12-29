@@ -1,14 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useRef } from "preact/hooks";
-import { signal, useSignal } from "@preact/signals";
-import api from "../api";
+import { useEffect, useLayoutEffect, useRef } from "preact/hooks";
+import { signal } from "@preact/signals";
 import { useI18n } from "../i18n";
 import type { AppSettings } from "../models/settings";
 import type { AppRegistry } from "../models/registry";
 import type { AppItemList } from "../models/itemlist";
-import { classNames, dateTimeString, scrollPage, to } from "../utils";
+import { classNames, dateTimeString, scrollPage } from "../utils";
 import Dropdown from "./Dropdown";
 import Icon from "./Icon";
-import { showToast } from "./Toast";
 import Tooltip from "./Tooltip";
 import { events } from "../pubsub";
 
@@ -33,60 +31,17 @@ export default function ColumnItemView({
 
   const item = itemList.item.details.value;
 
-  const readabilityContent = useSignal("");
-  const loadingReadability = useSignal(false);
-  const readabilityEnabled = useSignal(false);
   const contentRef = useRef<HTMLDivElement>(null);
-
-  // latest article id, used to drop stale readability responses
-  const itemIdRef = useRef<number | null>(null);
-  itemIdRef.current = item?.id ?? null;
 
   // reset on close; survives article-to-article navigation like before
   useEffect(() => {
     if (!item) isFullscreen.value = false;
   }, [item]);
 
-  // clear readability when the article changes; same id keeps content on star toggle
-  useEffect(() => {
-    readabilityContent.value = "";
-    loadingReadability.value = false;
-    readabilityEnabled.value = false;
-  }, [item?.id]);
-
   // start each article at the top
   useLayoutEffect(() => {
     if (contentRef.current) contentRef.current.scrollTop = 0;
   }, [item?.id]);
-
-  const loadReadability = useCallback(async () => {
-    if (!item?.link || loadingReadability.value) return;
-    const targetId = item.id;
-    loadingReadability.value = true;
-    const [err, data] = await to(api.items.crawl(item.id));
-    if (itemIdRef.current !== targetId) return;
-    loadingReadability.value = false;
-    if (!readabilityEnabled.value) return;
-    if (err) {
-      readabilityEnabled.value = false;
-      showToast({ title: "fail_readability", description: err }, { level: "fail" });
-    } else readabilityContent.value = data?.content || "";
-  }, [item]);
-
-  // fetch readability content whenever it is enabled for the current article
-  useEffect(() => {
-    if (readabilityEnabled.value && !readabilityContent.value) void loadReadability();
-  }, [readabilityEnabled.value, item?.id, loadReadability]);
-
-  const toggleReadability = useCallback(() => {
-    readabilityEnabled.value = !readabilityEnabled.value;
-    if (!readabilityEnabled.value) readabilityContent.value = "";
-  }, []);
-
-  useEffect(() => {
-    if (show === "none") return;
-    return events.subscribe("toggleReadability", toggleReadability);
-  }, [show, toggleReadability]);
 
   useEffect(() => {
     if (show !== "full") return;
@@ -118,7 +73,6 @@ export default function ColumnItemView({
   );
   const contentAudios = (item.media_links || []).filter(l => l.type === "audio");
   const contentVideos = (item.media_links || []).filter(l => l.type === "video");
-  const htmlContent = readabilityContent.value || item.content || "";
 
   const navbar = (
     <div
@@ -263,20 +217,6 @@ export default function ColumnItemView({
           </div>
         </Dropdown>
 
-        <Tooltip label={t("read_here")}>
-          <button
-            type="button"
-            className="c-button-pill"
-            aria-label={t("read_here")}
-            aria-pressed={readabilityEnabled.value}
-            onClick={toggleReadability}>
-            <Icon
-              className={classNames({ "is-loading": loadingReadability.value })}
-              name="book-open"
-            />
-          </button>
-        </Tooltip>
-
         <Tooltip label={t("open_link")}>
           <a
             className="c-button-pill"
@@ -355,27 +295,25 @@ export default function ColumnItemView({
               <time>{dateTimeString(new Date(item.date), language)}</time>
             </div>
             <hr />
-            {!(readabilityEnabled.value && readabilityContent.value) && (
-              <div>
-                {contentImages.length > 0 && (
-                  <div>
-                    {contentImages.map((media, idx) => (
-                      <figure key={idx}>
-                        <img src={media.url} loading="lazy" />
-                        {media.description && <figcaption>{media.description}</figcaption>}
-                      </figure>
-                    ))}
-                  </div>
-                )}
-                {contentAudios.map((media, idx) => (
-                  <audio key={idx} className="w-100" controls src={media.url} />
-                ))}
-                {contentVideos.map((media, idx) => (
-                  <video key={idx} className="w-100" controls src={media.url} />
-                ))}
-              </div>
-            )}
-            <div dangerouslySetInnerHTML={{ __html: htmlContent }} />
+            <div>
+              {contentImages.length > 0 && (
+                <div>
+                  {contentImages.map((media, idx) => (
+                    <figure key={idx}>
+                      <img src={media.url} loading="lazy" />
+                      {media.description && <figcaption>{media.description}</figcaption>}
+                    </figure>
+                  ))}
+                </div>
+              )}
+              {contentAudios.map((media, idx) => (
+                <audio key={idx} className="w-100" controls src={media.url} />
+              ))}
+              {contentVideos.map((media, idx) => (
+                <video key={idx} className="w-100" controls src={media.url} />
+              ))}
+            </div>
+            <div dangerouslySetInnerHTML={{ __html: item.content || "" }} />
           </div>
         </div>
         {show === "inline" && navbar}

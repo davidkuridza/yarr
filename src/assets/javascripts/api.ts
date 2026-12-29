@@ -6,7 +6,6 @@ import type {
   StatusResponse,
   ItemListResponse,
   FeedCreateResponse,
-  CrawlResponse,
   FeedCreateData,
   FeedUpdateData,
   FolderCreateData,
@@ -134,9 +133,6 @@ export default {
     },
     mark_read(query: ItemMarkQuery): Promise<Response> {
       return api("put", "./api/items", { query });
-    },
-    crawl(itemId: number): Promise<CrawlResponse> {
-      return api("get", `./api/items/${itemId}/crawl`).then(json<CrawlResponse>);
     },
   },
   settings: {

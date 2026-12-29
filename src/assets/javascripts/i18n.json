@@ -389,16 +389,6 @@
     "zh": "外观",
     "ru": "Внешний вид"
   },
-  "read_here": {
-    "en": "Read Here",
-    "de": "Hier lesen",
-    "fr": "Lire ici",
-    "es": "Leer aquí",
-    "ja": "ここで読む",
-    "pt": "Ler aqui",
-    "zh": "在此阅读",
-    "ru": "Читать здесь"
-  },
   "open_link": {
     "en": "Open Link",
     "de": "Link öffnen",
@@ -659,16 +649,6 @@
     "zh": "打开链接",
     "ru": "открыть ссылку"
   },
-  "kb_read_here": {
-    "en": "read here",
-    "de": "hier lesen",
-    "fr": "lire ici",
-    "es": "leer aquí",
-    "ja": "ここで読む",
-    "pt": "ler aqui",
-    "zh": "在此阅读",
-    "ru": "читать здесь"
-  },
   "kb_scroll_content": {
     "en": "scroll content forward / backward",
     "de": "Inhalt vorwärts / rückwärts scrollen",
@@ -868,15 +848,5 @@
     "pt": "Falha ao sair",
     "zh": "退出登录失败",
     "ru": "Не удалось выйти из системы"
-  },
-  "fail_readability": {
-    "en": "Failed to load readability",
-    "de": "Fehler beim Lesbarkeits-Modus",
-    "fr": "Échec du chargement de la lisibilité",
-    "es": "Error al cargar la legibilidad",
-    "ja": "読みやすさの読み込みに失敗しました",
-    "pt": "Falha ao carregar legibilidade",
-    "zh": "阅读模式加载失败",
-    "ru": "Не удалось загрузить читаемый режим"
   }
 }

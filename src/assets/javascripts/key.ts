@@ -1,7 +1,6 @@
 export interface KeyActions {
   enabled: () => boolean;
   openItemLink: () => void;
-  toggleReadability: () => void;
   toggleItemRead: () => void;
   toggleItemStarred: () => void;
   markAllRead: () => void;
@@ -25,7 +24,6 @@ export function setupKeybindings(actionsRef: { current: KeyActions }) {
 
   const shortcutFunctions = {
     openItemLink: () => actionsRef.current.openItemLink(),
-    toggleReadability: () => actionsRef.current.toggleReadability(),
     toggleItemRead: () => actionsRef.current.toggleItemRead(),
     markAllRead: () => actionsRef.current.markAllRead(),
     toggleItemStarred: () => actionsRef.current.toggleItemStarred(),
@@ -45,7 +43,6 @@ export function setupKeybindings(actionsRef: { current: KeyActions }) {
 
   const keybindings: Record<string, () => void> = {
     o: shortcutFunctions.openItemLink,
-    i: shortcutFunctions.toggleReadability,
     r: shortcutFunctions.toggleItemRead,
     R: shortcutFunctions.markAllRead,
     s: shortcutFunctions.toggleItemStarred,
@@ -65,7 +62,6 @@ export function setupKeybindings(actionsRef: { current: KeyActions }) {
 
   const codebindings: Record<string, () => void> = {
     KeyO: shortcutFunctions.openItemLink,
-    KeyI: shortcutFunctions.toggleReadability,
     KeyS: shortcutFunctions.toggleItemStarred,
     Slash: shortcutFunctions.focusSearch,
     KeyJ: shortcutFunctions.nextItem,

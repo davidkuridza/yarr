@@ -11,20 +11,6 @@ import (
 
 var whitespaceRegex = regexp.MustCompile(`[\s]+`)
 
-func HTML(node *html.Node) string {
-	writer := strings.Builder{}
-	_ = html.Render(&writer, node) // strings.Builder never fails
-	return writer.String()
-}
-
-func InnerHTML(node *html.Node) string {
-	writer := strings.Builder{}
-	for c := node.FirstChild; c != nil; c = c.NextSibling {
-		_ = html.Render(&writer, c) // strings.Builder never fails
-	}
-	return writer.String()
-}
-
 func Attr(node *html.Node, key string) string {
 	for _, a := range node.Attr {
 		if strings.EqualFold(a.Key, key) {

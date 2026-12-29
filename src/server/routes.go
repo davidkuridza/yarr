@@ -4,19 +4,14 @@ import (
 	"encoding/json"
 	"fmt"
 	"html/template"
-	"io"
 	"log"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
 
-	"golang.org/x/net/html/charset"
-
 	"github.com/davidkuridza/yarr/src/content/htmlutil"
-	"github.com/davidkuridza/yarr/src/content/readability"
 	"github.com/davidkuridza/yarr/src/content/sanitizer"
-	"github.com/davidkuridza/yarr/src/content/silo"
 	"github.com/davidkuridza/yarr/src/parser/opml"
 	"github.com/davidkuridza/yarr/src/server/middleware"
 	"github.com/davidkuridza/yarr/src/storage/model"
@@ -62,7 +57,6 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/feeds/{id}", secure(s.handleFeed))
 	mux.HandleFunc("/api/items", secure(s.handleItemList))
 	mux.HandleFunc("/api/items/{id}", secure(s.handleItem))
-	mux.HandleFunc("/api/items/{id}/crawl", secure(s.handleItemCrawl))
 	mux.HandleFunc("/api/settings", secure(s.handleSettings))
 	mux.HandleFunc("/opml/import", secure(s.handleOPMLImport))
 	mux.HandleFunc("/opml/export", secure(s.handleOPMLExport))
@@ -503,83 +497,6 @@ func (s *Server) handleOPMLExport(w http.ResponseWriter, r *http.Request) {
 	default:
 		w.WriteHeader(http.StatusMethodNotAllowed)
 	}
-}
-
-func (s *Server) handleItemCrawl(w http.ResponseWriter, r *http.Request) {
-	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
-	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
-		return
-	}
-	item := s.db(r).GetItem(id)
-	if item == nil {
-		w.WriteHeader(http.StatusBadRequest)
-		return
-	}
-	url := item.Link
-	if !htmlutil.IsAPossibleLink(url) {
-		if feed := s.db(r).GetFeed(item.FeedId); feed != nil {
-			url = htmlutil.AbsoluteUrl(url, feed.Link)
-		}
-	}
-	url = silo.RedirectURL(url)
-
-	if content := silo.VideoIFrame(url); content != "" {
-		writeJSON(w, http.StatusOK, map[string]string{
-			"content": sanitizer.Sanitize(url, content),
-		})
-		return
-	}
-	if isInternalFromURL(url) {
-		log.Printf("attempt to access internal IP %q from %s", url, r.RemoteAddr) //nolint:gosec
-		return
-	}
-
-	req, err := http.NewRequestWithContext(r.Context(), http.MethodGet, url, nil) //nolint:gosec
-	if err != nil {
-		log.Printf("failed to construct request for %q: %s", url, err) //nolint:gosec
-		http.Error(w, "", http.StatusBadRequest)
-		return
-	}
-	if userAgent := r.UserAgent(); userAgent != "" {
-		req.Header.Set("User-Agent", userAgent)
-	}
-	res, err := s.crawlClient.Do(req) //nolint:gosec
-	if err != nil {
-		log.Printf("failed to fetch %q: %s", url, err) //nolint:gosec
-		http.Error(w, "", http.StatusBadGateway)
-		return
-	}
-	defer func() { _ = res.Body.Close() }()
-
-	if res.StatusCode < 200 || res.StatusCode >= 300 {
-		log.Printf("failed to fetch %q: status %d", url, res.StatusCode) //nolint:gosec
-		http.Error(w, "", http.StatusBadGateway)
-		return
-	}
-
-	var body io.Reader = res.Body
-	contentType := res.Header.Get("Content-Type")
-	if strings.Contains(contentType, "charset") {
-		body, err = charset.NewReader(res.Body, contentType)
-		if err != nil {
-			log.Printf("failed to decode body from %q: %s", url, err) //nolint:gosec
-			http.Error(w, "", http.StatusBadGateway)
-			return
-		}
-	}
-
-	content, err := readability.ExtractContent(body)
-	if err != nil {
-		writeJSON(w, http.StatusOK, map[string]string{
-			"content": "error: " + err.Error(),
-		})
-		return
-	}
-	content = sanitizer.Sanitize(url, content)
-	writeJSON(w, http.StatusOK, map[string]string{
-		"content": content,
-	})
 }
 
 func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {

@@ -84,10 +84,6 @@ export interface FeedCreateMultiple {
 
 export type FeedCreateResponse = FeedCreateSuccess | FeedCreateMultiple | { status: "notfound" };
 
-export interface CrawlResponse {
-  content: string;
-}
-
 export interface FeedCreateData {
   url: string;
   title: string;

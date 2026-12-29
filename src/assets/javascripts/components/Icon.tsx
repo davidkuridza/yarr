@@ -1,7 +1,6 @@
 import { createElement } from "preact";
 import {
   ArrowUp,
-  BookOpen,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -63,7 +62,6 @@ const icons = {
   "arrow-up": ArrowUp,
   "alert-circle": CircleAlert,
   assorted: ListAssorted,
-  "book-open": BookOpen,
   check: Check,
   "chevron-down": ChevronDown,
   "chevron-left": ChevronLeft,

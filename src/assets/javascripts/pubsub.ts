@@ -1,6 +1,5 @@
 type Event = {
   selectFeed: [feed: number];
-  toggleReadability: [];
   navigateFeed: [dir: number];
   scrollContent: [dir: number];
 };

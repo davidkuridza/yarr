@@ -29,7 +29,6 @@ The top bar of the **article content** contains actions for the selected article
 - star toggle - mark the article as starred
 - read toggle - mark the article as read or unread
 - article appearance settings - choose the font and adjust the text size
-- read here - fetch and display the full article content
 - open in browser - open the article link in a new tab
 - left chevron - navigate to the previous article in the list
 - right chevron - navigate to the next article in the list

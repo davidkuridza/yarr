@@ -83,7 +83,6 @@ export default function App() {
       const link = itemModel.details.value?.link;
       if (link) window.open(link, "_blank", "noopener,noreferrer");
     },
-    toggleReadability: () => events.publish("toggleReadability"),
     toggleItemRead: () => {
       const item = itemModel.details.value;
       if (item) itemModel.toggle(item, "unread");

@@ -24,8 +24,7 @@ Quiet to look at. Comfortable to use.
 - Full-text search across all articles
 - Minimal settings, minimal footprint
 - Keyboard shortcuts for fast navigation
-- Readability engine for local reading experience
-- Enclosure support - podcasts, video and YouTube playback in the reader
+- Enclosure support - podcasts and video playback in the reader
 
 Hassle-free feed management.
 

@@ -53,8 +53,6 @@ type Server struct {
 	StaticFS fs.FS
 	Template *template.Template
 
-	crawlClient *http.Client
-
 	// https
 	CertFile string
 	KeyFile  string
@@ -62,8 +60,7 @@ type Server struct {
 
 func NewServer(addr string) *Server {
 	return &Server{
-		Addr:        addr,
-		crawlClient: newCrawlClient(),
+		Addr: addr,
 	}
 }
 
