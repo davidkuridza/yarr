@@ -2,7 +2,7 @@ name: Docs
 on:
   push:
     branches: [master]
-    paths: ['doc/**']
+    paths: ['doc/**', 'mise.toml']
   workflow_dispatch:
 
 permissions:
@@ -28,12 +28,11 @@ jobs:
       id: configure
       uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
-    - name: Setup Hugo
-      run: sudo apt-get install -y hugo
+    - name: Set up mise
+      uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
 
     - name: Build
-      working-directory: doc
-      run: hugo --minify --baseURL "${{ steps.configure.outputs.base_url }}/"
+      run: mise run docs --baseURL "${{ steps.configure.outputs.base_url }}/"
 
     - name: Upload artifact
       uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
