@@ -32,9 +32,8 @@ Hassle-free feed management.
 - Background feed scheduler
 - REST API for scripting and automation
 
-Private by design. Secure without extra work.
+Private by design.
 
-- Basic auth for remote access
-- HTTPS behind a reverse proxy
+- HTTPS and authentication through a reverse proxy
 - Strict Referrer Policies to prevent cross-site tracking
 - Content sanitization for safe reading.
