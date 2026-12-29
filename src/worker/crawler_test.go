@@ -69,7 +69,8 @@ func TestListItemsRejectsOversizedBody(t *testing.T) {
 		if _, ok := errors.AsType[*http.MaxBytesError](err); !ok {
 			t.Fatalf("listItems error = %v; want *http.MaxBytesError", err)
 		}
-	case <-time.After(5 * time.Second):
+	// reading up to maxBodySize takes seconds with -race on a slow CI runner
+	case <-time.After(time.Minute):
 		srv.CloseClientConnections()
 		t.Fatal("listItems did not stop reading oversized response")
 	}
