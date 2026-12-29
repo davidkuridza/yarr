@@ -17,11 +17,12 @@ RUN mise install go node zig
 COPY . .
 
 ARG TARGETARCH
+ARG TARGETVARIANT
 
 RUN --mount=type=cache,target=/root/.npm \
     --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/root/.cache/zig \
-    mise run build:linux_$TARGETARCH && cp out/linux_$TARGETARCH/yarr /yarr
+    mise run build:linux_$TARGETARCH$TARGETVARIANT && cp out/linux_$TARGETARCH$TARGETVARIANT/yarr /yarr
 
 FROM docker.io/library/alpine:$ALPINE_VERSION
 
