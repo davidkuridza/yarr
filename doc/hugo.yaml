@@ -1,8 +1,7 @@
 baseURL: "/"
+locale: "en-us"
+title: "yarr"
 disableKinds: [taxonomy, rss, sitemap, "404"]
-
-defaultContentLanguage: "en"
-defaultContentLanguageInSubdir: true
 
 markup:
   tableOfContents:
@@ -10,9 +9,3 @@ markup:
     endLevel: 2
   highlight:
     codeFences: false
-
-languages:
-  en:
-    locale: "en-us"
-    weight: 1
-    title: "yarr"
