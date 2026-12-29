@@ -1,0 +1,12 @@
+services:
+  yarr:
+    image: ghcr.io/davidkuridza/yarr:latest
+    environment:
+      YARR_AUTH: username:password
+    ports:
+      - "7070:7070"
+    volumes:
+      - yarr-data:/data
+
+volumes:
+  yarr-data:
