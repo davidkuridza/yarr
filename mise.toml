@@ -29,10 +29,10 @@ depends = [
 run = "go generate ./src/assets"
 
 [task_templates.go-build]
-description = "Cross-compile yarr into out/<target>/"
+description = "Build yarr into out/<target>/"
 depends = ["assets"]
 run = '''
-# cross builds go to out/<os>_<arch>[v<arm>]/, host builds to out/; Go adds .exe
+# cross builds go to out/<os>_<arch>[v<arm>]/, host builds to out/
 dir=${GOOS:+${GOOS}_${GOARCH}${GOARM:+v$GOARM}/}
 version=$(git describe --exact-match --tags HEAD 2>/dev/null || echo latest)
 githash=$(git rev-parse --short=8 HEAD || true)
@@ -42,14 +42,6 @@ go build -tags "$GO_TAGS" -ldflags="-s -w -X 'main.Version=$version' -X 'main.Gi
 [tasks.build]
 description = "Build yarr for this machine into out/"
 extends = "go-build"
-
-[tasks."build:darwin_amd64"]
-extends = "go-build"
-env = { GOOS = "darwin", GOARCH = "amd64" }
-
-[tasks."build:darwin_arm64"]
-extends = "go-build"
-env = { GOOS = "darwin", GOARCH = "arm64" }
 
 [tasks."build:linux_amd64"]
 extends = "go-build"
@@ -62,14 +54,6 @@ env = { GOOS = "linux", GOARCH = "arm64", CC = "zig cc -target aarch64-linux-mus
 [tasks."build:linux_armv7"]
 extends = "go-build"
 env = { GOOS = "linux", GOARCH = "arm", GOARM = "7", CC = "zig cc -target arm-linux-musleabihf -O2 -g0", CGO_CFLAGS = "-D_LARGEFILE64_SOURCE" }
-
-[tasks."build:windows_amd64"]
-extends = "go-build"
-env = { GOOS = "windows", GOARCH = "amd64", CC = "zig cc -target x86_64-windows-gnu" }
-
-[tasks."build:windows_arm64"]
-extends = "go-build"
-env = { GOOS = "windows", GOARCH = "arm64", CC = "zig cc -target aarch64-windows-gnu" }
 
 [tasks.serve]
 description = "Run yarr from source on 127.0.0.1:7071, rebuilding the UI on change"

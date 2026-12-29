@@ -26,12 +26,6 @@ Compile:
     mise run build:linux_amd64
     mise run build:linux_arm64
     mise run build:linux_armv7
-    mise run build:windows_amd64
-    mise run build:windows_arm64
-
-    # macOS only
-    mise run build:darwin_amd64
-    mise run build:darwin_arm64
 
     # ... or build a docker image
     docker build -t yarr -f etc/Dockerfile .
