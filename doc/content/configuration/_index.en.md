@@ -1,7 +1,7 @@
 ---
 title: Configuration
 weight: 2
-_build:
+build:
   render: never
   list: local
 ---

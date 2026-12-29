@@ -1,7 +1,7 @@
 ---
 title: Installation
 weight: 1
-_build:
+build:
   render: never
   list: local
 ---

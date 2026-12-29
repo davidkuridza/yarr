@@ -1,7 +1,7 @@
 ---
 title: Usage
 weight: 3
-_build:
+build:
   render: never
   list: local
 ---

@@ -1,7 +1,7 @@
 [tools]
 go = "1.27.5"
 golangci-lint = "2.16.0"
-hugo = "0.123.7"
+hugo = "0.173.2"
 node = "26.15.1"
 zig = "0.17.1"
 
