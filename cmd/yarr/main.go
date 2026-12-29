@@ -143,13 +143,6 @@ func run(ctx context.Context) error {
 		return fmt.Errorf("initialise database: %w", err)
 	}
 
-	httpClient := client.NewBuilder().
-		Middleware(
-			client.UserAgent("Yarr/"+Version),
-			client.ConditionalRequests(worker.NewFeedStateStore(store)),
-		).
-		Build()
-
 	srv := server.NewServer(addr)
 	srv.StaticFS = assets.StaticFS()
 	srv.Template = assets.Templates()
@@ -158,7 +151,10 @@ func run(ctx context.Context) error {
 		srv.BasePath = "/" + strings.Trim(basepath, "/")
 	}
 
-	wrk := worker.NewWorker(store, httpClient)
+	wrk := worker.NewWorker(
+		store,
+		client.New(Version, worker.NewFeedStateStore(store)),
+	)
 
 	if username != "" && password != "" {
 		srv.Auth = server.NewLocalAuthProvider(username, password, basepath)

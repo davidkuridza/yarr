@@ -21,16 +21,16 @@ func (s *memoryStateStore) Get(ctx context.Context) (State, error) {
 	return s.state, s.getErr
 }
 
-// roundTrip runs one request through the middleware chain and reports the
-// request the innermost round tripper saw.
-func roundTrip(t *testing.T, middleware Middleware, req *http.Request) *http.Request {
+// roundTrip runs one conditional request and reports the request the next
+// round tripper saw.
+func roundTrip(t *testing.T, store StateStore, req *http.Request) *http.Request {
 	t.Helper()
 	var seen *http.Request
 	capture := stubRoundTripper(func(r *http.Request) (*http.Response, error) {
 		seen = r
 		return &http.Response{StatusCode: http.StatusOK, Header: http.Header{}, Body: http.NoBody, Request: r}, nil
 	})
-	res, err := middleware(capture).RoundTrip(req)
+	res, err := ConditionalRequests(store, capture).RoundTrip(req)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,17 +44,21 @@ func roundTrip(t *testing.T, middleware Middleware, req *http.Request) *http.Req
 func TestUserAgentSetsAndOverwritesHeader(t *testing.T) {
 	t.Parallel()
 
-	var seen string
+	var seen, etag string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen = r.Header.Get("User-Agent")
+		etag = r.Header.Get("If-None-Match")
 	}))
 	defer server.Close()
 
-	client := NewBuilder().Middleware(UserAgent("Yarr/2.0")).Build()
+	client := New("2.0", &memoryStateStore{state: State{ETag: "abc"}})
 
 	get(t, client, server.URL)
 	if seen != "Yarr/2.0" {
 		t.Errorf("User-Agent = %q; want %q", seen, "Yarr/2.0")
+	}
+	if etag != "abc" {
+		t.Errorf("If-None-Match = %q; want %q", etag, "abc")
 	}
 }
 
@@ -64,7 +68,7 @@ func TestConditionalRequestsReadsFromStore(t *testing.T) {
 	store := &memoryStateStore{state: State{ETag: "abc"}}
 
 	req, _ := http.NewRequestWithContext(t.Context(), http.MethodGet, "http://example.com/", nil)
-	roundTrip(t, ConditionalRequests(store), req)
+	roundTrip(t, store, req)
 
 	if store.gets != 1 {
 		t.Errorf("gets = %d; want 1", store.gets)
@@ -76,7 +80,7 @@ func TestConditionalRequestsPassesHeaders(t *testing.T) {
 
 	store := &memoryStateStore{state: State{ETag: "abc", LastModified: lmodFixture}}
 	req, _ := http.NewRequestWithContext(t.Context(), http.MethodGet, "http://example.com/", nil)
-	seen := roundTrip(t, ConditionalRequests(store), req)
+	seen := roundTrip(t, store, req)
 	if got := seen.Header.Get("If-None-Match"); got != "abc" {
 		t.Errorf("If-None-Match = %q; want %q", got, "abc")
 	}
@@ -97,7 +101,7 @@ func TestConditionalRequestsContinuesOnStoreGetError(t *testing.T) {
 	}
 
 	req, _ := http.NewRequestWithContext(t.Context(), http.MethodGet, "http://example.com/", nil)
-	seen := roundTrip(t, ConditionalRequests(store), req)
+	seen := roundTrip(t, store, req)
 
 	if got := seen.Header.Get("If-None-Match"); got != "" {
 		t.Errorf("If-None-Match = %q; want empty on a store read failure", got)

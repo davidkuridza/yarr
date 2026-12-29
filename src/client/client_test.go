@@ -3,8 +3,6 @@ package client
 import (
 	"io"
 	"net/http"
-	"net/http/httptest"
-	"reflect"
 	"testing"
 	"time"
 )
@@ -33,38 +31,25 @@ func get(t *testing.T, client *http.Client, url string) {
 	}
 }
 
-func buildTransport(t *testing.T, builder *ClientBuilder) *http.Transport {
-	t.Helper()
-	client := builder.Build()
-	transport, ok := client.Transport.(*http.Transport)
-	if !ok {
-		t.Fatalf("Transport = %T; want *http.Transport with no middleware", client.Transport)
-	}
-	return transport
-}
-
-func TestNewBuilderUsesDefaults(t *testing.T) {
+func TestDefaults(t *testing.T) {
 	t.Parallel()
 
-	wantTransport := DefaultTransport()
-	wantTimeout := DefaultTimeout()
-	client := NewBuilder().Build()
-	transport, ok := client.Transport.(*http.Transport)
-	if !ok {
-		t.Fatalf("Transport is %T; want *http.Transport", client.Transport)
+	if got := New("", &memoryStateStore{}).Timeout; got != 120*time.Second {
+		t.Errorf("Timeout = %v; want 2m0s", got)
 	}
 
-	if transport.MaxIdleConns != wantTransport.MaxIdleConns {
-		t.Errorf("MaxIdleConns = %d; want %d from DefaultTransport()", transport.MaxIdleConns, wantTransport.MaxIdleConns)
+	transport := newTransport()
+	if transport.MaxIdleConns != 64 {
+		t.Errorf("MaxIdleConns = %d; want 64", transport.MaxIdleConns)
 	}
-	if transport.MaxIdleConnsPerHost != wantTransport.MaxIdleConnsPerHost {
-		t.Errorf("MaxIdleConnsPerHost = %d; want %d from DefaultTransport()", transport.MaxIdleConnsPerHost, wantTransport.MaxIdleConnsPerHost)
+	if transport.MaxIdleConnsPerHost != 1 {
+		t.Errorf("MaxIdleConnsPerHost = %d; want 1", transport.MaxIdleConnsPerHost)
 	}
-	if transport.MaxConnsPerHost != wantTransport.MaxConnsPerHost {
-		t.Errorf("MaxConnsPerHost = %d; want %d from DefaultTransport()", transport.MaxConnsPerHost, wantTransport.MaxConnsPerHost)
+	if transport.MaxConnsPerHost != 0 {
+		t.Errorf("MaxConnsPerHost = %d; want 0", transport.MaxConnsPerHost)
 	}
-	if transport.IdleConnTimeout != wantTransport.IdleConnTimeout {
-		t.Errorf("IdleConnTimeout = %v; want %v from DefaultTransport()", transport.IdleConnTimeout, wantTransport.IdleConnTimeout)
+	if transport.IdleConnTimeout != 90*time.Second {
+		t.Errorf("IdleConnTimeout = %v; want 1m30s", transport.IdleConnTimeout)
 	}
 	if transport.DisableKeepAlives {
 		t.Error("DisableKeepAlives = true; want false")
@@ -75,98 +60,16 @@ func TestNewBuilderUsesDefaults(t *testing.T) {
 	if transport.Proxy == nil {
 		t.Error("Proxy = nil; want non-nil")
 	}
-
-	if client.Timeout != wantTimeout.Request {
-		t.Errorf("Timeout = %v; want %v from DefaultTimeout()", client.Timeout, wantTimeout.Request)
+	if transport.TLSHandshakeTimeout != 10*time.Second {
+		t.Errorf("TLSHandshakeTimeout = %v; want 10s", transport.TLSHandshakeTimeout)
 	}
-	if transport.TLSHandshakeTimeout != wantTimeout.TLSHandshake {
-		t.Errorf("TLSHandshakeTimeout = %v; want %v from DefaultTimeout()", transport.TLSHandshakeTimeout, wantTimeout.TLSHandshake)
+	if transport.ResponseHeaderTimeout != 0 {
+		t.Errorf("ResponseHeaderTimeout = %v; want 0", transport.ResponseHeaderTimeout)
 	}
-	if transport.ResponseHeaderTimeout != wantTimeout.ResponseHeader {
-		t.Errorf("ResponseHeaderTimeout = %v; want %v from DefaultTimeout()", transport.ResponseHeaderTimeout, wantTimeout.ResponseHeader)
-	}
-	if transport.ExpectContinueTimeout != wantTimeout.ExpectContinue {
-		t.Errorf("ExpectContinueTimeout = %v; want %v from DefaultTimeout()", transport.ExpectContinueTimeout, wantTimeout.ExpectContinue)
+	if transport.ExpectContinueTimeout != time.Second {
+		t.Errorf("ExpectContinueTimeout = %v; want 1s", transport.ExpectContinueTimeout)
 	}
 	if transport.DialContext == nil {
-		t.Error("DialContext = nil; want a dialer carrying the default dial timeout")
-	}
-}
-
-func TestBuildPassesThroughTransport(t *testing.T) {
-	t.Parallel()
-
-	custom := DefaultTransport()
-	custom.MaxIdleConns = 10
-	custom.MaxIdleConnsPerHost = 3
-	custom.MaxConnsPerHost = 5
-	custom.IdleConnTimeout = time.Minute
-
-	transport := buildTransport(t, NewBuilder().Transport(custom))
-
-	if transport.MaxIdleConns != 10 {
-		t.Errorf("MaxIdleConns = %d; want 10", transport.MaxIdleConns)
-	}
-	if transport.MaxIdleConnsPerHost != 3 {
-		t.Errorf("MaxIdleConnsPerHost = %d; want 3", transport.MaxIdleConnsPerHost)
-	}
-	if transport.MaxConnsPerHost != 5 {
-		t.Errorf("MaxConnsPerHost = %d; want 5", transport.MaxConnsPerHost)
-	}
-	if transport.IdleConnTimeout != time.Minute {
-		t.Errorf("IdleConnTimeout = %v; want %v", transport.IdleConnTimeout, time.Minute)
-	}
-}
-
-func TestBuildWithoutMiddleware(t *testing.T) {
-	t.Parallel()
-
-	if _, ok := NewBuilder().Build().Transport.(*http.Transport); !ok {
-		t.Fatalf("Transport = %T; want *http.Transport with no middleware", NewBuilder().Build().Transport)
-	}
-}
-
-func TestMiddlewareFirstRegisteredIsOutermost(t *testing.T) {
-	t.Parallel()
-
-	var order []string
-
-	recording := func(name string, order *[]string) Middleware {
-		return func(next http.RoundTripper) http.RoundTripper {
-			return stubRoundTripper(func(req *http.Request) (*http.Response, error) {
-				*order = append(*order, name)
-				return next.RoundTrip(req)
-			})
-		}
-	}
-
-	client := NewBuilder().
-		Middleware(recording("a", &order), recording("b", &order)).
-		Middleware(nil). // must be ignored
-		Middleware(recording("c", &order)).
-		Build()
-
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
-	defer server.Close()
-
-	get(t, client, server.URL)
-
-	if want := []string{"a", "b", "c"}; !reflect.DeepEqual(order, want) {
-		t.Errorf("order = %v; want %v", order, want)
-	}
-}
-
-func TestBuildReturnsIndependentClients(t *testing.T) {
-	t.Parallel()
-
-	builder := NewBuilder()
-	first := builder.Build()
-	second := builder.Build()
-
-	if first == second {
-		t.Error("Build returned the same *http.Client twice; want independent instances")
-	}
-	if first.Transport == second.Transport {
-		t.Error("Build shared a Transport; want independent transports")
+		t.Error("DialContext = nil; want a dialer carrying the dial timeout")
 	}
 }

@@ -105,7 +105,7 @@ func TestRefreshSavesValidators(t *testing.T) {
 			}
 
 			c := srv.Client()
-			c.Transport = client.ConditionalRequests(NewFeedStateStore(db))(c.Transport)
+			c.Transport = client.ConditionalRequests(NewFeedStateStore(db), c.Transport)
 			w := NewWorker(db, c)
 			state := func() *model.FeedState {
 				t.Helper()

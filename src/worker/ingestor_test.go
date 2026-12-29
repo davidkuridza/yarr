@@ -6,7 +6,6 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/davidkuridza/yarr/src/client"
 	"github.com/davidkuridza/yarr/src/server"
 	"github.com/davidkuridza/yarr/src/storage/model"
 )
@@ -44,7 +43,7 @@ func TestAddFeedTitle(t *testing.T) {
 			}))
 			defer feedSrv.Close()
 
-			w := NewWorker(db, client.NewBuilder().Build())
+			w := NewWorker(db, feedSrv.Client())
 			result, err := w.AddFeed(context.Background(), db, server.FeedLink{
 				URL:   feedSrv.URL,
 				Title: tc.override,
@@ -78,7 +77,7 @@ func TestAddFeedChoices(t *testing.T) {
 	}))
 	defer pageSrv.Close()
 
-	w := NewWorker(db, client.NewBuilder().Build())
+	w := NewWorker(db, pageSrv.Client())
 	result, err := w.AddFeed(context.Background(), db, server.FeedLink{URL: pageSrv.URL})
 	if err != nil {
 		t.Fatal(err)

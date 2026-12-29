@@ -73,7 +73,7 @@ func TestSQLiteRefreshETags(t *testing.T) {
 		}
 	}
 	c := srv.Client()
-	c.Transport = client.ConditionalRequests(NewFeedStateStore(db))(c.Transport)
+	c.Transport = client.ConditionalRequests(NewFeedStateStore(db), c.Transport)
 	c.Timeout = 10 * time.Second
 	w := NewWorker(db, c)
 	for pass := 1; pass <= 3; pass++ {
