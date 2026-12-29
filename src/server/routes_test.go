@@ -493,3 +493,42 @@ func TestUpdateFailureReturns500(t *testing.T) {
 		})
 	}
 }
+
+func TestCrossOriginProtection(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		path    string
+		headers map[string]string
+		blocked bool
+	}{
+		{"cross-site", "/api/folders", map[string]string{"Sec-Fetch-Site": "cross-site"}, true},
+		{"same-site", "/api/folders", map[string]string{"Sec-Fetch-Site": "same-site"}, true},
+		{"foreign origin", "/api/folders", map[string]string{"Origin": "http://evil.example"}, true},
+		{"same-origin", "/api/folders", map[string]string{"Sec-Fetch-Site": "same-origin"}, false},
+		{"matching origin", "/api/folders", map[string]string{"Origin": "http://example.com"}, false},
+		{"no headers", "/api/folders", nil, false},
+		{"under base path", "/sub/api/folders", map[string]string{"Sec-Fetch-Site": "cross-site"}, true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
+			server := testServer()
+			if strings.HasPrefix(test.path, "/sub/") {
+				server.BasePath = "/sub"
+			}
+			req := httptest.NewRequestWithContext(t.Context(), "POST", test.path, strings.NewReader(`{"title":"t"}`))
+			for key, value := range test.headers {
+				req.Header.Set(key, value)
+			}
+			rec := httptest.NewRecorder()
+			server.Handler().ServeHTTP(rec, req)
+
+			if blocked := rec.Code == http.StatusForbidden; blocked != test.blocked {
+				t.Fatalf("status = %d; want blocked = %v", rec.Code, test.blocked)
+			}
+		})
+	}
+}

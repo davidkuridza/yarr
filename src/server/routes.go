@@ -68,9 +68,24 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/opml/export", secure(s.handleOPMLExport))
 	mux.HandleFunc("/logout", secure(s.handleLogout))
 
-	handler := middleware.Base(mux, s.BasePath)
+	csrf := http.NewCrossOriginProtection()
+	csrf.SetDenyHandler(http.HandlerFunc(denyCrossOrigin))
+
+	handler := middleware.Base(csrf.Handler(mux), s.BasePath)
 
 	return middleware.Gzip(handler)
+}
+
+func denyCrossOrigin(w http.ResponseWriter, r *http.Request) {
+	//nolint:gosec
+	log.Printf(
+		"rejected cross-origin %s %q: origin %q, host %q",
+		r.Method,
+		r.URL.Path,
+		r.Header.Get("Origin"),
+		r.Host,
+	)
+	w.WriteHeader(http.StatusForbidden)
 }
 
 func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {

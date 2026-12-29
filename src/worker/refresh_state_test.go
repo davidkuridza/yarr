@@ -135,8 +135,8 @@ func TestRefreshSavesValidators(t *testing.T) {
 			}
 			if tc.failStore {
 				got = state()
-				if got.HTTPEtag != newETag || got.LastError != "" || db.CountItems() != 1 {
-					t.Errorf("after retry: etag %q, error %q, items %d; want %q, none, 1", got.HTTPEtag, got.LastError, db.CountItems(), newETag)
+				if got.HTTPEtag != newETag || got.LastError != "" || len(db.ListItems(model.ItemFilter{}, 10, false, false)) != 1 {
+					t.Errorf("after retry: etag %q, error %q, items %d; want %q, none, 1", got.HTTPEtag, got.LastError, len(db.ListItems(model.ItemFilter{}, 10, false, false)), newETag)
 				}
 			}
 		})
