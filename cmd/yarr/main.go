@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io"
 	"log"
-	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -155,7 +154,7 @@ func main() {
 		db = filepath.Join(storagePath, "storage.db")
 	}
 
-	log.Printf("using db file %s", redactDB(db))
+	log.Printf("using db file %s", db)
 
 	var err error
 
@@ -228,12 +227,4 @@ func main() {
 	wrk.StartFeedCleaner()
 	wrk.SetRefreshRate(store.GetSettings().RefreshRate)
 	srv.Start()
-}
-
-// redactDB hides the password of a database URL so it can be logged.
-func redactDB(db string) string {
-	if u, err := url.Parse(db); err == nil && u.User != nil {
-		return u.Redacted()
-	}
-	return db
 }

@@ -93,17 +93,3 @@ func TestPasswordFromAuthfile(t *testing.T) {
 		})
 	}
 }
-
-func TestRedactDB(t *testing.T) {
-	t.Parallel()
-
-	for raw, want := range map[string]string{ //nolint:gosec // test fixture, not a credential
-		"/data/yarr.db": "/data/yarr.db",
-		"postgres://user:secret@db:5432/yarr?sslmode=disable": "postgres://user:xxxxx@db:5432/yarr?sslmode=disable",
-		"postgresql://user@db/yarr":                           "postgresql://user@db/yarr",
-	} {
-		if got := redactDB(raw); got != want {
-			t.Errorf("redactDB(%q) = %q, want %q", raw, got, want)
-		}
-	}
-}
