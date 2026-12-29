@@ -30,7 +30,6 @@ type State struct {
 
 type StateStore interface {
 	Get(ctx context.Context) (State, error)
-	Put(ctx context.Context, state State) error
 }
 
 func ConditionalRequests(store StateStore) Middleware {
@@ -56,19 +55,7 @@ func ConditionalRequests(store StateStore) Middleware {
 				}
 			}
 
-			resp, err := next.RoundTrip(r)
-			if err != nil {
-				return nil, err //nolint:wrapcheck // RoundTripper passthrough: keeps Timeout() visible
-			}
-
-			if resp.StatusCode == http.StatusOK {
-				etag := resp.Header.Get("ETag")
-				lmod := resp.Header.Get("Last-Modified")
-				if etag != "" || lmod != "" {
-					_ = store.Put(ctx, State{ETag: etag, LastModified: lmod})
-				}
-			}
-			return resp, nil
+			return next.RoundTrip(r)
 		})
 	}
 }

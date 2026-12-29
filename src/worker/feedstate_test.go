@@ -62,19 +62,16 @@ func TestFeedStateStoreMissingFeedID(t *testing.T) {
 	if _, err := store.Get(context.Background()); err == nil {
 		t.Error("Get: expected error without a feed id in context")
 	}
-	if err := store.Put(context.Background(), client.State{ETag: "x"}); err == nil {
-		t.Error("Put: expected error without a feed id in context")
-	}
 }
 
-func TestFeedStateStorePut(t *testing.T) {
+func TestSaveFeedState(t *testing.T) {
 	t.Parallel()
 
 	db := newTestDB(t)
 	feed := db.CreateFeed(model.CreateFeedParams{Title: "Test", FeedLink: "http://example.com"})
 
 	before := time.Now().UTC()
-	err := NewFeedStateStore(db).Put(contextSetFeedID(context.Background(), feed.Id), client.State{
+	err := saveFeedState(db, feed.Id, client.State{
 		ETag:         "v2",
 		LastModified: "Thu, 07 May 2026 08:09:10 GMT",
 	})

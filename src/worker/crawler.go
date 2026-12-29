@@ -12,6 +12,7 @@ import (
 
 	"golang.org/x/net/html/charset"
 
+	"github.com/davidkuridza/yarr/src/client"
 	"github.com/davidkuridza/yarr/src/content/scraper"
 	"github.com/davidkuridza/yarr/src/parser"
 	"github.com/davidkuridza/yarr/src/storage/model"
@@ -190,35 +191,39 @@ func ConvertItems(items []parser.Item, feed model.Feed) []model.Item {
 	return result
 }
 
-func listItems(ctx context.Context, c *http.Client, f model.Feed) ([]model.Item, error) {
+func listItems(ctx context.Context, c *http.Client, f model.Feed) ([]model.Item, client.State, error) {
+	var state client.State
 	ctx = contextSetFeedID(ctx, f.Id)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, f.FeedLink, nil)
 	if err != nil {
-		return nil, fmt.Errorf("build feed request: %w", err)
+		return nil, state, fmt.Errorf("build feed request: %w", err)
 	}
 
 	res, err := c.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("fetch feed: %w", err)
+		return nil, state, fmt.Errorf("fetch feed: %w", err)
 	}
 	defer func() { _ = res.Body.Close() }()
 
 	switch {
 	case res.StatusCode < 200 || res.StatusCode > 399:
 		if res.StatusCode == http.StatusNotFound {
-			return nil, errors.New("feed not found")
+			return nil, state, errors.New("feed not found")
 		}
-		return nil, fmt.Errorf("status code %d", res.StatusCode)
+		return nil, state, fmt.Errorf("status code %d", res.StatusCode)
 	case res.StatusCode == http.StatusNotModified:
-		return nil, nil
+		return nil, state, nil
 	}
 
 	feed, err := parser.ParseAndFix(http.MaxBytesReader(nil, res.Body, maxBodySize), f.FeedLink, getCharset(res))
 	if err != nil {
-		return nil, fmt.Errorf("parse feed: %w", err)
+		return nil, state, fmt.Errorf("parse feed: %w", err)
 	}
 
-	return ConvertItems(feed.Items, f), nil
+	if res.StatusCode == http.StatusOK {
+		state = client.State{ETag: res.Header.Get("ETag"), LastModified: res.Header.Get("Last-Modified")}
+	}
+	return ConvertItems(feed.Items, f), state, nil
 }
 
 func getCharset(res *http.Response) string {

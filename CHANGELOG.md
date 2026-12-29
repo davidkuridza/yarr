@@ -2,6 +2,7 @@
 
 - (breaking): the desktop apps are removed.
 - (breaking): the Fever API (/fever) is removed
+- (fix) articles lost when a feed failed to parse or be stored, but was marked as already fetched
 - (fix) SQLite database locks leaving items unsaved on refresh (thanks to @vovavili)
 - (fix) Intel macOS command line release containing an Apple Silicon binary
 

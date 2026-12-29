@@ -8,11 +8,18 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/davidkuridza/yarr/src/client"
 	"github.com/davidkuridza/yarr/src/storage"
 	"github.com/davidkuridza/yarr/src/storage/model"
 )
 
 const NUM_WORKERS = 4
+
+type refreshResult struct {
+	feedID int64
+	items  []model.Item
+	state  client.State
+}
 
 type Worker struct {
 	db      storage.Storage
@@ -109,7 +116,7 @@ func (w *Worker) refresher(ctx context.Context, feeds []model.Feed) {
 	// w.db.ResetFeedErrors()
 
 	srcqueue := make(chan model.Feed, len(feeds))
-	dstqueue := make(chan []model.Item)
+	dstqueue := make(chan refreshResult)
 
 	for range NUM_WORKERS {
 		go w.worker(ctx, srcqueue, dstqueue)
@@ -119,10 +126,7 @@ func (w *Worker) refresher(ctx context.Context, feeds []model.Feed) {
 		srcqueue <- feed
 	}
 	for range feeds {
-		items := <-dstqueue
-		if len(items) > 0 {
-			w.db.CreateItems(items)
-		}
+		w.store(<-dstqueue)
 		w.pending.Add(-1)
 	}
 	close(srcqueue)
@@ -131,18 +135,32 @@ func (w *Worker) refresher(ctx context.Context, feeds []model.Feed) {
 	log.Printf("Finished refreshing %d feeds", len(feeds))
 }
 
+func (w *Worker) store(result refreshResult) {
+	if len(result.items) > 0 && !w.db.CreateItems(result.items) {
+		msg := "failed to save items"
+		w.setFeedError(result.feedID, &msg)
+		return
+	}
+	if result.state == (client.State{}) {
+		return
+	}
+	if err := saveFeedState(w.db, result.feedID, result.state); err != nil {
+		log.Printf("Failed to update state of feed %d: %s", result.feedID, err)
+	}
+}
+
 func (w *Worker) setFeedError(feedID int64, msg *string) {
 	if _, err := w.db.UpdateFeedState(feedID, model.UpdateFeedStateParams{LastError: msg}); err != nil {
 		log.Printf("Failed to update state of feed %d: %s", feedID, err)
 	}
 }
 
-func (w *Worker) worker(ctx context.Context, srcqueue <-chan model.Feed, dstqueue chan<- []model.Item) {
+func (w *Worker) worker(ctx context.Context, srcqueue <-chan model.Feed, dstqueue chan<- refreshResult) {
 	for feed := range srcqueue {
 		empty := ""
 		w.setFeedError(feed.Id, &empty)
 
-		items, err := listItems(ctx, w.client, feed)
+		items, state, err := listItems(ctx, w.client, feed)
 		if err != nil {
 			errMsg := err.Error()
 			w.setFeedError(feed.Id, &errMsg)
@@ -150,6 +168,10 @@ func (w *Worker) worker(ctx context.Context, srcqueue <-chan model.Feed, dstqueu
 		if len(items) > 0 && feed.Icon == nil {
 			w.FindFeedFavicon(ctx, feed)
 		}
-		dstqueue <- items
+		dstqueue <- refreshResult{
+			feedID: feed.Id,
+			items:  items,
+			state:  state,
+		}
 	}
 }

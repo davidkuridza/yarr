@@ -51,19 +51,15 @@ func (s *feedStateStore) Get(ctx context.Context) (client.State, error) {
 	}, nil
 }
 
-func (s *feedStateStore) Put(ctx context.Context, state client.State) error {
-	feedID, err := contextGetFeedID(ctx)
-	if err != nil {
-		return err
-	}
+func saveFeedState(db storage.Storage, feedID int64, state client.State) error {
 	now := time.Now().UTC()
-	_, err = s.db.UpdateFeedState(feedID, model.UpdateFeedStateParams{
+	_, err := db.UpdateFeedState(feedID, model.UpdateFeedStateParams{
 		HTTPLastModified: &state.LastModified,
 		HTTPEtag:         &state.ETag,
 		LastRefreshed:    &now,
 	})
 	if err != nil {
-		return fmt.Errorf("put feed state: %w", err)
+		return fmt.Errorf("save feed state: %w", err)
 	}
 	return nil
 }
