@@ -68,7 +68,7 @@ func resolveDuration(raw string) (time.Duration, error) {
 }
 
 func main() {
-	var addr, db, authfile, auth, basepath, logfile, clientTimeout string
+	var addr, db, authfile, auth, basepath, clientTimeout string
 	var ver bool
 
 	flag.CommandLine.SetOutput(os.Stdout)
@@ -98,12 +98,6 @@ func main() {
 	)
 	flag.StringVar(&db, "db", opt("YARR_DB", ""), "storage database `path`\n(env: YARR_DB)")
 	flag.StringVar(
-		&logfile,
-		"log-file",
-		opt("YARR_LOGFILE", ""),
-		"`path` to the log file, defaults to stdout\n(env: YARR_LOGFILE)",
-	)
-	flag.StringVar(
 		&clientTimeout,
 		"client-timeout",
 		opt("YARR_CLIENT_TIMEOUT", "30s"),
@@ -118,21 +112,12 @@ func main() {
 	}
 
 	log.SetFlags(log.Ldate | log.Ltime | log.Lshortfile)
-	if logfile != "" {
-		file, err := os.OpenFile(logfile, os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0o600) //nolint:gosec
-		if err != nil {
-			log.Fatal("Failed to setup log file: ", err)
-		}
-		defer func() { _ = file.Close() }()
-		log.SetOutput(file)
-	} else {
-		log.SetOutput(os.Stdout)
-	}
+	log.SetOutput(os.Stdout)
 
 	if db == "" {
 		configPath, err := os.UserConfigDir()
 		if err != nil {
-			log.Fatal("Failed to get config dir: ", err) //nolint:gocritic
+			log.Fatal("Failed to get config dir: ", err)
 		}
 
 		storagePath := filepath.Join(configPath, "yarr")
@@ -155,7 +140,7 @@ func main() {
 		defer func() { _ = f.Close() }()
 		username, password, err = parseAuthfile(f)
 		if err != nil {
-			log.Fatal("Failed to parse auth file: ", err)
+			log.Fatal("Failed to parse auth file: ", err) //nolint:gocritic
 		}
 	} else if auth != "" {
 		username, password, err = parseAuthfile(strings.NewReader(auth))

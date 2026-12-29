@@ -14,7 +14,6 @@ A command line flag takes precedence over its environment variable.
 | `-auth`      | `YARR_AUTH`          | Username and password in the format `username:password`                      |
 | `-auth-file` | `YARR_AUTHFILE`      | Path to a file containing `username:password`. Takes precedence over `-auth` |
 | `-db`        | `YARR_DB`            | Storage file path                                                            |
-| `-log-file`  | `YARR_LOGFILE`       | Path to the log file                                                         |
 | `-client-timeout` | `YARR_CLIENT_TIMEOUT` | Overall HTTP timeout for feed and site fetches (default `30s`)     |
 
 ## HTTPS
