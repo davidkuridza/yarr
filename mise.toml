@@ -73,11 +73,8 @@ run = [
 ]
 
 [tasks.lint]
-description = "Run golangci-lint, including the OS-specific files"
-run = [
-  'golangci-lint run --verbose --build-tags "$GO_TAGS"',
-  'for os in linux windows darwin; do GOOS=$os CGO_ENABLED=0 golangci-lint run ./src/platform/...; done',
-]
+description = "Run golangci-lint"
+run = 'golangci-lint run --verbose --build-tags "$GO_TAGS"'
 
 [tasks.test]
 description = "Run Go tests with race detector against Postgres"

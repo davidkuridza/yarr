@@ -18,7 +18,6 @@ A command line flag takes precedence over its environment variable.
 | `-db`        | `YARR_DB`            | Storage file path                                                            |
 | `-log-file`  | `YARR_LOGFILE`       | Path to the log file                                                         |
 | `-client-timeout` | `YARR_CLIENT_TIMEOUT` | Overall HTTP timeout for feed and site fetches (default `30s`)     |
-| `-open`      | —                    | Open the server in the browser                                               |
 
 ## HTTPS
 

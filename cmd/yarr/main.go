@@ -15,7 +15,6 @@ import (
 
 	"github.com/davidkuridza/yarr/src/assets"
 	"github.com/davidkuridza/yarr/src/client"
-	"github.com/davidkuridza/yarr/src/platform"
 	"github.com/davidkuridza/yarr/src/server"
 	"github.com/davidkuridza/yarr/src/storage"
 	"github.com/davidkuridza/yarr/src/worker"
@@ -71,7 +70,7 @@ func resolveDuration(raw string) (time.Duration, error) {
 
 func main() {
 	var addr, db, authfile, auth, certfile, keyfile, basepath, logfile, clientTimeout string
-	var ver, open bool
+	var ver bool
 
 	flag.CommandLine.SetOutput(os.Stdout)
 	flag.StringVar(
@@ -124,7 +123,6 @@ func main() {
 		"overall HTTP `timeout` for feed and site fetches, e.g. 120s or 2m\n(env: YARR_CLIENT_TIMEOUT)",
 	)
 	flag.BoolVar(&ver, "version", false, "print version and exit")
-	flag.BoolVar(&open, "open", false, "open the server url in the default browser")
 	flag.Parse()
 
 	if ver {
@@ -144,14 +142,10 @@ func main() {
 		log.SetOutput(os.Stdout)
 	}
 
-	if open && strings.HasPrefix(addr, "unix:") {
-		log.Fatal("Cannot open ", addr, " in browser") //nolint:gocritic
-	}
-
 	if db == "" {
 		configPath, err := os.UserConfigDir()
 		if err != nil {
-			log.Fatal("Failed to get config dir: ", err)
+			log.Fatal("Failed to get config dir: ", err) //nolint:gocritic
 		}
 
 		storagePath := filepath.Join(configPath, "yarr")
@@ -231,11 +225,6 @@ func main() {
 	srv.Ingestor = wrk
 
 	log.Printf("starting server at %s", srv.GetAddr())
-	if open {
-		if err := platform.Open(srv.GetAddr()); err != nil {
-			log.Print("Failed to open browser: ", err)
-		}
-	}
 	wrk.StartFeedCleaner()
 	wrk.SetRefreshRate(store.GetSettings().RefreshRate)
 	srv.Start()
