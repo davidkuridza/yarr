@@ -6,8 +6,9 @@ import (
 	"database/sql"
 	"database/sql/driver"
 	"encoding/json"
+	"errors"
 	"fmt"
-	"log"
+	"log/slog"
 	"slices"
 	"strings"
 	"time"
@@ -44,7 +45,7 @@ func (m MediaLinks) Value() (driver.Value, error) {
 func (s *SQLiteStorage) CreateItems(items []model.Item) bool {
 	tx, err := s.db.BeginTx(context.Background(), nil)
 	if err != nil {
-		log.Print(err)
+		slog.Error("create items: begin", "error", err)
 		return false
 	}
 
@@ -82,16 +83,16 @@ func (s *SQLiteStorage) CreateItems(items []model.Item) bool {
 			sql.Named("status", item.Status),
 		)
 		if err != nil {
-			log.Print(err)
+			slog.Error("create items: insert", "feed_id", item.FeedId, "error", err)
 			if err = tx.Rollback(); err != nil {
-				log.Print(err)
+				slog.Error("create items: rollback", "error", err)
 				return false
 			}
 			return false
 		}
 	}
 	if err = tx.Commit(); err != nil {
-		log.Print(err)
+		slog.Error("create items: commit", "error", err)
 		return false
 	}
 	return true
@@ -178,7 +179,7 @@ func (s *SQLiteStorage) ListItems(
 		`, selectCols, predicate, order, limit)
 	rows, err := s.db.QueryContext(context.Background(), query, args...)
 	if err != nil {
-		log.Print(err)
+		slog.Error("list items: query", "error", err)
 		return result
 	}
 	defer func() { _ = rows.Close() }()
@@ -191,13 +192,13 @@ func (s *SQLiteStorage) ListItems(
 			&x.Status, (*MediaLinks)(&x.MediaLinks), &x.Content,
 		)
 		if err != nil {
-			log.Print(err)
+			slog.Error("list items: scan", "error", err)
 			return result
 		}
 		result = append(result, x)
 	}
 	if err := rows.Err(); err != nil {
-		log.Print(err)
+		slog.Error("list items: rows", "error", err)
 	}
 	return result
 }
@@ -215,7 +216,9 @@ func (s *SQLiteStorage) GetItem(id int64) *model.Item {
 		&i.Date, &i.Status, (*MediaLinks)(&i.MediaLinks),
 	)
 	if err != nil {
-		log.Print(err)
+		if !errors.Is(err, sql.ErrNoRows) {
+			slog.Error("get item", "item_id", id, "error", err)
+		}
 		return nil
 	}
 	return i
@@ -244,7 +247,7 @@ func (s *SQLiteStorage) MarkItemsRead(filter model.MarkFilter) bool {
 		`, model.READ, predicate, model.STARRED)
 	_, err := s.db.ExecContext(context.Background(), query, args...)
 	if err != nil {
-		log.Print(err)
+		slog.Error("mark items read", "error", err)
 	}
 	return err == nil
 }
@@ -260,7 +263,7 @@ func (s *SQLiteStorage) FeedStats() []model.FeedStat {
 		group by feed_id
 	`, model.UNREAD, model.STARRED))
 	if err != nil {
-		log.Print(err)
+		slog.Error("feed stats: query", "error", err)
 		return result
 	}
 	defer func() { _ = rows.Close() }()
@@ -268,13 +271,13 @@ func (s *SQLiteStorage) FeedStats() []model.FeedStat {
 	for rows.Next() {
 		stat := model.FeedStat{}
 		if err := rows.Scan(&stat.FeedId, &stat.UnreadCount, &stat.StarredCount); err != nil {
-			log.Print(err)
+			slog.Error("feed stats: scan", "error", err)
 			continue
 		}
 		result = append(result, stat)
 	}
 	if err := rows.Err(); err != nil {
-		log.Print(err)
+		slog.Error("feed stats: rows", "error", err)
 	}
 	return result
 }
@@ -312,15 +315,15 @@ func (s *SQLiteStorage) DeleteOldItems() {
 		sql.Named("keep_days_limit", fmt.Sprintf("-%d days", itemsKeepDays)),
 	)
 	if err != nil {
-		log.Print(err)
+		slog.Error("delete old items: exec", "error", err)
 		return
 	}
 	numDeleted, err := result.RowsAffected()
 	if err == nil && numDeleted > 0 {
-		log.Printf("Deleted %d old items", numDeleted)
+		slog.Info("deleted old items", "count", numDeleted)
 
 		if _, err := s.db.ExecContext(context.Background(), "vacuum"); err != nil {
-			log.Print(err)
+			slog.Error("delete old items: vacuum", "error", err)
 		}
 	}
 }

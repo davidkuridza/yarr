@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"net/url"
 	"slices"
 	"strings"
@@ -143,7 +143,7 @@ func ParseAndFix(r io.Reader, baseURL, fallbackEncoding string) (*Feed, error) {
 		return nil, err
 	}
 	if err := feed.TranslateURLs(baseURL); err != nil {
-		log.Printf("parser: %s", err)
+		slog.Warn("parse feed: translate urls", "url", baseURL, "error", err)
 	}
 	feed.SetMissingGUIDs()
 	feed.SetMissingDatesTo(time.Now())

@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"log"
+	"log/slog"
 
 	"github.com/davidkuridza/yarr/src/storage/model"
 )
@@ -14,7 +14,7 @@ func (s *SQLiteStorage) GetSettings() model.Settings {
 	result := model.SettingsDefault()
 	rows, err := s.db.QueryContext(context.Background(), `select key, val from settings;`)
 	if err != nil {
-		log.Print(err)
+		slog.Error("get settings: query", "error", err)
 		return result
 	}
 	defer func() { _ = rows.Close() }()
@@ -23,15 +23,15 @@ func (s *SQLiteStorage) GetSettings() model.Settings {
 		var key string
 		var val []byte
 		if err := rows.Scan(&key, &val); err != nil {
-			log.Print(err)
+			slog.Error("get settings: scan", "error", err)
 			continue
 		}
 		if err := result.Set(key, val); err != nil {
-			log.Printf("settings: invalid value for %q: %s", key, err)
+			slog.Warn("get settings: invalid value", "key", key, "error", err)
 		}
 	}
 	if err := rows.Err(); err != nil {
-		log.Print(err)
+		slog.Error("get settings: rows", "error", err)
 	}
 	return result
 }
@@ -39,7 +39,7 @@ func (s *SQLiteStorage) GetSettings() model.Settings {
 func (s *SQLiteStorage) UpdateSettings(params model.UpdateSettingsParams) bool {
 	tx, err := s.db.BeginTx(context.Background(), nil)
 	if err != nil {
-		log.Print(err)
+		slog.Error("update settings: begin", "error", err)
 		return false
 	}
 	defer func() { _ = tx.Rollback() }()
@@ -98,13 +98,13 @@ func (s *SQLiteStorage) UpdateSettings(params model.UpdateSettingsParams) bool {
 
 	for _, err := range errs {
 		if err != nil {
-			log.Print(err)
+			slog.Error("update settings", "error", err)
 			return false
 		}
 	}
 
 	if err := tx.Commit(); err != nil {
-		log.Print(err)
+		slog.Error("update settings: commit", "error", err)
 		return false
 	}
 	return true

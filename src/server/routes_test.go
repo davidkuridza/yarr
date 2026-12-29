@@ -6,10 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"strings"
 	"testing"
 
@@ -78,8 +76,6 @@ func TestStaticBanTemplates(t *testing.T) {
 func TestIndexGzipped(t *testing.T) {
 	t.Parallel()
 
-	log.SetOutput(io.Discard)
-	log.SetOutput(os.Stderr)
 	handler := testServer().Handler()
 	url := "/"
 
@@ -201,9 +197,6 @@ func feedCreateRequest(t *testing.T, handler http.Handler) *httptest.ResponseRec
 func TestFeedCreateSuccess(t *testing.T) {
 	t.Parallel()
 
-	log.SetOutput(io.Discard)
-	defer log.SetOutput(os.Stderr)
-
 	feed := &model.Feed{Id: 1, Title: "RSS Title", FeedLink: "http://example.com/feed"}
 
 	handler := newFeedCreateServer(t, fakeIngestor{result: AddFeedResult{Feed: feed}})
@@ -223,9 +216,6 @@ func TestFeedCreateSuccess(t *testing.T) {
 
 func TestFeedCreateMultiple(t *testing.T) {
 	t.Parallel()
-
-	log.SetOutput(io.Discard)
-	defer log.SetOutput(os.Stderr)
 
 	choices := []FeedLink{{URL: "http://example.com/rss", Title: "RSS"}}
 	handler := newFeedCreateServer(t, fakeIngestor{result: AddFeedResult{Choices: choices}})
@@ -267,9 +257,6 @@ func TestFeedCreateNotFound(t *testing.T) {
 func TestFeedCreateError(t *testing.T) {
 	t.Parallel()
 
-	log.SetOutput(io.Discard)
-	defer log.SetOutput(os.Stderr)
-
 	handler := newFeedCreateServer(t, fakeIngestor{err: errors.New("discovery failed")})
 	recorder := feedCreateRequest(t, handler)
 
@@ -303,10 +290,6 @@ func (failingStore) UpdateFolder(int64, model.UpdateFolderParams) (bool, error) 
 
 func TestUpdateFailureReturns500(t *testing.T) {
 	t.Parallel()
-
-	log.SetOutput(io.Discard)
-	// the parallel subtests run after this function returns, do not defer
-	t.Cleanup(func() { log.SetOutput(os.Stderr) })
 
 	db, err := storage.New(":memory:")
 	if err != nil {

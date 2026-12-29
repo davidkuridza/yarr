@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"html/template"
-	"log"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"strings"
@@ -21,7 +21,7 @@ func writeJSON(w http.ResponseWriter, status int, data any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(status)
 	if err := json.NewEncoder(w).Encode(data); err != nil {
-		log.Println("failed to write JSON:", err)
+		slog.Error("write json", "error", err)
 	}
 }
 
@@ -29,7 +29,7 @@ func writeHTML(w http.ResponseWriter, status int, tmpl *template.Template, data 
 	w.Header().Set("Content-Type", "text/html")
 	w.WriteHeader(status)
 	if err := tmpl.Execute(w, data); err != nil {
-		log.Println("failed to write HTML:", err)
+		slog.Error("write html", "error", err)
 	}
 }
 
@@ -71,13 +71,13 @@ func (s *Server) Handler() http.Handler {
 }
 
 func denyCrossOrigin(w http.ResponseWriter, r *http.Request) {
-	//nolint:gosec
-	log.Printf(
-		"rejected cross-origin %s %q: origin %q, host %q",
-		r.Method,
-		r.URL.Path,
-		r.Header.Get("Origin"),
-		r.Host,
+	slog.WarnContext(
+		r.Context(),
+		"rejected cross-origin request",
+		"method", r.Method,
+		"path", r.URL.Path,
+		"origin", r.Header.Get("Origin"),
+		"host", r.Host,
 	)
 	w.WriteHeader(http.StatusForbidden)
 }
@@ -138,7 +138,7 @@ func (s *Server) handleFolderList(w http.ResponseWriter, r *http.Request) {
 	case http.MethodPost:
 		var body FolderCreateForm
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			log.Print(err)
+			slog.WarnContext(r.Context(), "create folder: decode body", "error", err)
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
@@ -162,7 +162,7 @@ func (s *Server) handleFolder(w http.ResponseWriter, r *http.Request) {
 	case http.MethodPut:
 		var body FolderUpdateForm
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			log.Print(err)
+			slog.WarnContext(r.Context(), "update folder: decode body", "folder_id", id, "error", err)
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
@@ -170,7 +170,7 @@ func (s *Server) handleFolder(w http.ResponseWriter, r *http.Request) {
 			Title:      body.Title,
 			IsExpanded: body.IsExpanded,
 		}); err != nil {
-			log.Print(err)
+			slog.ErrorContext(r.Context(), "update folder", "folder_id", id, "error", err)
 			w.WriteHeader(http.StatusInternalServerError)
 			return
 		}
@@ -215,7 +215,7 @@ func (s *Server) handleFeedList(w http.ResponseWriter, r *http.Request) {
 	case http.MethodPost:
 		var form FeedCreateForm
 		if err := json.NewDecoder(r.Body).Decode(&form); err != nil {
-			log.Print(err)
+			slog.WarnContext(r.Context(), "create feed: decode body", "error", err)
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
@@ -224,7 +224,7 @@ func (s *Server) handleFeedList(w http.ResponseWriter, r *http.Request) {
 		result, err := s.Ingestor.AddFeed(r.Context(), s.db(r), feedLink)
 		switch {
 		case err != nil:
-			log.Printf("Failed to discover feed for %s: %s", feedLink.URL, err)
+			slog.WarnContext(r.Context(), "create feed: discover", "url", feedLink.URL, "error", err)
 			writeJSON(w, http.StatusOK, map[string]any{"status": "notfound"})
 		case len(result.Choices) > 0:
 			writeJSON(
@@ -238,7 +238,7 @@ func (s *Server) handleFeedList(w http.ResponseWriter, r *http.Request) {
 				feed.Id,
 				model.UpdateFeedParams{FolderID: model.SetNullable(form.FolderID)},
 			); err != nil {
-				log.Print(err)
+				slog.ErrorContext(r.Context(), "create feed: set folder", "feed_id", feed.Id, "error", err)
 				w.WriteHeader(http.StatusInternalServerError)
 				return
 			}
@@ -271,7 +271,7 @@ func (s *Server) handleFeed(w http.ResponseWriter, r *http.Request) {
 		}
 		body := make(map[string]any)
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			log.Print(err)
+			slog.WarnContext(r.Context(), "update feed: decode body", "feed_id", id, "error", err)
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
@@ -291,7 +291,7 @@ func (s *Server) handleFeed(w http.ResponseWriter, r *http.Request) {
 			params.FeedLink = &link
 		}
 		if _, err := s.db(r).UpdateFeed(id, params); err != nil {
-			log.Print(err)
+			slog.ErrorContext(r.Context(), "update feed", "feed_id", id, "error", err)
 			w.WriteHeader(http.StatusInternalServerError)
 			return
 		}
@@ -334,7 +334,7 @@ func (s *Server) handleItem(w http.ResponseWriter, r *http.Request) {
 	case http.MethodPut:
 		var body ItemUpdateForm
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			log.Print(err)
+			slog.WarnContext(r.Context(), "update item: decode body", "item_id", id, "error", err)
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
@@ -434,13 +434,13 @@ func (s *Server) handleOPMLImport(w http.ResponseWriter, r *http.Request) {
 	case http.MethodPost:
 		file, _, err := r.FormFile("opml")
 		if err != nil {
-			log.Printf("Failed to open OPML: %s", err)
+			slog.WarnContext(r.Context(), "import opml: open file", "error", err)
 			w.WriteHeader(http.StatusInternalServerError)
 			return
 		}
 
 		if err := s.Ingestor.AddOPML(r.Context(), s.db(r), file); err != nil {
-			log.Printf("Failed to ingest OPML: %s", err)
+			slog.WarnContext(r.Context(), "import opml", "error", err)
 			// TODO: separate error
 			w.WriteHeader(http.StatusBadRequest)
 			return
@@ -492,7 +492,7 @@ func (s *Server) handleOPMLExport(w http.ResponseWriter, r *http.Request) {
 		}
 
 		if _, err := w.Write([]byte(doc.OPML())); err != nil {
-			log.Print(err)
+			slog.ErrorContext(r.Context(), "export opml: write", "error", err)
 		}
 	default:
 		w.WriteHeader(http.StatusMethodNotAllowed)

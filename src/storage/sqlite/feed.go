@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"log"
+	"log/slog"
 
 	"github.com/davidkuridza/yarr/src/storage/model"
 )
@@ -30,7 +30,7 @@ func (s *SQLiteStorage) CreateFeed(params model.CreateFeedParams) *model.Feed {
 	var id int64
 	err := row.Scan(&id)
 	if err != nil {
-		log.Print(err)
+		slog.Error("create feed", "error", err)
 		return nil
 	}
 	return &model.Feed{
@@ -46,13 +46,13 @@ func (s *SQLiteStorage) CreateFeed(params model.CreateFeedParams) *model.Feed {
 func (s *SQLiteStorage) DeleteFeed(feedId int64) bool {
 	result, err := s.db.ExecContext(context.Background(), `delete from feeds where id = :id`, sql.Named("id", feedId))
 	if err != nil {
-		log.Print(err)
+		slog.Error("delete feed: exec", "feed_id", feedId, "error", err)
 		return false
 	}
 	nrows, err := result.RowsAffected()
 	if err != nil {
 		if !errors.Is(err, sql.ErrNoRows) {
-			log.Print(err)
+			slog.Error("delete feed: rows affected", "feed_id", feedId, "error", err)
 		}
 		return false
 	}
@@ -77,7 +77,7 @@ func (s *SQLiteStorage) UpdateFeed(feedId int64, params model.UpdateFeedParams) 
 		sql.Named("icon", params.Icon.Value),
 	)
 	if err != nil {
-		log.Print(err)
+		slog.Error("update feed", "feed_id", feedId, "error", err)
 		return false, fmt.Errorf("update feed: %w", err)
 	}
 	return true, nil
@@ -91,7 +91,7 @@ func (s *SQLiteStorage) ListFeeds() []model.Feed {
 		order by title collate nocase
 	`)
 	if err != nil {
-		log.Print(err)
+		slog.Error("list feeds: query", "error", err)
 		return result
 	}
 	defer func() { _ = rows.Close() }()
@@ -108,13 +108,13 @@ func (s *SQLiteStorage) ListFeeds() []model.Feed {
 			&f.Icon,
 		)
 		if err != nil {
-			log.Print(err)
+			slog.Error("list feeds: scan", "error", err)
 			return result
 		}
 		result = append(result, f)
 	}
 	if err := rows.Err(); err != nil {
-		log.Print(err)
+		slog.Error("list feeds: rows", "error", err)
 	}
 	return result
 }
@@ -132,7 +132,7 @@ func (s *SQLiteStorage) GetFeed(id int64) *model.Feed {
 	)
 	if err != nil {
 		if err != sql.ErrNoRows {
-			log.Print(err)
+			slog.Error("get feed", "feed_id", id, "error", err)
 		}
 		return nil
 	}

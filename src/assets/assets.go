@@ -5,7 +5,7 @@ package assets
 import (
 	"html/template"
 	"io/fs"
-	"log"
+	"log/slog"
 	"os"
 
 	"github.com/evanw/esbuild/pkg/api"
@@ -34,16 +34,16 @@ func init() {
 
 	ctx, err := api.Context(options)
 	if err != nil {
-		log.Printf("assets: %v", err)
+		slog.Error("assets: create build context", "error", err)
 		return
 	}
 
 	if result := ctx.Rebuild(); len(result.Errors) > 0 {
-		log.Printf("assets: initial build failed")
+		slog.Error("assets: initial build failed")
 	}
 
 	if err := ctx.Watch(api.WatchOptions{}); err != nil {
-		log.Printf("assets: watch: %v", err)
+		slog.Error("assets: watch", "error", err)
 	}
 }
 

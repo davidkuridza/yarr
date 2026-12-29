@@ -3,7 +3,7 @@ package sqlite
 import (
 	"database/sql"
 	"fmt"
-	"log"
+	"log/slog"
 	"strings"
 	"sync"
 
@@ -27,7 +27,7 @@ type SQLiteStorage struct {
 func New(path string) (*SQLiteStorage, error) {
 	if pos := strings.IndexRune(path, '?'); pos == -1 {
 		params := "_journal=WAL&_sync=NORMAL&_busy_timeout=5000&cache=shared&_txlock=immediate"
-		log.Printf("opening db with params: %s", params)
+		slog.Info("opening db", "params", params)
 		path = path + "?" + params
 	}
 

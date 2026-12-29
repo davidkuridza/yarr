@@ -2,7 +2,7 @@ package worker
 
 import (
 	"context"
-	"log"
+	"log/slog"
 	"net/http"
 	"sync"
 	"sync/atomic"
@@ -52,11 +52,11 @@ func (w *Worker) StartFeedCleaner() {
 func (w *Worker) FindFeedFavicon(ctx context.Context, feed model.Feed) {
 	icon, err := findFavicon(ctx, w.client, feed.Link, feed.FeedLink)
 	if err != nil {
-		log.Printf("Failed to find favicon for %s (%s): %s", feed.FeedLink, feed.Link, err)
+		slog.WarnContext(ctx, "find favicon", "feed_url", feed.FeedLink, "site_url", feed.Link, "error", err)
 	}
 	if icon != nil {
 		if _, err := w.db.UpdateFeed(feed.Id, model.UpdateFeedParams{Icon: model.SetNullable(icon)}); err != nil {
-			log.Printf("Failed to save favicon for %s: %s", feed.FeedLink, err)
+			slog.ErrorContext(ctx, "save favicon", "feed_id", feed.Id, "error", err)
 		}
 	}
 }
@@ -77,14 +77,14 @@ func (w *Worker) SetRefreshRate(minute int64) {
 	w.refresh = time.NewTicker(time.Minute * time.Duration(minute))
 
 	go func(fire <-chan time.Time, stop <-chan bool, m int64) {
-		log.Printf("auto-refresh %dm: starting", m)
+		slog.Debug("auto-refresh: starting", "minutes", m)
 		for {
 			select {
 			case <-fire:
-				log.Printf("auto-refresh %dm: firing", m)
+				slog.Debug("auto-refresh: firing", "minutes", m)
 				w.RefreshFeeds(context.Background())
 			case <-stop:
-				log.Printf("auto-refresh %dm: stopping", m)
+				slog.Debug("auto-refresh: stopping", "minutes", m)
 				return
 			}
 		}
@@ -96,17 +96,17 @@ func (w *Worker) RefreshFeeds(ctx context.Context) {
 	defer w.reflock.Unlock()
 
 	if w.pending.Load() > 0 {
-		log.Print("Refreshing already in progress")
+		slog.InfoContext(ctx, "refresh already in progress")
 		return
 	}
 
 	feeds := w.db.ListFeeds()
 	if len(feeds) == 0 {
-		log.Print("Nothing to refresh")
+		slog.DebugContext(ctx, "nothing to refresh")
 		return
 	}
 
-	log.Print("Refreshing feeds")
+	slog.InfoContext(ctx, "refreshing feeds", "count", len(feeds))
 	w.pending.Store(int32(len(feeds))) //nolint:gosec
 	// The refresh outlives the caller (e.g. an HTTP request), so drop its cancellation.
 	go w.refresher(context.WithoutCancel(ctx), feeds)
@@ -132,7 +132,7 @@ func (w *Worker) refresher(ctx context.Context, feeds []model.Feed) {
 	close(srcqueue)
 	close(dstqueue)
 
-	log.Printf("Finished refreshing %d feeds", len(feeds))
+	slog.InfoContext(ctx, "finished refreshing feeds", "count", len(feeds))
 }
 
 func (w *Worker) store(result refreshResult) {
@@ -145,13 +145,13 @@ func (w *Worker) store(result refreshResult) {
 		return
 	}
 	if err := saveFeedState(w.db, result.feedID, result.state); err != nil {
-		log.Printf("Failed to update state of feed %d: %s", result.feedID, err)
+		slog.Error("save feed state", "feed_id", result.feedID, "error", err)
 	}
 }
 
 func (w *Worker) setFeedError(feedID int64, msg *string) {
 	if _, err := w.db.UpdateFeedState(feedID, model.UpdateFeedStateParams{LastError: msg}); err != nil {
-		log.Printf("Failed to update state of feed %d: %s", feedID, err)
+		slog.Error("update feed state", "feed_id", feedID, "error", err)
 	}
 }
 

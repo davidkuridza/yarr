@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
-	"log"
+	"log/slog"
 	"time"
 )
 
@@ -39,7 +39,7 @@ func migrate(db *sql.DB) error {
 		return nil
 	}
 
-	log.Printf("db version is %d. migrating to %d", version, maxVersion)
+	slog.Info("migrating db", "from", version, "to", maxVersion)
 
 	for v := version + 1; v <= maxVersion; v++ {
 		// Migrations altering schema using a sequence of steps due to SQLite limitations.
@@ -48,7 +48,7 @@ func migrate(db *sql.DB) error {
 		// https://www.sqlite.org/lang_altertable.html
 		trickyAlteration := (v == 3)
 
-		log.Printf("[migration:%d] starting", v)
+		slog.Info("migration: starting", "version", v)
 
 		if trickyAlteration {
 			if _, err := db.ExecContext(context.Background(), "pragma foreign_keys=off;"); err != nil {
@@ -68,7 +68,7 @@ func migrate(db *sql.DB) error {
 			return err
 		}
 
-		log.Printf("[migration:%d] done", v)
+		slog.Info("migration: done", "version", v)
 	}
 	return nil
 }
@@ -78,21 +78,21 @@ func migrateVersion(v int64, db *sql.DB) error {
 	var tx *sql.Tx
 	migratefunc := migrations[v-1]
 	if tx, err = db.BeginTx(context.Background(), nil); err != nil {
-		log.Printf("[migration:%d] failed to start transaction", v)
+		slog.Error("migration: begin", "version", v, "error", err)
 		return fmt.Errorf("migration %d begin tx: %w", v, err)
 	}
 	if err = migratefunc(tx); err != nil {
-		log.Printf("[migration:%d] failed to migrate", v)
+		slog.Error("migration: migrate", "version", v, "error", err)
 		_ = tx.Rollback()
 		return fmt.Errorf("migration %d: %w", v, err)
 	}
 	if _, err = tx.ExecContext(context.Background(), fmt.Sprintf("pragma user_version = %d", v)); err != nil {
-		log.Printf("[migration:%d] failed to bump version", v)
+		slog.Error("migration: set version", "version", v, "error", err)
 		_ = tx.Rollback()
 		return fmt.Errorf("migration %d record version: %w", v, err)
 	}
 	if err = tx.Commit(); err != nil {
-		log.Printf("[migration:%d] failed to commit changes", v)
+		slog.Error("migration: commit", "version", v, "error", err)
 		return fmt.Errorf("migration %d commit: %w", v, err)
 	}
 	return nil

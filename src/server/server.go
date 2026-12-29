@@ -7,7 +7,7 @@ import (
 	"html/template"
 	"io"
 	"io/fs"
-	"log"
+	"log/slog"
 	"net"
 	"net/http"
 	"os"
@@ -76,8 +76,8 @@ func (s *Server) Start(ctx context.Context) error {
 	listenCtx := context.WithoutCancel(ctx)
 	if path, isUnix := strings.CutPrefix(s.Addr, "unix:"); isUnix {
 		err = os.Remove(path)
-		if err != nil {
-			log.Print(err)
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			slog.WarnContext(ctx, "remove old socket", "error", err)
 		}
 		ln, err = (&net.ListenConfig{}).Listen(listenCtx, "unix", path)
 	} else {
@@ -88,7 +88,11 @@ func (s *Server) Start(ctx context.Context) error {
 		return fmt.Errorf("listen: %w", err)
 	}
 
-	httpserver := &http.Server{Handler: s.Handler(), ReadHeaderTimeout: readHeaderTimeout}
+	httpserver := &http.Server{
+		Handler:           s.Handler(),
+		ReadHeaderTimeout: readHeaderTimeout,
+		ErrorLog:          slog.NewLogLogger(slog.Default().Handler(), slog.LevelError),
+	}
 	done := make(chan error, 1)
 	go func() {
 		<-ctx.Done()

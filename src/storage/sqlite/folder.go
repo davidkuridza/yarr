@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
-	"log"
+	"log/slog"
 
 	"github.com/davidkuridza/yarr/src/storage/model"
 )
@@ -21,7 +21,7 @@ func (s *SQLiteStorage) CreateFolder(title string) *model.Folder {
 	var id int64
 	err := row.Scan(&id)
 	if err != nil {
-		log.Print(err)
+		slog.Error("create folder", "error", err)
 		return nil
 	}
 	return &model.Folder{Id: id, Title: title, IsExpanded: expanded}
@@ -30,7 +30,7 @@ func (s *SQLiteStorage) CreateFolder(title string) *model.Folder {
 func (s *SQLiteStorage) DeleteFolder(folderId int64) bool {
 	_, err := s.db.ExecContext(context.Background(), `delete from folders where id = :id`, sql.Named("id", folderId))
 	if err != nil {
-		log.Print(err)
+		slog.Error("delete folder", "folder_id", folderId, "error", err)
 	}
 	return err == nil
 }
@@ -47,7 +47,7 @@ func (s *SQLiteStorage) UpdateFolder(folderId int64, params model.UpdateFolderPa
 		sql.Named("is_expanded", params.IsExpanded),
 	)
 	if err != nil {
-		log.Print(err)
+		slog.Error("update folder", "folder_id", folderId, "error", err)
 		return false, fmt.Errorf("update folder: %w", err)
 	}
 	return true, nil
@@ -61,7 +61,7 @@ func (s *SQLiteStorage) ListFolders() []model.Folder {
 		order by title collate nocase
 	`)
 	if err != nil {
-		log.Print(err)
+		slog.Error("list folders: query", "error", err)
 		return result
 	}
 	defer func() { _ = rows.Close() }()
@@ -70,13 +70,13 @@ func (s *SQLiteStorage) ListFolders() []model.Folder {
 		var f model.Folder
 		err = rows.Scan(&f.Id, &f.Title, &f.IsExpanded)
 		if err != nil {
-			log.Print(err)
+			slog.Error("list folders: scan", "error", err)
 			return result
 		}
 		result = append(result, f)
 	}
 	if err := rows.Err(); err != nil {
-		log.Print(err)
+		slog.Error("list folders: rows", "error", err)
 	}
 	return result
 }
