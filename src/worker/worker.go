@@ -29,6 +29,7 @@ type Worker struct {
 	refresh  *time.Ticker
 	reflock  sync.Mutex
 	stopper  chan bool
+	again    bool
 	ratelock sync.Mutex
 }
 
@@ -90,7 +91,9 @@ func (w *Worker) SetRefreshRate(minute int64) {
 			select {
 			case <-fire:
 				slog.Debug("auto-refresh: firing", "minutes", m)
-				w.RefreshFeeds(context.Background())
+				if w.FeedsPending() == 0 {
+					w.RefreshFeeds(context.Background())
+				}
 			case <-stop:
 				slog.Debug("auto-refresh: stopping", "minutes", m)
 				return
@@ -104,7 +107,8 @@ func (w *Worker) RefreshFeeds(ctx context.Context) {
 	defer w.reflock.Unlock()
 
 	if w.pending.Load() > 0 {
-		slog.InfoContext(ctx, "refresh already in progress")
+		slog.InfoContext(ctx, "refresh already in progress, queued another")
+		w.again = true
 		return
 	}
 
@@ -121,6 +125,26 @@ func (w *Worker) RefreshFeeds(ctx context.Context) {
 }
 
 func (w *Worker) refresher(ctx context.Context, feeds []model.Feed) {
+	for len(feeds) > 0 {
+		w.refreshRound(ctx, feeds)
+		feeds = w.nextRound()
+	}
+}
+
+func (w *Worker) nextRound() []model.Feed {
+	w.reflock.Lock()
+	defer w.reflock.Unlock()
+
+	var feeds []model.Feed
+	if w.again {
+		w.again = false
+		feeds = w.db.ListFeeds()
+	}
+	w.pending.Store(int32(len(feeds))) //nolint:gosec
+	return feeds
+}
+
+func (w *Worker) refreshRound(ctx context.Context, feeds []model.Feed) {
 	// w.db.ResetFeedErrors()
 
 	srcqueue := make(chan model.Feed, len(feeds))
@@ -133,9 +157,11 @@ func (w *Worker) refresher(ctx context.Context, feeds []model.Feed) {
 	for _, feed := range feeds {
 		srcqueue <- feed
 	}
-	for range feeds {
+	for i := range feeds {
 		w.store(<-dstqueue)
-		w.pending.Add(-1)
+		if i < len(feeds)-1 {
+			w.pending.Add(-1)
+		}
 	}
 	close(srcqueue)
 	close(dstqueue)

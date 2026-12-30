@@ -24,6 +24,7 @@
 - (fix) "Mark All Read" also marked articles that arrived after the list was loaded
 - (fix) load JSON feeds with a number as article ID or a fractional attachment duration
 - (fix) ignore a negative or huge auto-refresh rate
+- (fix) fetch feeds imported during a refresh
 
 # v3.0 (2026-12-24)
 
