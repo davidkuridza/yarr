@@ -18,6 +18,7 @@
 - (fix) articles lost when a feed failed to parse or be stored, but was marked as already fetched
 - (fix) SQLite database locks leaving items unsaved on refresh (thanks to @vovavili)
 - (fix) adding a known feed again without a folder, or importing it, no longer removes it from its folder
+- (fix) changing a feed's link kept the old address's cache markers and error, and a blank link is now rejected
 
 # v3.0 (2026-12-24)
 

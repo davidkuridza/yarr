@@ -25,6 +25,7 @@ var migrations = []func(*sql.Tx) error{
 	m14_upgrade_fts5,
 	m15_update_item_update_trigger,
 	m16_add_item_feed_status_index,
+	m17_reset_feed_state_on_link_change,
 }
 
 var maxVersion = int64(len(migrations))
@@ -433,6 +434,15 @@ func m15_update_item_update_trigger(tx *sql.Tx) error {
 func m16_add_item_feed_status_index(tx *sql.Tx) error {
 	return execMigration(tx, `
 		create index if not exists idx_item_feed_status on items(feed_id, status);
+	`)
+}
+
+func m17_reset_feed_state_on_link_change(tx *sql.Tx) error {
+	return execMigration(tx, `
+		create trigger feeds_link_au after update of feed_link on feeds
+		when old.feed_link <> new.feed_link begin
+		  update feed_states set http_etag = '', http_lmod = '', last_error = '' where feed_id = new.id;
+		end;
 	`)
 }
 

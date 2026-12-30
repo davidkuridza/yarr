@@ -113,6 +113,49 @@ func TestUpdateFeedState_ClearError(t *testing.T) {
 	})
 }
 
+func TestFeedStateResetOnLinkChange(t *testing.T) {
+	t.Parallel()
+
+	const oldLink = "http://example.com/old"
+	newLink, sameLink, title := "http://example.com/new", oldLink, "renamed"
+
+	dbtest(t, func(t *testing.T, s storage.Storage) {
+		for _, tc := range []struct {
+			name   string
+			params model.UpdateFeedParams
+			reset  bool
+		}{
+			{name: "changed link", params: model.UpdateFeedParams{FeedLink: &newLink}, reset: true},
+			{name: "same link", params: model.UpdateFeedParams{FeedLink: &sameLink}},
+			{name: "title only", params: model.UpdateFeedParams{Title: &title}},
+		} {
+			f := s.CreateFeed(model.CreateFeedParams{FeedLink: oldLink})
+			value := "old"
+			if _, err := s.UpdateFeedState(f.Id, model.UpdateFeedStateParams{
+				HTTPEtag: &value, HTTPLastModified: &value, LastError: &value,
+			}); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := s.UpdateFeed(f.Id, tc.params); err != nil {
+				t.Fatal(err)
+			}
+
+			state, err := s.GetFeedState(f.Id)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := value
+			if tc.reset {
+				want = ""
+			}
+			if state.HTTPEtag != want || state.HTTPLastModified != want || state.LastError != want {
+				t.Errorf("%s: state = %+v; want markers and error %q", tc.name, state, want)
+			}
+			s.DeleteFeed(f.Id)
+		}
+	})
+}
+
 func TestListFeedStates(t *testing.T) {
 	t.Parallel()
 

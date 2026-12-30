@@ -267,6 +267,39 @@ func TestFeedCreateKeepsFolder(t *testing.T) {
 	}
 }
 
+func TestFeedUpdateLink(t *testing.T) {
+	t.Parallel()
+
+	db, err := storage.New(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	feed := db.CreateFeed(model.CreateFeedParams{Title: "t", FeedLink: "http://example.com/feed"})
+	server := NewServer("127.0.0.1:8000")
+	server.Storage = NewLocalStorage(db)
+	handler := server.Handler()
+
+	for _, tc := range []struct {
+		body   string
+		status int
+		link   string
+	}{
+		{`{"feed_link":""}`, http.StatusBadRequest, "http://example.com/feed"},
+		{`{"feed_link":"  "}`, http.StatusBadRequest, "http://example.com/feed"},
+		{`{"feed_link":" http://example.com/new "}`, http.StatusOK, "http://example.com/new"},
+	} {
+		request := httptest.NewRequestWithContext(t.Context(), "PUT", fmt.Sprintf("/api/feeds/%d", feed.Id), strings.NewReader(tc.body))
+		recorder := httptest.NewRecorder()
+		handler.ServeHTTP(recorder, request)
+		if recorder.Code != tc.status {
+			t.Errorf("%s: status = %d; want %d", tc.body, recorder.Code, tc.status)
+		}
+		if got := db.GetFeed(feed.Id).FeedLink; got != tc.link {
+			t.Errorf("%s: link = %q; want %q", tc.body, got, tc.link)
+		}
+	}
+}
+
 // failingStore wraps a real storage and makes every update fail.
 type failingStore struct {
 	storage.Storage

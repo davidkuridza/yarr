@@ -270,6 +270,11 @@ func (s *Server) handleFeed(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		if link, ok := body["feed_link"].(string); ok {
+			link = strings.TrimSpace(link)
+			if link == "" {
+				writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Feed link missing."})
+				return
+			}
 			params.FeedLink = &link
 		}
 		if _, err := s.db(r).UpdateFeed(id, params); err != nil {
