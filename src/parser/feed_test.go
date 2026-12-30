@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"testing/synctest"
@@ -324,4 +325,46 @@ func TestParseAndFixDatedGUIDUnchanged(t *testing.T) {
 	if items[0].GUID != want {
 		t.Errorf("got GUID %s; want %s", items[0].GUID, want)
 	}
+}
+
+func TestParseAndFixReusedGUID(t *testing.T) {
+	t.Parallel()
+
+	item := func(title, link string) string {
+		return "<item><guid>1</guid><title>" + title + "</title><link>" + link + "</link></item>"
+	}
+	guids := func(t *testing.T, items ...string) []string {
+		t.Helper()
+		parsed := parseRSS(t, strings.Join(items, ""))
+		out := make([]string, 0, len(parsed))
+		for _, i := range parsed {
+			out = append(out, i.GUID)
+		}
+		return out
+	}
+
+	t.Run("different links", func(t *testing.T) {
+		t.Parallel()
+
+		before := guids(t, item("a", "/a"), item("a", "/b"))
+		if before[0] == before[1] {
+			t.Fatalf("both items got GUID %s", before[0])
+		}
+		// sha256 of "1;;/a": changing it adds stored articles again
+		if want := "930e7cfd591e99ee293876b4f2b0ecd1f464f3d4b30c9fad2bfbc1a64a7e3a1d"; before[0] != want {
+			t.Errorf("got GUID %s; want %s", before[0], want)
+		}
+		after := guids(t, item("new", "/new"), item("edited", "/a"), item("a", "/b"))
+		if !slices.Equal(after[1:], before) {
+			t.Errorf("got GUIDs %v after a new item and a new title; want %v", after[1:], before)
+		}
+	})
+
+	t.Run("same link", func(t *testing.T) {
+		t.Parallel()
+
+		if got := guids(t, item("a updated", "/a"), item("a", "/a")); !slices.Equal(got, []string{"1", "1"}) {
+			t.Errorf("got GUIDs %v; want the GUID unchanged", got)
+		}
+	})
 }

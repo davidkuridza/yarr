@@ -142,6 +142,7 @@ func ParseAndFix(r io.Reader, baseURL, fallbackEncoding string) (*Feed, error) {
 	if err != nil {
 		return nil, err
 	}
+	feed.SetUniqueGUIDs()
 	if err := feed.TranslateURLs(baseURL); err != nil {
 		slog.Warn("parse feed: translate urls", "url", baseURL, "error", err)
 	}
@@ -201,6 +202,28 @@ func (feed *Feed) TranslateURLs(base string) error {
 		feed.Items[idx].URL = siteUrl.ResolveReference(itemUrl).String()
 	}
 	return nil
+}
+
+func (feed *Feed) SetUniqueGUIDs() {
+	links := make(map[string]string)
+	reused := make(map[string]bool)
+	for _, item := range feed.Items {
+		if item.GUID == "" {
+			continue
+		}
+		link, ok := links[item.GUID]
+		if !ok {
+			links[item.GUID] = item.URL
+		} else if link != item.URL {
+			reused[item.GUID] = true
+		}
+	}
+	for i, item := range feed.Items {
+		if reused[item.GUID] {
+			id := item.GUID + ";;" + item.URL
+			feed.Items[i].GUID = fmt.Sprintf("%x", sha256.Sum256([]byte(id)))
+		}
+	}
 }
 
 func (feed *Feed) SetMissingGUIDs() {
