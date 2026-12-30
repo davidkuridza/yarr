@@ -30,6 +30,7 @@
 - (fix) resolve relative article links
 - (fix) attached media no longer sends the address of yarr to external sites
 - (fix) adding a site that redirects no longer breaks its relative feed links
+- (fix) show players for videos in RSS feeds and attachments in Atom feeds
 
 # v3.0 (2026-12-24)
 

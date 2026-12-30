@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"strings"
 )
 
 type jsonFeed struct {
@@ -57,15 +56,8 @@ func (item *jsonItem) mediaLinks() []MediaLink {
 		if a.URL == "" {
 			continue
 		}
-		var typ string
-		switch {
-		case strings.HasPrefix(a.MimeType, "image/"):
-			typ = "image"
-		case strings.HasPrefix(a.MimeType, "audio/"):
-			typ = "audio"
-		case strings.HasPrefix(a.MimeType, "video/"):
-			typ = "video"
-		default:
+		typ := mediaType(a.MimeType)
+		if typ == "" {
 			continue
 		}
 		links = append(links, MediaLink{URL: a.URL, Type: typ, Description: a.Title})

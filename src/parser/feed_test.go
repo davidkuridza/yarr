@@ -292,6 +292,27 @@ func TestParseAndFixUndatedGUIDIsStable(t *testing.T) {
 	})
 }
 
+func TestParseAndFixRelativeMediaURL(t *testing.T) {
+	t.Parallel()
+
+	const rss = `<?xml version="1.0"?><rss version="2.0"><channel><link>http://site.test/</link>` +
+		`<item><title>T</title><description>C</description>` +
+		`<enclosure url="a.mp3" type="audio/mpeg"/></item></channel></rss>`
+	feed, err := ParseAndFix(strings.NewReader(rss), "http://h.test/dir/feed.xml", "")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	item := feed.Items[0]
+
+	if got, want := item.MediaLinks[0].URL, "http://h.test/dir/a.mp3"; got != want {
+		t.Errorf("got media URL %q; want %q", got, want)
+	}
+	// sha256 of "T;;C;;a.mp3", the URL as written: changing it adds stored articles again
+	if want := "f1420a26c625911fb2064bd4607a820f9fde37107773acde067d7ee74eff70ba"; item.GUID != want {
+		t.Errorf("got GUID %s; want %s", item.GUID, want)
+	}
+}
+
 func TestParseAndFixUndatedGUIDIsDistinct(t *testing.T) {
 	t.Parallel()
 

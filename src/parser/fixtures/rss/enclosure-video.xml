@@ -1,0 +1,18 @@
+<!--
+RSS 2.0 item with a video enclosure. Verifies video/* enclosures become video
+media links.
+
+@ len(feed.Items[0].MediaLinks) == 1
+@ feed.Items[0].MediaLinks[0].URL == "http://example.com/clip.mp4"
+@ feed.Items[0].MediaLinks[0].Type == "video"
+-->
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+	<channel>
+		<item>
+			<title>Post with video</title>
+			<link>http://example.com/post/1</link>
+			<enclosure url="http://example.com/clip.mp4" type="video/mp4" length="123456"/>
+		</item>
+	</channel>
+</rss>

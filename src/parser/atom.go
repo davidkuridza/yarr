@@ -41,6 +41,7 @@ type atomText struct {
 type atomLink struct {
 	Href string `xml:"href,attr"`
 	Rel  string `xml:"rel,attr"`
+	Type string `xml:"type,attr"`
 }
 
 type atomLinks []atomLink
@@ -91,6 +92,11 @@ func ParseAtom(r io.Reader) (*Feed, error) {
 		}
 
 		mediaLinks := srcitem.mediaLinks()
+		for _, l := range srcitem.Links {
+			if typ := mediaType(l.Type); l.Rel == "enclosure" && typ != "" {
+				mediaLinks = append(mediaLinks, MediaLink{URL: l.Href, Type: typ})
+			}
+		}
 
 		link := firstNonEmpty(
 			srcitem.OrigLink,

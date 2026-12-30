@@ -147,6 +147,7 @@ func ParseAndFix(r io.Reader, baseURL, fallbackEncoding string) (*Feed, error) {
 		slog.Warn("parse feed: translate urls", "url", baseURL, "error", err)
 	}
 	feed.SetMissingGUIDs()
+	feed.translateMediaURLs(baseURL)
 	feed.SetMissingDatesTo(time.Now())
 	return feed, nil
 }
@@ -211,6 +212,20 @@ func (feed *Feed) TranslateURLs(base string) error {
 		feed.Items[idx].URL = itemBase.ResolveReference(itemUrl).String()
 	}
 	return errors.Join(errs...)
+}
+
+func (feed *Feed) translateMediaURLs(base string) {
+	baseUrl, err := url.Parse(base)
+	if err != nil {
+		return
+	}
+	for _, item := range feed.Items {
+		for i, link := range item.MediaLinks {
+			if u, err := url.Parse(link.URL); err == nil && !u.IsAbs() {
+				item.MediaLinks[i].URL = baseUrl.ResolveReference(u).String()
+			}
+		}
+	}
 }
 
 func (feed *Feed) SetUniqueGUIDs() {

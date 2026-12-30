@@ -1,0 +1,20 @@
+<!--
+Atom entry with enclosure links. Verifies rel="enclosure" links with a media
+type become media links and do not replace the entry link.
+
+@ feed.Items[0].URL == "https://example.com/post/1"
+@ len(feed.Items[0].MediaLinks) == 2
+@ feed.Items[0].MediaLinks[0].URL == "https://example.com/audio.mp3"
+@ feed.Items[0].MediaLinks[0].Type == "audio"
+@ feed.Items[0].MediaLinks[1].URL == "https://example.com/clip.mp4"
+@ feed.Items[0].MediaLinks[1].Type == "video"
+-->
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+	<entry>
+		<link rel="enclosure" type="audio/mpeg" href="https://example.com/audio.mp3" />
+		<link rel="enclosure" type="video/mp4" href="https://example.com/clip.mp4" />
+		<link rel="enclosure" type="application/pdf" href="https://example.com/doc.pdf" />
+		<link rel="alternate" href="https://example.com/post/1" />
+	</entry>
+</feed>

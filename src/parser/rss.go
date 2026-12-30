@@ -68,7 +68,7 @@ func ParseRSS(r io.Reader) (*Feed, error) {
 	for _, srcitem := range srcfeed.Items {
 		mediaLinks := srcitem.mediaLinks()
 		for _, e := range srcitem.Enclosures {
-			if strings.HasPrefix(e.Type, "audio/") {
+			if mediaType(e.Type) == "audio" {
 				podcastURL := e.URL
 				if srcitem.OrigEnclosureLink != "" &&
 					strings.Contains(podcastURL, path.Base(srcitem.OrigEnclosureLink)) {
@@ -79,8 +79,8 @@ func ParseRSS(r io.Reader) (*Feed, error) {
 			}
 		}
 		for _, e := range srcitem.Enclosures {
-			if strings.HasPrefix(e.Type, "image/") {
-				mediaLinks = append(mediaLinks, MediaLink{URL: e.URL, Type: "image"})
+			if typ := mediaType(e.Type); typ == "image" || typ == "video" {
+				mediaLinks = append(mediaLinks, MediaLink{URL: e.URL, Type: typ})
 			}
 		}
 
