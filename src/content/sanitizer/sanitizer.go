@@ -159,10 +159,13 @@ func sanitizeAttributes(baseURL string, node *html.Node) []string {
 		if isExternalResourceAttribute(key) {
 			switch {
 			case tagName == "iframe":
-				if !isValidIframeSource(baseURL, attribute.Val) {
+				// a protocol-relative src has no scheme to check
+				if strings.HasPrefix(value, "//") {
+					value = "https:" + value
+				}
+				if !isValidIframeSource(baseURL, value) {
 					continue
 				}
-				value = attribute.Val
 			case tagName == "img" && key == "src" && isValidDataAttribute(attribute.Val):
 				value = attribute.Val
 			default:
@@ -316,6 +319,10 @@ func isValidIframeSource(baseURL, src string) bool {
 	switch strings.ToLower(u.Scheme) {
 	case "http", "https":
 	default:
+		return false
+	}
+	// browsers read "https:///host" as "https://host", url.Parse sees no host
+	if u.Host == "" {
 		return false
 	}
 

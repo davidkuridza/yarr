@@ -211,6 +211,13 @@
   }
 }
 
+/* drop the browser's button look; weaker than :hover and [aria-checked] above */
+button.c-listitem {
+  border: 0;
+  background: none;
+  font: inherit;
+}
+
 .c-listwrap {
   /* 2-column layout only: wrapper exists only around expandable rows */
   &:has(> .c-listitem[aria-checked="true"]) {

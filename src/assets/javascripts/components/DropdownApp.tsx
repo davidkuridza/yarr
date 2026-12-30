@@ -69,7 +69,7 @@ export default function DropdownApp({
             <button
               type="button"
               className={`c-dropdown-item flex-fill`}
-              aria-label={layout.name}
+              aria-label={t(layout.name)}
               aria-pressed={settings.values.layout.value === layout.code}
               onClick={e => {
                 e.stopPropagation();

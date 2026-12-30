@@ -1,11 +1,13 @@
 package server
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"html"
 	"html/template"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"slices"
@@ -36,12 +38,23 @@ func writeHTML(w http.ResponseWriter, status int, tmpl *template.Template, data 
 	}
 }
 
+func withETag(files fs.FS, next http.Handler) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if data, err := fs.ReadFile(files, r.PathValue("path")); err == nil {
+			sum := sha256.Sum256(data)
+			w.Header().Set("ETag", fmt.Sprintf(`W/"%x"`, sum[:8]))
+			w.Header().Set("Cache-Control", "no-cache")
+		}
+		next.ServeHTTP(w, r)
+	}
+}
+
 func (s *Server) Handler() http.Handler {
 	staticFS := http.FileServer(http.FS(s.StaticFS))
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/{$}", s.handleIndex)
-	mux.HandleFunc("/static/{path...}", http.StripPrefix("/static/", staticFS).ServeHTTP)
+	mux.HandleFunc("/static/{path...}", withETag(s.StaticFS, http.StripPrefix("/static/", staticFS)))
 	mux.HandleFunc("/manifest.json", s.handleManifest)
 	mux.HandleFunc("/api/status", s.handleStatus)
 	mux.HandleFunc("/api/folders", s.handleFolderList)

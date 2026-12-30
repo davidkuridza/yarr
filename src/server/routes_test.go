@@ -62,6 +62,32 @@ func TestStaticWithBase(t *testing.T) {
 	}
 }
 
+func TestStaticRevalidation(t *testing.T) {
+	t.Parallel()
+
+	handler := testServer().Handler()
+
+	for _, encoding := range []string{"", "gzip"} {
+		get := func(etag string) (int, http.Header) {
+			recorder := httptest.NewRecorder()
+			request := httptest.NewRequestWithContext(t.Context(), "GET", "/static/bundle.js", nil)
+			request.Header.Set("Accept-Encoding", encoding)
+			request.Header.Set("If-None-Match", etag)
+			handler.ServeHTTP(recorder, request)
+			return recorder.Code, recorder.Header()
+		}
+
+		status, header := get("")
+		etag := header.Get("ETag")
+		if status != http.StatusOK || etag == "" || header.Get("Cache-Control") != "no-cache" {
+			t.Fatalf("encoding %q: got %d with headers %v", encoding, status, header)
+		}
+		if status, _ = get(etag); status != http.StatusNotModified {
+			t.Errorf("encoding %q: expected 304, got %d", encoding, status)
+		}
+	}
+}
+
 func TestIndexGzipped(t *testing.T) {
 	t.Parallel()
 

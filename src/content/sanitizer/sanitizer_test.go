@@ -41,3 +41,16 @@ func TestSanitizeTestData(t *testing.T) {
 		})
 	}
 }
+
+func TestSanitizeIframeWithoutHost(t *testing.T) {
+	t.Parallel()
+
+	// an empty host must not count as the same origin as a link without one
+	for _, src := range []string{"///evil.example/x", "https:///evil.example/x", "https:evil.example/x"} {
+		for _, base := range []string{"", "/post/1", "urn:uuid:1"} {
+			if have := Sanitize(base, `<iframe src="`+src+`"></iframe>`); have != "" {
+				t.Errorf("base %q, src %q: expected nothing, got %s", base, src, have)
+			}
+		}
+	}
+}

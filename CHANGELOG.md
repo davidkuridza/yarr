@@ -46,6 +46,11 @@
 - (fix) `r` and `R` work with non-Latin keyboard layouts
 - (fix) report an error when the list of failed feeds cannot be read
 - (fix) pressing `s` or `r` twice quickly no longer counts the article twice
+- (fix) show embedded videos whose link starts with `//`
+- (fix) block embedded frames whose link has no host name
+- (fix) choose between several found feeds with the keyboard
+- (fix) screen readers name the layout buttons in your language
+- (fix) the browser keeps the app's files and downloads them again only after they change
 
 # v3.0 (2026-12-24)
 

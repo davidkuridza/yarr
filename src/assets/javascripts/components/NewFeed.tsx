@@ -86,17 +86,18 @@ export default function NewFeed({ folderId, onCancel, onCreated }: NewFeedProps)
             <p className="mb-2">{t("multiple_feeds_found")}</p>
             <div className="d-flex flex-column gap-1">
               {feedNewChoice.map(choice => (
-                <div
+                <button
+                  type="button"
                   key={choice.url}
-                  className="c-listitem d-flex flex-column user-select-none"
+                  className="c-listitem d-flex flex-column text-start user-select-none"
                   role="radio"
                   aria-checked={feedNewChoiceSelected === choice.url}
                   onClick={() => setFeedNewChoiceSelected(choice.url)}>
-                  <div className="text-truncate">{choice.title}</div>
-                  <div className={`text-truncate ${choice.title ? "text-muted" : ""}`}>
+                  <span className="text-truncate">{choice.title}</span>
+                  <span className={`text-truncate ${choice.title ? "text-muted" : ""}`}>
                     {choice.url}
-                  </div>
-                </div>
+                  </span>
+                </button>
               ))}
             </div>
           </div>
