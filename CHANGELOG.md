@@ -36,6 +36,7 @@
 - (fix) invalid JSON feed is no longer accepted as an empty feed
 - (fix) do not show entity codes (e.g. `&amp;`) in media captions and names
 - (fix) skip empty entries on OPML import
+- (fix) keep the article text size readable
 
 # v3.0 (2026-12-24)
 

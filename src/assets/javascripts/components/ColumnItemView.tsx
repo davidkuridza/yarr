@@ -68,6 +68,10 @@ export default function ColumnItemView({
   const themeSize = settings.values.theme_size.value;
   const language = settings.values.language.value;
 
+  const resizeText = (size: number) => {
+    settings.update({ theme_size: Math.min(Math.max(0.5, +size.toFixed(1)), 3) });
+  };
+
   const contentImages = (item.media_links || []).filter(
     l => l.type === "image" || l.type === "thumb",
   );
@@ -199,7 +203,7 @@ export default function ColumnItemView({
               style={{ fontSize: "0.8rem", lineHeight: "1.5rem" }}
               onClick={e => {
                 e.stopPropagation();
-                settings.update({ theme_size: +(themeSize - 0.1).toFixed(1) });
+                resizeText(themeSize - 0.1);
               }}>
               A
             </button>
@@ -210,7 +214,7 @@ export default function ColumnItemView({
               style={{ fontSize: "1.2rem", lineHeight: "1.5rem" }}
               onClick={e => {
                 e.stopPropagation();
-                settings.update({ theme_size: +(themeSize + 0.1).toFixed(1) });
+                resizeText(themeSize + 0.1);
               }}>
               A
             </button>
