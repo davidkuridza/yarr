@@ -5,6 +5,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"io"
+	"strings"
 
 	"golang.org/x/net/html/charset"
 )
@@ -15,7 +16,6 @@ type opml struct {
 }
 
 type outline struct {
-	Type     string    `xml:"type,attr,omitempty"`
 	Title    string    `xml:"text,attr"`
 	Title2   string    `xml:"title,attr,omitempty"`
 	FeedUrl  string    `xml:"xmlUrl,attr,omitempty"`
@@ -27,14 +27,13 @@ func buildFolder(title string, outlines []outline) Folder {
 	folder := Folder{Title: title}
 	for _, outline := range outlines {
 		name := cmp.Or(outline.Title, outline.Title2)
-		if outline.Type == "rss" || outline.FeedUrl != "" {
+		if feedURL := strings.TrimSpace(outline.FeedUrl); feedURL != "" {
 			folder.Feeds = append(folder.Feeds, Feed{
 				Title:   name,
-				FeedUrl: outline.FeedUrl,
+				FeedUrl: feedURL,
 				SiteUrl: outline.SiteUrl,
 			})
-		} else {
-			subfolder := buildFolder(name, outline.Outlines)
+		} else if subfolder := buildFolder(name, outline.Outlines); len(subfolder.Feeds)+len(subfolder.Folders) > 0 {
 			folder.Folders = append(folder.Folders, subfolder)
 		}
 	}

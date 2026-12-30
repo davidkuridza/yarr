@@ -35,6 +35,7 @@
 - (fix) imported OPML feeds that only have a `title` are no longer named after their URL
 - (fix) invalid JSON feed is no longer accepted as an empty feed
 - (fix) do not show entity codes (e.g. `&amp;`) in media captions and names
+- (fix) skip empty entries on OPML import
 
 # v3.0 (2026-12-24)
 

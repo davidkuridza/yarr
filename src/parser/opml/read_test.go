@@ -102,6 +102,23 @@ func TestParseFallback(t *testing.T) {
 	}
 }
 
+func TestParseSkipsEmptyEntries(t *testing.T) {
+	t.Parallel()
+
+	have, err := Parse(strings.NewReader(`<opml><body>
+		<outline type="rss" text="no address"/>
+		<outline type="rss" text="blank address" xmlUrl="  "/>
+		<outline/>
+		<outline text="outer"><outline text="inner"/></outline>
+	</body></opml>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := (Folder{}); !reflect.DeepEqual(want, have) {
+		t.Errorf("got %#v; want %#v", have, want)
+	}
+}
+
 func TestParseWithEncoding(t *testing.T) {
 	t.Parallel()
 
