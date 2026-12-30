@@ -367,12 +367,13 @@ export default function ColumnItemList({ settings, registry, itemList }: ColumnI
           />
         </div>
 
-        {settings.values.filter.value === "unread" && (
+        {settings.values.filter.value === "unread" && !itemList.search.value && (
           <Tooltip label={t("mark_all_read")}>
             <button
               type="button"
               className="c-button-pill"
               aria-label={t("mark_all_read")}
+              disabled={itemList.markableId.value === null}
               onClick={() => itemList.markAllRead()}>
               <Icon name="check" />
             </button>

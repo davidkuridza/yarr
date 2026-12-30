@@ -21,7 +21,7 @@ The top bar of the **feed list** contains:
 The top bar of the **article list** contains:
 
 - search field - search within the current selection
-- mark all read - mark all articles in the current selection as read; visible only if the unread filter is set
+- mark all read - mark all articles in the current selection as read; visible only if the unread filter is set and the search field is empty.
 - settings menu for the selected feed or folder - open the website, rename, move, or delete
 
 The top bar of the **article content** contains actions for the selected article:

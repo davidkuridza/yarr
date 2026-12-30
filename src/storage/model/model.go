@@ -146,6 +146,7 @@ type UpdateItemParams struct {
 type MarkFilter struct {
 	FolderID *int64
 	FeedID   *int64
+	MaxID    *int64 // leaves items added after it unread
 }
 
 type Folder struct {

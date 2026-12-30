@@ -359,6 +359,7 @@ func (s *Server) handleItemList(w http.ResponseWriter, r *http.Request) {
 		}
 		newestFirst := query.Get("oldest_first") != "true"
 
+		maxID := s.db(r).MaxItemID()
 		items := s.db(r).ListItems(filter, perPage+1, newestFirst, true)
 		hasMore := false
 		if len(items) == perPage+1 {
@@ -375,16 +376,35 @@ func (s *Server) handleItemList(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{
 			"list":     items,
 			"has_more": hasMore,
+			"max_id":   maxID,
 		})
 	case http.MethodPut:
 		filter := model.MarkFilter{}
 
 		query := r.URL.Query()
-		if folderID, err := strconv.ParseInt(query.Get("folder_id"), 10, 64); err == nil {
+		if query.Has("folder_id") {
+			folderID, err := strconv.ParseInt(query.Get("folder_id"), 10, 64)
+			if err != nil {
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
 			filter.FolderID = &folderID
 		}
-		if feedID, err := strconv.ParseInt(query.Get("feed_id"), 10, 64); err == nil {
+		if query.Has("feed_id") {
+			feedID, err := strconv.ParseInt(query.Get("feed_id"), 10, 64)
+			if err != nil {
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
 			filter.FeedID = &feedID
+		}
+		if query.Has("max_id") {
+			maxID, err := strconv.ParseInt(query.Get("max_id"), 10, 64)
+			if err != nil {
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
+			filter.MaxID = &maxID
 		}
 		s.db(r).MarkItemsRead(filter)
 		w.WriteHeader(http.StatusOK)

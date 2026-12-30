@@ -90,6 +90,8 @@ export const ItemListModel = createModel(
     const search = signal("");
     const resetCount = signal(0);
     const selectedId = signal<number | null>(null);
+    // Newest item ID as of the first page of an unsearched list, null while there is none.
+    const markableId = signal<number | null>(null);
 
     let activeReq = 0;
 
@@ -108,18 +110,19 @@ export const ItemListModel = createModel(
     }
 
     async function load(reset = true) {
+      const reqId = ++activeReq; // also drops a pending response once no feed is selected
       if (settings.values.feed.value === null) {
         items.value = [];
         hasMore.value = false;
         loading.value = false;
+        markableId.value = null;
         return;
       }
-
-      const reqId = ++activeReq;
 
       if (reset) {
         items.value = [];
         hasMore.value = true;
+        markableId.value = null;
       }
 
       const query = buildQuery();
@@ -142,7 +145,11 @@ export const ItemListModel = createModel(
       loading.value = false;
       items.value = reset ? data.list : items.value.concat(data.list);
       hasMore.value = data.has_more;
-      if (reset) resetCount.value++;
+      if (reset) {
+        // a later page has a newer ID, which would cover items that were never listed
+        markableId.value = query.search ? null : data.max_id;
+        resetCount.value++;
+      }
     }
 
     function loadMore() {
@@ -151,17 +158,20 @@ export const ItemListModel = createModel(
     }
 
     async function markAllRead(): Promise<boolean> {
+      const max_id = markableId.value;
+      // An unsearched load can finish while a search waits to start, so check both.
+      if (max_id === null || search.value) return false;
+
       const query = buildQuery();
       const [err] = await to(
-        api.items.mark_read({ folder_id: query.folder_id, feed_id: query.feed_id }),
+        api.items.mark_read({ folder_id: query.folder_id, feed_id: query.feed_id, max_id }),
       );
       if (err) {
         onError?.(err, "fail_update_article");
         return false;
       }
-      items.value = [];
-      hasMore.value = false;
       selectedId.value = null;
+      void load(true); // items added since the list was loaded are still unread
       registry.refreshStats();
       return true;
     }
@@ -225,6 +235,7 @@ export const ItemListModel = createModel(
         selectedId.value = null;
         untracked(() => void load(true));
       } else if (searchChanged) {
+        markableId.value = null;
         searchTimer = setTimeout(() => untracked(() => void load(true)), 500);
       }
     });
@@ -244,6 +255,7 @@ export const ItemListModel = createModel(
       item,
       loadMore,
       markAllRead,
+      markableId,
       setStatus,
     };
   },

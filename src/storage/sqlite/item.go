@@ -240,6 +240,10 @@ func (s *SQLiteStorage) MarkItemsRead(filter model.MarkFilter) bool {
 		FolderID: filter.FolderID,
 		FeedID:   filter.FeedID,
 	}, false)
+	if filter.MaxID != nil {
+		predicate += " and i.id <= :max_id"
+		args = append(args, sql.Named("max_id", *filter.MaxID))
+	}
 	//nolint:gosec
 	query := fmt.Sprintf(`
 		update items as i set status = %d
@@ -250,6 +254,16 @@ func (s *SQLiteStorage) MarkItemsRead(filter model.MarkFilter) bool {
 		slog.Error("mark items read", "error", err)
 	}
 	return err == nil
+}
+
+func (s *SQLiteStorage) MaxItemID() int64 {
+	var id int64
+	err := s.db.QueryRowContext(context.Background(), `select coalesce(max(id), 0) from items`).Scan(&id)
+	if err != nil {
+		slog.Error("max item id", "error", err)
+		return 0
+	}
+	return id
 }
 
 func (s *SQLiteStorage) FeedStats() []model.FeedStat {

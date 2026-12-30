@@ -300,6 +300,57 @@ func TestFeedUpdateLink(t *testing.T) {
 	}
 }
 
+func TestMarkItemsReadMaxID(t *testing.T) {
+	t.Parallel()
+
+	db, err := storage.New(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	feed := db.CreateFeed(model.CreateFeedParams{FeedLink: "http://example.com/feed"})
+	db.CreateItems([]model.Item{{GUID: "listed", FeedId: feed.Id}})
+	server := NewServer("127.0.0.1:8000")
+	server.Storage = NewLocalStorage(db)
+	handler := server.Handler()
+
+	request := func(method, path string) *httptest.ResponseRecorder {
+		recorder := httptest.NewRecorder()
+		handler.ServeHTTP(recorder, httptest.NewRequestWithContext(t.Context(), method, path, nil))
+		return recorder
+	}
+	unread := func() int {
+		status := model.UNREAD
+		return len(db.ListItems(model.ItemFilter{Status: &status}, 10, true, false))
+	}
+
+	var list struct {
+		MaxID int64 `json:"max_id"`
+	}
+	if err := json.NewDecoder(request("GET", "/api/items").Body).Decode(&list); err != nil {
+		t.Fatal(err)
+	}
+	db.CreateItems([]model.Item{{GUID: "later", FeedId: feed.Id}})
+
+	if code := request("PUT", "/api/items?max_id=undefined").Code; code != http.StatusBadRequest {
+		t.Errorf("bad max_id: status = %d; want 400", code)
+	}
+	if n := unread(); n != 2 {
+		t.Errorf("unread after bad max_id = %d; want 2", n)
+	}
+	for _, param := range []string{"feed_id", "folder_id"} {
+		if code := request("PUT", "/api/items?"+param+"=abc").Code; code != http.StatusBadRequest {
+			t.Errorf("bad %s: status = %d; want 400", param, code)
+		}
+		if n := unread(); n != 2 {
+			t.Errorf("unread after bad %s = %d; want 2", param, n)
+		}
+	}
+	request("PUT", fmt.Sprintf("/api/items?max_id=%d", list.MaxID))
+	if n := unread(); n != 1 {
+		t.Errorf("unread after marking up to max_id = %d; want 1", n)
+	}
+}
+
 // failingStore wraps a real storage and makes every update fail.
 type failingStore struct {
 	storage.Storage

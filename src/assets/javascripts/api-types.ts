@@ -65,6 +65,7 @@ export interface StatusResponse {
 export interface ItemListResponse {
   list: Item[];
   has_more: boolean;
+  max_id: number;
 }
 
 export interface FeedLink {
@@ -123,7 +124,7 @@ export interface ItemListQuery {
 export interface ItemMarkQuery {
   feed_id?: string;
   folder_id?: string;
-  before?: number;
+  max_id?: number;
 
   [key: string]: string | number | undefined;
 }

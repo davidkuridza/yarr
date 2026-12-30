@@ -345,6 +345,27 @@ func TestMarkItemsReadByFeed(t *testing.T) {
 	})
 }
 
+func TestMarkItemsReadUpToMaxID(t *testing.T) {
+	t.Parallel()
+
+	unread := model.UNREAD
+	dbtest(t, func(t *testing.T, db storage.Storage) {
+		if id := db.MaxItemID(); id != 0 {
+			t.Fatalf("max id of no items = %d; want 0", id)
+		}
+		scope := testItemsSetup(db)
+		maxID := db.MaxItemID()
+		db.CreateItems([]model.Item{{GUID: "later", FeedId: scope.feed11.Id, Date: time.Now()}})
+
+		db.MarkItemsRead(model.MarkFilter{MaxID: &maxID})
+
+		have := getItemGuids(db.ListItems(model.ItemFilter{Status: &unread}, 10, false, false))
+		if want := []string{"later"}; !reflect.DeepEqual(have, want) {
+			t.Errorf("unread = %v; want %v", have, want)
+		}
+	})
+}
+
 func TestDeleteOldItems(t *testing.T) {
 	t.Parallel()
 

@@ -25,6 +25,7 @@ type Storage interface {
 	ListFolders() []model.Folder
 	ListItems(filter model.ItemFilter, limit int, newestFirst bool, withContent bool) []model.Item
 	MarkItemsRead(filter model.MarkFilter) bool
+	MaxItemID() int64
 	UpdateFeed(feedId int64, params model.UpdateFeedParams) (bool, error)
 	UpdateFeedState(feedID int64, params model.UpdateFeedStateParams) (bool, error)
 	UpdateFolder(folderId int64, params model.UpdateFolderParams) (bool, error)
