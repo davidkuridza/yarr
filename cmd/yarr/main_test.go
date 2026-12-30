@@ -38,3 +38,20 @@ func TestGetFlagEnv(t *testing.T) {
 		})
 	}
 }
+
+func TestBasePath(t *testing.T) {
+	t.Parallel()
+
+	for path, want := range map[string]string{
+		"":       "",
+		"/":      "",
+		"//":     "",
+		"news":   "/news",
+		"/news/": "/news",
+		"/a/b/":  "/a/b",
+	} {
+		if got := basePath(path); got != want {
+			t.Errorf("basePath(%q) = %q; want %q", path, got, want)
+		}
+	}
+}

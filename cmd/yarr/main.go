@@ -24,6 +24,10 @@ var (
 	GitHash string = "unknown"
 )
 
+func basePath(path string) string {
+	return strings.TrimRight("/"+strings.Trim(path, "/"), "/")
+}
+
 func getFlagEnv(fs *flag.FlagSet, p *string, name, env, def, usage string) {
 	fs.StringVar(p, name, def, usage+"\nenv: "+env)
 	*p = cmp.Or(os.Getenv(env), def)
@@ -101,9 +105,7 @@ func run(ctx context.Context) error {
 	srv.Template = assets.Templates()
 	srv.Hosts = strings.Split(hosts, ",")
 
-	if basepath != "" {
-		srv.BasePath = "/" + strings.Trim(basepath, "/")
-	}
+	srv.BasePath = basePath(basepath)
 
 	wrk := worker.NewWorker(
 		store,
