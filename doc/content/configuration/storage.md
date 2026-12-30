@@ -18,8 +18,7 @@ To keep the database in a folder on the host, do something like this:
 
 {{< code "storage-sqlite.sh" >}}
 
-SQLite support is backed by the `mattn/go-sqlite3` driver. The file path accepts
-the [connection string arguments](https://pkg.go.dev/github.com/mattn/go-sqlite3#readme-connection-string)
-of that driver. When no arguments are given, yarr applies the defaults
-`_journal=WAL&_sync=NORMAL&_busy_timeout=5000&cache=shared`. If you pass your
-own arguments, they replace the defaults entirely.
+SQLite support is backed by the `mattn/go-sqlite3` driver.
+The file path accepts the [connection string arguments](https://pkg.go.dev/github.com/mattn/go-sqlite3#readme-connection-string) of that driver.
+When no arguments are given, yarr applies the defaults `_journal=WAL&_sync=NORMAL&_busy_timeout=5000&cache=shared&_txlock=immediate`.
+If you pass your own arguments, they replace the defaults entirely.
