@@ -64,6 +64,30 @@ func TestAddFeedTitle(t *testing.T) {
 	}
 }
 
+func TestAddFeedCreateItemsFailure(t *testing.T) {
+	t.Parallel()
+
+	db := &failingStorage{Storage: newTestDB(t)}
+	db.fail.Store(true)
+	feedSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(feedFixture))
+	}))
+	defer feedSrv.Close()
+
+	w := NewWorker(db, feedSrv.Client())
+	result, err := w.AddFeed(t.Context(), db, server.FeedLink{URL: feedSrv.URL})
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := db.GetFeedState(result.Feed.Id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if state.LastError != "failed to save items" {
+		t.Errorf("LastError = %q; want the storage failure", state.LastError)
+	}
+}
+
 func TestAddFeedChoices(t *testing.T) {
 	t.Parallel()
 

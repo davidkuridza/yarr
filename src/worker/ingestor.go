@@ -49,8 +49,9 @@ func (w *Worker) AddFeed(ctx context.Context, store storage.Storage, link server
 		FeedLink: result.FeedLink,
 	})
 	items := ConvertItems(result.Feed.Items, *feed)
-	if len(items) > 0 {
-		store.CreateItems(items)
+	if len(items) > 0 && !store.CreateItems(items) {
+		msg := "failed to save items"
+		w.setFeedError(feed.Id, &msg)
 	}
 	if feed.Icon == nil {
 		// A cancelled lookup would save an empty icon for good.
