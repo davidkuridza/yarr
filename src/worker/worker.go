@@ -3,6 +3,7 @@ package worker
 import (
 	"context"
 	"log/slog"
+	"math"
 	"net/http"
 	"sync"
 	"sync/atomic"
@@ -22,12 +23,13 @@ type refreshResult struct {
 }
 
 type Worker struct {
-	db      storage.Storage
-	client  *http.Client
-	pending atomic.Int32
-	refresh *time.Ticker
-	reflock sync.Mutex
-	stopper chan bool
+	db       storage.Storage
+	client   *http.Client
+	pending  atomic.Int32
+	refresh  *time.Ticker
+	reflock  sync.Mutex
+	stopper  chan bool
+	ratelock sync.Mutex
 }
 
 func NewWorker(db storage.Storage, client *http.Client) *Worker {
@@ -62,6 +64,9 @@ func (w *Worker) FindFeedFavicon(ctx context.Context, feed model.Feed) {
 }
 
 func (w *Worker) SetRefreshRate(minute int64) {
+	w.ratelock.Lock()
+	defer w.ratelock.Unlock()
+
 	if w.stopper != nil {
 		w.refresh.Stop()
 		w.refresh = nil
@@ -69,7 +74,10 @@ func (w *Worker) SetRefreshRate(minute int64) {
 		w.stopper = nil
 	}
 
-	if minute == 0 {
+	if minute <= 0 || minute > int64(math.MaxInt64/time.Minute) {
+		if minute != 0 {
+			slog.Warn("auto-refresh: invalid rate, turned off", "minutes", minute)
+		}
 		return
 	}
 

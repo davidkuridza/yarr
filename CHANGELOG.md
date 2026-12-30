@@ -23,6 +23,7 @@
 - (fix) articles lost when a feed contained several of the same IDs
 - (fix) "Mark All Read" also marked articles that arrived after the list was loaded
 - (fix) load JSON feeds with a number as article ID or a fractional attachment duration
+- (fix) ignore a negative or huge auto-refresh rate
 
 # v3.0 (2026-12-24)
 
