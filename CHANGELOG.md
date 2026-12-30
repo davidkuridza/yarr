@@ -10,6 +10,7 @@
 - (breaking): requests from other websites are rejected (CSRF)
 - (breaking): removed "Read Here", its "i" shortcut and the /api/items/{id}/crawl endpoint
 - (breaking): removed `-client-timeout`
+- (breaking): the Docker image runs as user 1000
 - (feat) Docker image for ARMv7 (`linux/arm/v7`)
 - (fix) -help no longer prints environment variable values
 - (fix) stopping yarr lets open requests finish, for up to 8 seconds

@@ -28,8 +28,12 @@ FROM docker.io/library/alpine:$ALPINE_VERSION
 
 RUN apk add --no-cache ca-certificates=20261020-r0 && update-ca-certificates
 
+# a new volume copies this owner, so the non-root user can write to it
+RUN mkdir /data && chown 1000:1000 /data
+
 COPY --from=builder /yarr /usr/local/bin/yarr
 
 ENV YARR_ADDR=0.0.0.0:7070 YARR_DB=/data/yarr.db
 EXPOSE 7070
+USER 1000:1000
 ENTRYPOINT ["/usr/local/bin/yarr"]

@@ -13,7 +13,8 @@ If you already have one, remove it first with `docker rm -f yarr`.
 A new database location starts empty.
 
 A custom path must be on a volume, or the data is lost when the container is removed.
-To keep the database in a folder on the host:
+yarr runs as user with `id=1000` and `gid=1000`, keep the database under `/data`, or give its folder to that user.
+To keep the database in a folder on the host, do something like this:
 
 {{< code "storage-sqlite.sh" >}}
 
