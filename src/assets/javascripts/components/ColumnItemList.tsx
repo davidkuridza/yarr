@@ -1,6 +1,6 @@
 import { useComputed } from "@preact/signals";
 import type { Signal } from "@preact/signals";
-import type { RefObject } from "preact";
+import type { ComponentChildren, RefObject } from "preact";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "preact/hooks";
 import api from "../api";
 import { scrollto, to } from "../utils";
@@ -39,7 +39,16 @@ interface RowExpandableProps extends RowProps {
   scrollToActive: () => void;
 }
 
-function Row({ item, selected, feedTitle, language, rowRef }: RowProps) {
+interface ArticleRowProps {
+  item: Item;
+  selected: Signal<number | null>;
+  rowRef: RefObject<HTMLDivElement | null>;
+  heading: ComponentChildren;
+  suffix?: ComponentChildren;
+}
+
+// what both layouts share: selecting, the status mark and the title
+function ArticleRow({ item, selected, rowRef, heading, suffix }: ArticleRowProps) {
   const { t } = useI18n();
 
   return (
@@ -55,43 +64,55 @@ function Row({ item, selected, feedTitle, language, rowRef }: RowProps) {
           name={item.status === "starred" ? "star-full" : "circle-full"}
           className={`indicator flex-shrink-0 me-1 ${item.status === "read" ? "is-hidden" : ""}`}
         />
-        <small className="flex-fill text-truncate me-1">{feedTitle}</small>
-        <small className="flex-shrink-0">
-          <RelativeTime val={item.date} locale={language} />
-        </small>
+        {heading}
       </div>
-      <div className="text-break line-clamp-3">{item.title || t("untitled")}</div>
+      <div className="text-break line-clamp-3">
+        {item.title || t("untitled")}
+        {suffix}
+      </div>
     </div>
+  );
+}
+
+function Row({ item, selected, feedTitle, language, rowRef }: RowProps) {
+  return (
+    <ArticleRow
+      item={item}
+      selected={selected}
+      rowRef={rowRef}
+      heading={
+        <>
+          <small className="flex-fill text-truncate me-1">{feedTitle}</small>
+          <small className="flex-shrink-0">
+            <RelativeTime val={item.date} locale={language} />
+          </small>
+        </>
+      }
+    />
   );
 }
 
 function RowExpandable(props: RowExpandableProps) {
   const { item, selected } = props;
-  const { t } = useI18n();
 
   return (
     <div className="c-listwrap">
-      <div
-        ref={selected.value === item.id ? props.rowRef : undefined}
-        className="c-listitem d-flex flex-column user-select-none"
-        role="radio"
-        aria-checked={selected.value === item.id}
-        onClick={() => (selected.value = selected.value === item.id ? null : item.id)}>
-        <div className="d-flex align-items-center text-muted mb-n15">
-          <Icon
-            small
-            name={item.status === "starred" ? "star-full" : "circle-full"}
-            className={`indicator flex-shrink-0 me-1 ${item.status === "read" ? "is-hidden" : ""}`}
-          />
+      <ArticleRow
+        item={item}
+        selected={selected}
+        rowRef={props.rowRef}
+        heading={
           <small>
             <RelativeTime val={item.date} locale={props.language} />
           </small>
-        </div>
-        <div className="text-break line-clamp-3">
-          {item.title || t("untitled")}{" "}
-          <small className="fst-italic text-muted text-nowrap">{`(${props.feedTitle})`}</small>
-        </div>
-      </div>
+        }
+        suffix={
+          <>
+            {" "}
+            <small className="fst-italic text-muted text-nowrap">{`(${props.feedTitle})`}</small>
+          </>
+        }
+      />
       {selected.value === item.id && (
         <div className="c-listbody">
           <ColumnItemView
