@@ -105,6 +105,9 @@ func TestIndexSettings(t *testing.T) {
 	server.Handler().ServeHTTP(recorder, request)
 	body := recorder.Body.String()
 
+	if !strings.Contains(body, `<html lang="fr" data-theme="night">`) {
+		t.Error("expected the page to use the language and theme")
+	}
 	if !strings.Contains(body, `"refresh_rate":15`) {
 		t.Error("expected refresh_rate to be exposed")
 	}

@@ -70,15 +70,26 @@ func TestGetSettings(t *testing.T) {
 	})
 }
 
+func TestUpdateSettingsKeepsOthers(t *testing.T) {
+	t.Parallel()
+
+	dbtest(t, func(t *testing.T, s storage.Storage) {
+		s.UpdateSettings(model.UpdateSettingsParams{Language: new("fr")})
+		s.UpdateSettings(model.UpdateSettingsParams{ThemeName: new("night")})
+
+		settings := s.GetSettings()
+		if settings.Language != "fr" || settings.ThemeName != "night" {
+			t.Errorf("got language %q and theme %q; want fr and night", settings.Language, settings.ThemeName)
+		}
+	})
+}
+
 func TestSettingsExhaustive(t *testing.T) {
 	t.Parallel()
 
 	dbtest(t, func(t *testing.T, s storage.Storage) {
 		settingsType := reflect.TypeFor[model.Settings]()
 		paramsType := reflect.TypeFor[model.UpdateSettingsParams]()
-
-		settings := s.GetSettings()
-		m := settings.Map()
 
 		for i := range settingsType.NumField() {
 			field := settingsType.Field(i)
@@ -90,12 +101,7 @@ func TestSettingsExhaustive(t *testing.T) {
 			// json tags might have options like "name,omitempty", take only the first part
 			jsonKey, _, _ := strings.Cut(jsonTag, ",")
 
-			// 1. Check Map()
-			if _, ok := m[jsonKey]; !ok {
-				t.Errorf("Key %q (from field %s) missing from Settings.Map()", jsonKey, field.Name)
-			}
-
-			// 2. Check UpdateSettingsParams
+			// 1. Check UpdateSettingsParams
 			foundInParams := false
 			for pField := range paramsType.Fields() {
 				pJsonTag, _, _ := strings.Cut(pField.Tag.Get("json"), ",")
@@ -112,7 +118,7 @@ func TestSettingsExhaustive(t *testing.T) {
 				t.Errorf("Key %q (from field %s) missing from UpdateSettingsParams", jsonKey, field.Name)
 			}
 
-			// 3. Test round-trip update
+			// 2. Test round-trip update
 			// We'll create a new UpdateSettingsParams and set ONLY this field
 			paramsValue := reflect.New(paramsType).Elem()
 			for j := range paramsType.NumField() {
@@ -150,19 +156,19 @@ func TestSettingsExhaustive(t *testing.T) {
 			switch field.Type.Kind() { //nolint:exhaustive // only the kinds model.Settings uses
 			case reflect.String:
 				if updatedValue.String() != "test_"+jsonKey {
-					t.Errorf("Round-trip failed for %q: expected %q, got %q (check UpdateSettings/GetSettings switch)", jsonKey, "test_"+jsonKey, updatedValue.String())
+					t.Errorf("Round-trip failed for %q: expected %q, got %q (check Settings.Set)", jsonKey, "test_"+jsonKey, updatedValue.String())
 				}
 			case reflect.Float64:
 				if updatedValue.Float() != 1.5 {
-					t.Errorf("Round-trip failed for %q: expected 1.5, got %v (check UpdateSettings/GetSettings switch)", jsonKey, updatedValue.Float())
+					t.Errorf("Round-trip failed for %q: expected 1.5, got %v (check Settings.Set)", jsonKey, updatedValue.Float())
 				}
 			case reflect.Int, reflect.Int64:
 				if updatedValue.Int() != 42 {
-					t.Errorf("Round-trip failed for %q: expected 42, got %d (check UpdateSettings/GetSettings switch)", jsonKey, updatedValue.Int())
+					t.Errorf("Round-trip failed for %q: expected 42, got %d (check Settings.Set)", jsonKey, updatedValue.Int())
 				}
 			case reflect.Bool:
 				if updatedValue.Bool() != false {
-					t.Errorf("Round-trip failed for %q: expected false, got %v (check UpdateSettings/GetSettings switch)", jsonKey, updatedValue.Bool())
+					t.Errorf("Round-trip failed for %q: expected false, got %v (check Settings.Set)", jsonKey, updatedValue.Bool())
 				}
 			}
 		}

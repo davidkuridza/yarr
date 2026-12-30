@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
-	"fmt"
 	"log/slog"
 
 	"github.com/davidkuridza/yarr/src/storage/model"
@@ -37,6 +36,16 @@ func (s *SQLiteStorage) GetSettings() model.Settings {
 }
 
 func (s *SQLiteStorage) UpdateSettings(params model.UpdateSettingsParams) bool {
+	var values map[string]json.RawMessage
+	data, err := json.Marshal(params)
+	if err == nil {
+		err = json.Unmarshal(data, &values)
+	}
+	if err != nil {
+		slog.Error("update settings: encode", "error", err)
+		return false
+	}
+
 	tx, err := s.db.BeginTx(context.Background(), nil)
 	if err != nil {
 		slog.Error("update settings: begin", "error", err)
@@ -44,61 +53,18 @@ func (s *SQLiteStorage) UpdateSettings(params model.UpdateSettingsParams) bool {
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	update := func(key string, val any) error {
-		valEncoded, err := json.Marshal(val)
-		if err != nil {
-			return fmt.Errorf("update settings: marshal: %w", err)
+	for key, val := range values {
+		if string(val) == "null" {
+			continue
 		}
 		_, err = tx.ExecContext(context.Background(), `
 			insert into settings (key, val) values (:key, :val)
 			on conflict (key) do update set val=:val`,
 			sql.Named("key", key),
-			sql.Named("val", valEncoded),
+			sql.Named("val", []byte(val)),
 		)
 		if err != nil {
-			return fmt.Errorf("update settings: exec: %w", err)
-		}
-		return nil
-	}
-
-	var errs []error
-	if params.Filter != nil {
-		errs = append(errs, update("filter", *params.Filter))
-	}
-	if params.Feed != nil {
-		errs = append(errs, update("feed", *params.Feed))
-	}
-	if params.FeedListWidth != nil {
-		errs = append(errs, update("feed_list_width", *params.FeedListWidth))
-	}
-	if params.ItemListWidth != nil {
-		errs = append(errs, update("item_list_width", *params.ItemListWidth))
-	}
-	if params.SortNewestFirst != nil {
-		errs = append(errs, update("sort_newest_first", *params.SortNewestFirst))
-	}
-	if params.ThemeName != nil {
-		errs = append(errs, update("theme_name", *params.ThemeName))
-	}
-	if params.ThemeFont != nil {
-		errs = append(errs, update("theme_font", *params.ThemeFont))
-	}
-	if params.ThemeSize != nil {
-		errs = append(errs, update("theme_size", *params.ThemeSize))
-	}
-	if params.RefreshRate != nil {
-		errs = append(errs, update("refresh_rate", *params.RefreshRate))
-	}
-	if params.Language != nil {
-		errs = append(errs, update("language", *params.Language))
-	}
-	if params.Layout != nil {
-		errs = append(errs, update("layout", *params.Layout))
-	}
-
-	for _, err := range errs {
-		if err != nil {
-			slog.Error("update settings", "error", err)
+			slog.Error("update settings: exec", "key", key, "error", err)
 			return false
 		}
 	}

@@ -194,22 +194,6 @@ type UpdateSettingsParams struct {
 	Layout          *string  `json:"layout"`
 }
 
-func (s *Settings) Map() map[string]any {
-	return map[string]any{
-		"filter":            s.Filter,
-		"feed":              s.Feed,
-		"feed_list_width":   s.FeedListWidth,
-		"item_list_width":   s.ItemListWidth,
-		"sort_newest_first": s.SortNewestFirst,
-		"theme_name":        s.ThemeName,
-		"theme_font":        s.ThemeFont,
-		"theme_size":        s.ThemeSize,
-		"refresh_rate":      s.RefreshRate,
-		"language":          s.Language,
-		"layout":            s.Layout,
-	}
-}
-
 // Set decodes a stored JSON value into the field named by key.
 // Unknown keys are ignored.
 func (s *Settings) Set(key string, val []byte) error {

@@ -85,7 +85,7 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	settings := s.db(r).GetSettings()
 
 	writeHTML(w, http.StatusOK, s.Template.Lookup("index.html"), map[string]any{
-		"settings": settings.Map(),
+		"settings": settings,
 	})
 }
 
