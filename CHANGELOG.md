@@ -27,6 +27,7 @@
 - (fix) fetch feeds imported during a refresh
 - (fix) report an error instead of crashing when a feed or folder cannot be saved
 - (fix) `-base /` broke the whole UI
+- (fix) resolve relative article links
 
 # v3.0 (2026-12-24)
 

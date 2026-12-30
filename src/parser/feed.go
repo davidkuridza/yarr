@@ -189,19 +189,28 @@ func (feed *Feed) TranslateURLs(base string) error {
 	if err != nil {
 		return fmt.Errorf("failed to parse base url: %#v", base)
 	}
-	siteUrl, err := url.Parse(feed.SiteURL)
-	if err != nil {
-		return fmt.Errorf("failed to parse feed url: %#v", feed.SiteURL)
+	var errs []error
+	noLink, itemBase := "", baseUrl
+	if siteUrl, err := url.Parse(feed.SiteURL); err != nil {
+		errs = append(errs, fmt.Errorf("failed to parse feed url: %#v", feed.SiteURL))
+	} else {
+		noLink = siteUrl.ResolveReference(&url.URL{}).String()
+		itemBase = baseUrl.ResolveReference(siteUrl)
+		feed.SiteURL = itemBase.String()
 	}
-	feed.SiteURL = baseUrl.ResolveReference(siteUrl).String()
 	for idx, item := range feed.Items {
+		if item.URL == "" {
+			feed.Items[idx].URL = noLink
+			continue
+		}
 		itemUrl, err := url.Parse(item.URL)
 		if err != nil {
-			return fmt.Errorf("failed to parse item url: %#v", item.URL)
+			errs = append(errs, fmt.Errorf("failed to parse item url: %#v", item.URL))
+			continue
 		}
-		feed.Items[idx].URL = siteUrl.ResolveReference(itemUrl).String()
+		feed.Items[idx].URL = itemBase.ResolveReference(itemUrl).String()
 	}
-	return nil
+	return errors.Join(errs...)
 }
 
 func (feed *Feed) SetUniqueGUIDs() {

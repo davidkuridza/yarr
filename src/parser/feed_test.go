@@ -368,3 +368,57 @@ func TestParseAndFixReusedGUID(t *testing.T) {
 		}
 	})
 }
+
+func TestParseAndFixRelativeLinks(t *testing.T) {
+	t.Parallel()
+
+	parse := func(t *testing.T, site, items string) *Feed {
+		t.Helper()
+
+		rss := `<?xml version="1.0"?><rss version="2.0"><channel>` + site + items + `</channel></rss>`
+		feed, err := ParseAndFix(strings.NewReader(rss), "http://h.test/feed.xml", "")
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		return feed
+	}
+
+	const items = `<item><link>p1</link></item><item><link>http://h.test/%zz</link></item><item><link>/p2</link></item>`
+	for _, tc := range []struct {
+		name, site, first, last string
+	}{
+		{"relative site", `<link>/blog/</link>`, "http://h.test/blog/p1", "http://h.test/p2"},
+		{"no site", "", "http://h.test/p1", "http://h.test/p2"},
+		{"bad site", `<link>http://%zz</link>`, "http://h.test/p1", "http://h.test/p2"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			got := parse(t, tc.site, items).Items
+			if got[0].URL != tc.first || got[2].URL != tc.last {
+				t.Errorf("got URLs %q and %q; want %q and %q", got[0].URL, got[2].URL, tc.first, tc.last)
+			}
+			if got[1].URL != "http://h.test/%zz" {
+				t.Errorf("got bad URL %q; want it unchanged", got[1].URL)
+			}
+		})
+	}
+
+	// These IDs were generated before links were resolved: a change adds stored articles again.
+	for _, tc := range []struct {
+		name, site, guid string
+	}{
+		{"relative site", `<link>/blog/</link>`, "79998e94725918a29b3f733b57589ccac43b641b8f02f8f9d7fc9d4531997fc8"},
+		{"no site", "", "82ab5f02bd0c48980739f32651366547ded6317b67b3cde08c4de053627bec77"},
+		{"bad site", `<link>http://%zz</link>`, "82ab5f02bd0c48980739f32651366547ded6317b67b3cde08c4de053627bec77"},
+	} {
+		t.Run("no link, "+tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			item := `<item><title>t</title><pubDate>Mon, 02 Jan 2006 15:04:05 GMT</pubDate></item>`
+			if got := parse(t, tc.site, item).Items[0].GUID; got != tc.guid {
+				t.Errorf("got GUID %s; want %s", got, tc.guid)
+			}
+		})
+	}
+}
