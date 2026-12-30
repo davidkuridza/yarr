@@ -182,8 +182,8 @@ func TestDeleteFeed(t *testing.T) {
 	dbtest(t, func(t *testing.T, db storage.Storage) {
 		feed1 := db.CreateFeed(model.CreateFeedParams{Title: "title", Link: "http://example.com", FeedLink: "http://example.com/feed.xml"})
 
-		if db.DeleteFeed(100500) {
-			t.Error("cannot delete what does not exist")
+		if !db.DeleteFeed(100500) {
+			t.Error("deleting what does not exist is not a failure")
 		}
 
 		if !db.DeleteFeed(feed1.Id) {

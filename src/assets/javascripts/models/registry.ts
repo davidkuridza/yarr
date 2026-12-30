@@ -90,15 +90,22 @@ export const RegistryModel = createModel((onError?: (err: Error, key: Translatio
     feeds.value = values[1];
   }
 
+  function pollStats(delay: number) {
+    clearTimeout(statsTimer);
+    statsTimer = setTimeout(refreshStats, delay);
+  }
+
   async function refreshStats() {
     const [err, data] = await to(api.status());
     if (err) {
-      onError?.(err, "fail_load");
+      // during a refresh keep asking, or the progress stays on screen for good
+      if (loadingFeeds.value > 0) pollStats(3000);
+      else onError?.(err, "fail_load");
       return;
     }
 
     loadingFeeds.value = data.running;
-    if (data.running) statsTimer = setTimeout(refreshStats, 500);
+    if (data.running) pollStats(500);
 
     feedStats.value = data.stats.reduce(
       (acc, stat) => ({ ...acc, [stat.feed_id]: stat }),
@@ -107,7 +114,8 @@ export const RegistryModel = createModel((onError?: (err: Error, key: Translatio
 
     const [feedErr, errors] = await to(api.feeds.list_errors());
     if (feedErr) {
-      onError?.(feedErr, "fail_load");
+      // report once, after the refresh: a toast per poll would stack up
+      if (!data.running) onError?.(feedErr, "fail_load");
       return;
     }
     feedErrors.value = errors;

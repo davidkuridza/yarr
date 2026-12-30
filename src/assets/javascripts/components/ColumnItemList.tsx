@@ -276,6 +276,7 @@ export default function ColumnItemList({ settings, registry, itemList }: ColumnI
     const [err] = await to(api.feeds.delete(feed.id));
     if (err) showToast({ title: "fail_save_feed", description: err }, { level: "fail" });
     else {
+      settings.update({ feed: "" }); // null cannot be saved
       settings.values.feed.value = null;
       registry.refreshStats();
       registry.refresh();
@@ -299,6 +300,7 @@ export default function ColumnItemList({ settings, registry, itemList }: ColumnI
     const [err] = await to(api.folders.delete(folder.id));
     if (err) showToast({ title: "fail_save_folder", description: err }, { level: "fail" });
     else {
+      settings.update({ feed: "" }); // null cannot be saved
       settings.values.feed.value = null;
       registry.refreshStats();
       registry.refresh();

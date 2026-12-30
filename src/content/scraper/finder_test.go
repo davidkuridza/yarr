@@ -51,6 +51,22 @@ func TestFindFeedsLinks(t *testing.T) {
 	}
 }
 
+func TestFindFeedsSkipsWordPressAPI(t *testing.T) {
+	t.Parallel()
+
+	x := `
+		<link rel="alternate" href="/feed/" type="application/rss+xml">
+		<link rel="alternate" href="/wp-json/wp/v2/posts/1" type="application/json">
+		<link rel="alternate" href="/?rest_route=/wp/v2/posts/1" type="application/json">
+	`
+	have := FindFeeds(x, base)
+
+	want := []FeedLink{{URL: base + "/feed/", Title: ""}}
+	if !reflect.DeepEqual(have, want) {
+		t.Errorf("FindFeeds = %#v; want %#v", have, want)
+	}
+}
+
 func TestFindFeedsGuess(t *testing.T) {
 	t.Parallel()
 

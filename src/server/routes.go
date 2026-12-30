@@ -168,7 +168,10 @@ func (s *Server) handleFolder(w http.ResponseWriter, r *http.Request) {
 		}
 		w.WriteHeader(http.StatusOK)
 	case http.MethodDelete:
-		s.Storage.DeleteFolder(id)
+		if !s.Storage.DeleteFolder(id) {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
 		w.WriteHeader(http.StatusNoContent)
 	default:
 		w.WriteHeader(http.StatusMethodNotAllowed)
@@ -188,16 +191,19 @@ func (s *Server) handleFeedRefresh(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleFeedErrors(w http.ResponseWriter, r *http.Request) {
-	errors := make(map[int64]string)
 	states, err := s.Storage.ListFeedStates()
-	if err == nil {
-		for _, state := range states {
-			if state.LastError != "" {
-				errors[state.FeedID] = state.LastError
-			}
+	if err != nil {
+		slog.ErrorContext(r.Context(), "list feed errors", "error", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	feedErrors := make(map[int64]string)
+	for _, state := range states {
+		if state.LastError != "" {
+			feedErrors[state.FeedID] = state.LastError
 		}
 	}
-	writeJSON(w, http.StatusOK, errors)
+	writeJSON(w, http.StatusOK, feedErrors)
 }
 
 func (s *Server) handleFeedList(w http.ResponseWriter, r *http.Request) {
@@ -299,7 +305,10 @@ func (s *Server) handleFeed(w http.ResponseWriter, r *http.Request) {
 		}
 		w.WriteHeader(http.StatusOK)
 	case http.MethodDelete:
-		s.Storage.DeleteFeed(id)
+		if !s.Storage.DeleteFeed(id) {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
 		w.WriteHeader(http.StatusNoContent)
 	default:
 		w.WriteHeader(http.StatusMethodNotAllowed)
@@ -341,7 +350,10 @@ func (s *Server) handleItem(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if body.Status != nil {
-			s.Storage.UpdateItem(id, model.UpdateItemParams{Status: body.Status})
+			if !s.Storage.UpdateItem(id, model.UpdateItemParams{Status: body.Status}) {
+				w.WriteHeader(http.StatusInternalServerError)
+				return
+			}
 		}
 		w.WriteHeader(http.StatusOK)
 	default:
@@ -422,7 +434,10 @@ func (s *Server) handleItemList(w http.ResponseWriter, r *http.Request) {
 			}
 			filter.MaxID = &maxID
 		}
-		s.Storage.MarkItemsRead(filter)
+		if !s.Storage.MarkItemsRead(filter) {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
 		w.WriteHeader(http.StatusOK)
 	default:
 		w.WriteHeader(http.StatusMethodNotAllowed)

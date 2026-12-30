@@ -37,6 +37,15 @@
 - (fix) do not show entity codes (e.g. `&amp;`) in media captions and names
 - (fix) skip empty entries on OPML import
 - (fix) keep the article text size readable
+- (fix) report failed deletes, stars and mark read instead of showing them as done
+- (fix) a search of only spaces no longer shows an empty list
+- (fix) do not offer the WordPress API as a feed
+- (fix) retry loading more articles after an error
+- (fix) a network error no longer leaves "Refreshing" on screen
+- (fix) forget a deleted feed or folder, so a reload does not show an empty list
+- (fix) `r` and `R` work with non-Latin keyboard layouts
+- (fix) report an error when the list of failed feeds cannot be read
+- (fix) pressing `s` or `r` twice quickly no longer counts the article twice
 
 # v3.0 (2026-12-24)
 

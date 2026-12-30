@@ -30,7 +30,11 @@ func FindFeeds(body string, base string) []FeedLink {
 	isFeedLink := func(n *html.Node) bool {
 		if n.Type == html.ElementNode && n.Data == "link" {
 			t := htmlutil.Attr(n, "type")
-			if slices.Contains(linkTypes, t) {
+			// WordPress links its own API as JSON, which is not a feed
+			href := htmlutil.Attr(n, "href")
+			isAPI := t == "application/json" &&
+				(strings.Contains(href, "/wp-json/") || strings.Contains(href, "rest_route="))
+			if slices.Contains(linkTypes, t) && !isAPI {
 				return true
 			}
 		}

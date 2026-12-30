@@ -111,8 +111,11 @@ func listQueryPredicate(filter model.ItemFilter, newestFirst bool) (string, []an
 		cond = append(cond, "i.status = :status")
 		args = append(args, sql.Named("status", *filter.Status))
 	}
+	var words []string
 	if filter.Search != nil {
-		words := strings.Fields(*filter.Search)
+		words = strings.Fields(*filter.Search)
+	}
+	if len(words) > 0 {
 		terms := make([]string, len(words))
 		for idx, word := range words {
 			word = strings.ReplaceAll(word, "\"", "\"\"")
@@ -223,6 +226,9 @@ func (s *SQLiteStorage) UpdateItem(id int64, params model.UpdateItemParams) bool
 		sql.Named("status", *params.Status),
 		sql.Named("id", id),
 	)
+	if err != nil {
+		slog.Error("update item", "item_id", id, "error", err)
+	}
 	return err == nil
 }
 

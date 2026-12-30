@@ -449,7 +449,7 @@ func TestUnknownHost(t *testing.T) {
 	}
 }
 
-// failingStore wraps a real storage and makes every update fail.
+// failingStore wraps a real storage and makes updates and the feed state list fail.
 type failingStore struct {
 	storage.Storage
 }
@@ -461,6 +461,18 @@ func (failingStore) UpdateFeed(int64, model.UpdateFeedParams) error {
 func (failingStore) UpdateFolder(int64, model.UpdateFolderParams) error {
 	return errors.New("db down")
 }
+
+func (failingStore) ListFeedStates() ([]model.FeedState, error) {
+	return nil, errors.New("db down")
+}
+
+func (failingStore) DeleteFeed(int64) bool { return false }
+
+func (failingStore) DeleteFolder(int64) bool { return false }
+
+func (failingStore) UpdateItem(int64, model.UpdateItemParams) bool { return false }
+
+func (failingStore) MarkItemsRead(model.MarkFilter) bool { return false }
 
 func TestUpdateFailureReturns500(t *testing.T) {
 	t.Parallel()
@@ -482,6 +494,11 @@ func TestUpdateFailureReturns500(t *testing.T) {
 		{"folder update", "PUT", fmt.Sprintf("/api/folders/%d", folder.Id), `{"title":"x"}`},
 		{"feed update", "PUT", fmt.Sprintf("/api/feeds/%d", feed.Id), `{"title":"x"}`},
 		{"feed create", "POST", "/api/feeds", `{"url":"http://example.com","folder_id":1}`},
+		{"folder delete", "DELETE", fmt.Sprintf("/api/folders/%d", folder.Id), ""},
+		{"feed delete", "DELETE", fmt.Sprintf("/api/feeds/%d", feed.Id), ""},
+		{"item update", "PUT", "/api/items/1", `{"status":"read"}`},
+		{"mark read", "PUT", "/api/items", ""},
+		{"feed errors", "GET", "/api/feeds/errors", ""},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

@@ -87,7 +87,11 @@ export function setupKeybindings(actionsRef: { current: KeyActions }) {
     if (isTextBox(event.target as Element) || event.metaKey || event.ctrlKey || event.altKey) {
       return;
     }
-    const keybindFunction = keybindings[event.key] || codebindings[event.code];
+    // layouts without Latin letters find "r" and "R" by the key's position
+    const otherLayoutR = event.code === "KeyR" && event.key.length === 1 && !/\p{Script=Latin}/u.test(event.key);
+    const keybindFunction =
+      keybindings[event.key] ||
+      (otherLayoutR ? keybindings[event.shiftKey ? "R" : "r"] : codebindings[event.code]);
     if (keybindFunction) {
       event.preventDefault();
       keybindFunction();

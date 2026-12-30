@@ -461,6 +461,20 @@ func TestDeleteOldItems(t *testing.T) {
 	// })
 }
 
+func TestBlankSearch(t *testing.T) {
+	t.Parallel()
+
+	dbtest(t, func(t *testing.T, db storage.Storage) {
+		feed := db.CreateFeed(model.CreateFeedParams{Title: "f", FeedLink: "http://f.xml"})
+		db.CreateItems([]model.Item{{GUID: "i1", FeedId: feed.Id, Title: "Hello"}})
+
+		blank := "  "
+		if n := len(db.ListItems(model.ItemFilter{Search: &blank}, 10, true)); n != 1 {
+			t.Errorf("items for a blank search = %d; want 1", n)
+		}
+	})
+}
+
 func TestSearch(t *testing.T) {
 	t.Parallel()
 

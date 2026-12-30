@@ -50,11 +50,18 @@ const ItemModel = createModel(
       });
     });
 
+    // a second press before the answer would count the change twice
+    const toggling = new Set<number>();
+
     async function toggle(item: Item, target: ItemStatus) {
+      if (toggling.has(item.id)) return;
+
       const oldstatus = item.status;
       const newstatus = item.status !== target ? target : "read";
 
+      toggling.add(item.id);
       const [err] = await to(api.items.update(item.id, { status: newstatus }));
+      toggling.delete(item.id);
       if (err) {
         onError?.(err, "fail_update_article");
         return;
@@ -90,6 +97,7 @@ export const ItemListModel = createModel(
     const markableId = signal<number | null>(null);
 
     let activeReq = 0;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
     function buildQuery(): ItemListQuery {
       const query: ItemListQuery = {};
@@ -132,9 +140,16 @@ export const ItemListModel = createModel(
       if (reqId !== activeReq) return;
 
       if (err) {
-        hasMore.value = false;
-        loading.value = false;
         onError?.(err, "fail_load");
+        if (reset) {
+          hasMore.value = false;
+          loading.value = false;
+        } else {
+          // the list asks for the next page again once loading ends
+          retryTimer = setTimeout(() => {
+            if (reqId === activeReq) loading.value = false;
+          }, 5000);
+        }
         return;
       }
 
@@ -236,7 +251,10 @@ export const ItemListModel = createModel(
       }
     });
 
-    effect(() => () => clearTimeout(searchTimer));
+    effect(() => () => {
+      clearTimeout(searchTimer);
+      clearTimeout(retryTimer);
+    });
 
     return {
       items,

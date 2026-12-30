@@ -3,7 +3,6 @@ package sqlite
 import (
 	"context"
 	"database/sql"
-	"errors"
 	"fmt"
 	"log/slog"
 
@@ -44,19 +43,11 @@ func (s *SQLiteStorage) CreateFeed(params model.CreateFeedParams) *model.Feed {
 }
 
 func (s *SQLiteStorage) DeleteFeed(feedId int64) bool {
-	result, err := s.db.ExecContext(context.Background(), `delete from feeds where id = :id`, sql.Named("id", feedId))
+	_, err := s.db.ExecContext(context.Background(), `delete from feeds where id = :id`, sql.Named("id", feedId))
 	if err != nil {
-		slog.Error("delete feed: exec", "feed_id", feedId, "error", err)
-		return false
+		slog.Error("delete feed", "feed_id", feedId, "error", err)
 	}
-	nrows, err := result.RowsAffected()
-	if err != nil {
-		if !errors.Is(err, sql.ErrNoRows) {
-			slog.Error("delete feed: rows affected", "feed_id", feedId, "error", err)
-		}
-		return false
-	}
-	return nrows == 1
+	return err == nil
 }
 
 func (s *SQLiteStorage) UpdateFeed(feedId int64, params model.UpdateFeedParams) error {
