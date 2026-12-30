@@ -214,15 +214,17 @@ func (s *Server) handleFeedList(w http.ResponseWriter, r *http.Request) {
 			)
 		case result.Feed != nil:
 			feed := result.Feed
-			if _, err := s.db(r).UpdateFeed(
-				feed.Id,
-				model.UpdateFeedParams{FolderID: model.SetNullable(form.FolderID)},
-			); err != nil {
-				slog.ErrorContext(r.Context(), "create feed: set folder", "feed_id", feed.Id, "error", err)
-				w.WriteHeader(http.StatusInternalServerError)
-				return
+			if form.FolderID != nil {
+				if _, err := s.db(r).UpdateFeed(
+					feed.Id,
+					model.UpdateFeedParams{FolderID: model.SetNullable(form.FolderID)},
+				); err != nil {
+					slog.ErrorContext(r.Context(), "create feed: set folder", "feed_id", feed.Id, "error", err)
+					w.WriteHeader(http.StatusInternalServerError)
+					return
+				}
+				feed.FolderId = form.FolderID
 			}
-			feed.FolderId = form.FolderID
 			writeJSON(w, http.StatusOK, map[string]any{
 				"status": "success",
 				"feed":   feed,

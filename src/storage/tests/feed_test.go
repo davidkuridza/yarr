@@ -43,6 +43,35 @@ func TestCreateFeedSameLink(t *testing.T) {
 	})
 }
 
+func TestCreateFeedSameLinkFolder(t *testing.T) {
+	t.Parallel()
+
+	dbtest(t, func(t *testing.T, db storage.Storage) {
+		first := db.CreateFolder("first")
+		second := db.CreateFolder("second")
+		params := model.CreateFeedParams{FeedLink: "http://example.com/feed.xml", FolderID: &first.Id}
+		feed := db.CreateFeed(params)
+
+		for _, tc := range []struct {
+			name   string
+			folder *int64
+			want   int64
+		}{
+			{name: "no folder keeps it", folder: nil, want: first.Id},
+			{name: "folder moves it", folder: &second.Id, want: second.Id},
+		} {
+			params.FolderID = tc.folder
+			again := db.CreateFeed(params)
+			if again.FolderId == nil || *again.FolderId != tc.want {
+				t.Errorf("%s: returned folder = %v; want %d", tc.name, again.FolderId, tc.want)
+			}
+			if stored := db.GetFeed(feed.Id).FolderId; stored == nil || *stored != tc.want {
+				t.Errorf("%s: stored folder = %v; want %d", tc.name, stored, tc.want)
+			}
+		}
+	})
+}
+
 func TestReadFeed(t *testing.T) {
 	t.Parallel()
 

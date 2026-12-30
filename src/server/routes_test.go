@@ -224,6 +224,49 @@ func TestFeedCreateError(t *testing.T) {
 	}
 }
 
+func TestFeedCreateKeepsFolder(t *testing.T) {
+	t.Parallel()
+
+	db, err := storage.New(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	folder := db.CreateFolder("f")
+	params := model.CreateFeedParams{FeedLink: "http://example.com/feed", FolderID: &folder.Id}
+	db.CreateFeed(params)
+	params.FolderID = nil
+
+	server := NewServer("127.0.0.1:8000")
+	server.Storage = NewLocalStorage(db)
+	server.Ingestor = fakeIngestor{result: AddFeedResult{Feed: db.CreateFeed(params)}}
+	recorder := feedCreateRequest(t, server.Handler())
+
+	var resp struct {
+		Feed model.Feed `json:"feed"`
+	}
+	if err := json.NewDecoder(recorder.Body).Decode(&resp); err != nil {
+		t.Fatal(err)
+	}
+	for name, got := range map[string]*int64{"response": resp.Feed.FolderId, "stored": db.GetFeed(resp.Feed.Id).FolderId} {
+		if got == nil || *got != folder.Id {
+			t.Errorf("%s folder = %v; want %d", name, got, folder.Id)
+		}
+	}
+
+	other := db.CreateFolder("other")
+	body := fmt.Sprintf(`{"url":"http://example.com","folder_id":%d}`, other.Id)
+	recorder = httptest.NewRecorder()
+	server.Handler().ServeHTTP(recorder, httptest.NewRequestWithContext(t.Context(), "POST", "/api/feeds", strings.NewReader(body)))
+	if err := json.NewDecoder(recorder.Body).Decode(&resp); err != nil {
+		t.Fatal(err)
+	}
+	for name, got := range map[string]*int64{"response": resp.Feed.FolderId, "stored": db.GetFeed(resp.Feed.Id).FolderId} {
+		if got == nil || *got != other.Id {
+			t.Errorf("sent folder: %s folder = %v; want %d", name, got, other.Id)
+		}
+	}
+}
+
 // failingStore wraps a real storage and makes every update fail.
 type failingStore struct {
 	storage.Storage

@@ -18,8 +18,8 @@ func (s *SQLiteStorage) CreateFeed(params model.CreateFeedParams) *model.Feed {
 	row := s.db.QueryRowContext(context.Background(), `
 		insert into feeds (title, description, link, feed_link, folder_id)
 		values (:title, :description, :link, :feed_link, :folder_id)
-		on conflict (feed_link) do update set folder_id = :folder_id
-        returning id`,
+		on conflict (feed_link) do update set folder_id = coalesce(:folder_id, folder_id)
+        returning id, folder_id`,
 		sql.Named("title", title),
 		sql.Named("description", params.Description),
 		sql.Named("link", params.Link),
@@ -28,7 +28,8 @@ func (s *SQLiteStorage) CreateFeed(params model.CreateFeedParams) *model.Feed {
 	)
 
 	var id int64
-	err := row.Scan(&id)
+	var folderID *int64
+	err := row.Scan(&id, &folderID)
 	if err != nil {
 		slog.Error("create feed", "error", err)
 		return nil
@@ -39,7 +40,7 @@ func (s *SQLiteStorage) CreateFeed(params model.CreateFeedParams) *model.Feed {
 		Description: params.Description,
 		Link:        params.Link,
 		FeedLink:    params.FeedLink,
-		FolderId:    params.FolderID,
+		FolderId:    folderID,
 	}
 }
 

@@ -17,6 +17,7 @@
 - (fix) articles without an ID and date added again on every refresh
 - (fix) articles lost when a feed failed to parse or be stored, but was marked as already fetched
 - (fix) SQLite database locks leaving items unsaved on refresh (thanks to @vovavili)
+- (fix) adding a known feed again without a folder, or importing it, no longer removes it from its folder
 
 # v3.0 (2026-12-24)
 
