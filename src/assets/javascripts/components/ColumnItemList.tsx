@@ -237,14 +237,16 @@ export default function ColumnItemList({ settings, registry, itemList }: ColumnI
   };
 
   const updateFeedLink = async (feed: Feed) => {
-    const feed_link = prompt(t("prompt_feed_link"), feed.feed_link);
-    if (feed_link === null) return;
+    const feed_link = prompt(t("prompt_feed_link"), feed.feed_link)?.trim();
+    if (!feed_link) return;
     const [err] = await to(api.feeds.update(feed.id, { feed_link }));
     if (err) showToast({ title: "fail_save_feed", description: err }, { level: "fail" });
-    else
+    else {
       registry.feeds.value = registry.feeds.value.map(f =>
         f.id === feed.id ? { ...f, feed_link } : f,
       );
+      registry.refreshStats();
+    }
   };
 
   const moveFeed = async (feed: Feed, folder_id: number | null) => {
@@ -312,9 +314,8 @@ export default function ColumnItemList({ settings, registry, itemList }: ColumnI
   return (
     <div
       id="col-item-list"
-      className={`vh-100 position-relative d-flex flex-column border-end ${
-        isTwoColumn ? "flex-grow-1" : "flex-shrink-0"
-      }`}
+      className={`vh-100 position-relative d-flex flex-column border-end ${isTwoColumn ? "flex-grow-1" : "flex-shrink-0"
+        }`}
       style={isTwoColumn ? undefined : { width: `${settings.values.item_list_width.value}px` }}>
       {!isTwoColumn && (
         <Drag width={settings.values.item_list_width.value} onResize={resizeItemList} />
@@ -330,9 +331,8 @@ export default function ColumnItemList({ settings, registry, itemList }: ColumnI
           </button>
         </Tooltip>
         <Tooltip
-          label={`${t("show_first")}: ${
-            settings.values.sort_newest_first.value ? t("new") : t("old")
-          }`}>
+          label={`${t("show_first")}: ${settings.values.sort_newest_first.value ? t("new") : t("old")
+            }`}>
           <button
             type="button"
             className="c-button-pill"

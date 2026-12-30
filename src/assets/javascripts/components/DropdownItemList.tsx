@@ -78,15 +78,13 @@ export default function DropdownItemList(props: DropdownItemListProps) {
       </button>
       {props.type === "feed" && (
         <>
-          {props.feed.feed_link && (
-            <button
-              type="button"
-              className="c-dropdown-item w-100 text-start d-flex gap-1"
-              onClick={() => props.onUpdateLink(props.feed)}>
-              <Icon className="me-1" name="edit" />
-              {t("change_link")}
-            </button>
-          )}
+          <button
+            type="button"
+            className="c-dropdown-item w-100 text-start d-flex gap-1"
+            onClick={() => props.onUpdateLink(props.feed)}>
+            <Icon className="me-1" name="edit" />
+            {t("change_link")}
+          </button>
           <div className="c-dropdown-divider" />
           <div className="c-dropdown-header" role="heading" aria-level={2}>
             {t("move_to")}
