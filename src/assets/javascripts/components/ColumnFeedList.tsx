@@ -237,7 +237,6 @@ export default function ColumnFeedList({
         <DropdownFeedList
           dropdownRef={menuDropdownRef}
           settings={settings}
-          refreshAvailable={registry.refreshAvailable.value}
           onFetchAllFeeds={fetchAllFeeds}
           onImportOPML={importOPML}
           onShowNewFeed={() => (showNewFeed.value = true)}

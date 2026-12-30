@@ -21,7 +21,6 @@ export const RegistryModel = createModel((onError?: (err: Error, key: Translatio
   const feedStats = signal<Record<number, FeedStat>>({});
   const feedErrors = signal<Record<number, string>>({});
   const loadingFeeds = signal(0);
-  const refreshAvailable = signal(true);
 
   let statsTimer: ReturnType<typeof setTimeout> | undefined;
   effect(() => () => clearTimeout(statsTimer));
@@ -89,7 +88,6 @@ export const RegistryModel = createModel((onError?: (err: Error, key: Translatio
     }
 
     loadingFeeds.value = data.running;
-    refreshAvailable.value = data.refresh;
     if (data.running) statsTimer = setTimeout(refreshStats, 500);
 
     feedStats.value = data.stats.reduce(
@@ -110,7 +108,6 @@ export const RegistryModel = createModel((onError?: (err: Error, key: Translatio
     folders,
     feedErrors,
     loadingFeeds,
-    refreshAvailable,
     feedsById,
     foldersById,
     stats,

@@ -8,8 +8,6 @@ export type ToastLevel = "info" | "fail";
 
 export interface ToastOptions {
   level?: ToastLevel;
-  closeable?: boolean;
-  err?: unknown;
 }
 
 export interface ToastMessage {
@@ -41,7 +39,7 @@ export function showToast(message: ToastMessage, opts?: ToastOptions) {
   setTimeout(() => removeToast(item.id), 3000);
 }
 
-export function removeToast(id: string) {
+function removeToast(id: string) {
   toasts = toasts.filter(t => t.id !== id);
   notify();
 }
@@ -80,11 +78,6 @@ export default function ToastContainer() {
               <div>{t(toast.message.title)}</div>
               {description && <div className="text-muted">{description}</div>}
             </div>
-            {toast.opts?.closeable === true && (
-              <button type="button" className="c-button-link" onClick={() => removeToast(toast.id)}>
-                <Icon name="x" />
-              </button>
-            )}
           </div>
         );
       })}

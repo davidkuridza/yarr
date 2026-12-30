@@ -44,7 +44,7 @@ export default function NewFeed({ folderId, onCancel, onCreated }: NewFeedProps)
     setLoading(false);
 
     if (err) {
-      showToast({ title: "fail_save_feed", description: err }, { level: "fail", closeable: false });
+      showToast({ title: "fail_save_feed", description: err }, { level: "fail" });
       return;
     }
 
@@ -54,7 +54,7 @@ export default function NewFeed({ folderId, onCancel, onCreated }: NewFeedProps)
       setFeedNewChoice(result.choice);
       setFeedNewChoiceSelected(result.choice[0].url);
     } else {
-      alert("No feeds found at the given url.");
+      alert(t("alert_no_feeds"));
     }
   }
 

@@ -43,9 +43,9 @@ export default function DropdownApp({
       <div className="c-dropdown-header" role="heading" aria-level={2}>
         {t("theme")}
       </div>
-      <div className="row text-center m-0">
+      <div className="d-flex text-center">
         {THEMES.map(th => (
-          <Tooltip key={th} label={th} className="col-3 px-0">
+          <Tooltip key={th} label={th} className="w-25">
             <button
               type="button"
               className={`c-button-link theme-swatch w-100 px-0 rounded-0 theme-${th}`}
@@ -65,7 +65,7 @@ export default function DropdownApp({
       </div>
       <div className="d-flex">
         {LAYOUTS.map(layout => (
-          <Tooltip key={layout.name} label={t(layout.name)} className="col-3 px-0 flex-fill theme-swatch">
+          <Tooltip key={layout.name} label={t(layout.name)} className="flex-fill theme-swatch">
             <button
               type="button"
               className={`c-dropdown-item flex-fill`}
@@ -92,24 +92,22 @@ export default function DropdownApp({
       <div className="c-dropdown-header" role="heading" aria-level={2} style={{ lineHeight: 1.2 }}>
         <span lang="en">A</span> / <span lang="ja">あ</span> / <span lang="zh">文</span>
       </div>
-      <div className="container">
-        <div className="row">
-          {LANGUAGES.map(lang => (
-            <Tooltip key={lang.code} label={lang.name} className="col-3 px-0">
-              <button
-                type="button"
-                className="c-dropdown-item text-center w-100"
-                aria-label={lang.name}
-                aria-pressed={settings.values.language.value === lang.code}
-                onClick={e => {
-                  e.stopPropagation();
-                  settings.update({ language: lang.code });
-                }}>
-                {lang.code}
-              </button>
-            </Tooltip>
-          ))}
-        </div>
+      <div className="d-flex flex-wrap">
+        {LANGUAGES.map(lang => (
+          <Tooltip key={lang.code} label={lang.name} className="w-25">
+            <button
+              type="button"
+              className="c-dropdown-item text-center w-100"
+              aria-label={lang.name}
+              aria-pressed={settings.values.language.value === lang.code}
+              onClick={e => {
+                e.stopPropagation();
+                settings.update({ language: lang.code });
+              }}>
+              {lang.code}
+            </button>
+          </Tooltip>
+        ))}
       </div>
     </Dropdown>
   );

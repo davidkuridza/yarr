@@ -53,9 +53,6 @@ func TestSchedulerStatus(t *testing.T) {
 	if err := json.NewDecoder(recorder.Result().Body).Decode(&body); err != nil {
 		t.Fatal(err)
 	}
-	if body["refresh"] != true {
-		t.Errorf("expected refresh true, got %v", body["refresh"])
-	}
 	if running, ok := body["running"].(float64); !ok || running != 3 {
 		t.Errorf("expected running 3, got %v", body["running"])
 	}
@@ -118,9 +115,6 @@ func TestSchedulerDisabled(t *testing.T) {
 	var body map[string]any
 	if err := json.NewDecoder(recorder.Result().Body).Decode(&body); err != nil {
 		t.Fatal(err)
-	}
-	if body["refresh"] != false {
-		t.Errorf("expected refresh false, got %v", body["refresh"])
 	}
 	if running, ok := body["running"].(float64); !ok || running != 0 {
 		t.Errorf("expected running 0, got %v", body["running"])

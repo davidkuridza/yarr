@@ -1,4 +1,3 @@
-import { useRef } from "preact/hooks";
 import type { Ref } from "preact";
 import { useI18n } from "../i18n";
 import type { AppSettings } from "../models/settings";
@@ -19,7 +18,6 @@ const REFRESH_RATE_OPTIONS = [
 
 interface DropdownFeedListProps {
   settings: AppSettings;
-  refreshAvailable: boolean;
   onFetchAllFeeds: () => void;
   onImportOPML: (e: Event) => void;
   onShowNewFeed: () => void;
@@ -28,7 +26,6 @@ interface DropdownFeedListProps {
 
 export default function DropdownFeedList(props: DropdownFeedListProps) {
   const { t } = useI18n();
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const refreshRate = props.settings.values.refresh_rate.value;
   const refreshRateTitle =
@@ -58,47 +55,43 @@ export default function DropdownFeedList(props: DropdownFeedListProps) {
         {t("new_feed")}
       </button>
 
-      {props.refreshAvailable && (
-        <>
-          <div className="c-dropdown-divider" />
-          <button
-            type="button"
-            className="c-dropdown-item w-100 text-start d-flex gap-1"
-            onClick={props.onFetchAllFeeds}>
-            <Icon className="me-1" name="rotate-cw" />
-            {t("refresh_feeds")}
-          </button>
-          <div className="c-dropdown-divider" />
-          <div className="c-dropdown-header" role="heading" aria-level={2}>
-            {t("auto_refresh")}
-          </div>
-          <div className="row text-center m-0">
-            <button
-              type="button"
-              className="c-dropdown-item col-4 px-0 d-flex gap-1 justify-content-center"
-              onClick={e => {
-                e.stopPropagation();
-                changeRefreshRate(-1);
-              }}
-              disabled={!refreshRate}>
-              <Icon name="chevron-down" />
-            </button>
-            <div className="col-4 d-flex align-items-center justify-content-center user-select-none">
-              {refreshRateTitle}
-            </div>
-            <button
-              type="button"
-              className="c-dropdown-item col-4 px-0 d-flex gap-1 justify-content-center"
-              onClick={e => {
-                e.stopPropagation();
-                changeRefreshRate(1);
-              }}
-              disabled={maxRefreshRate}>
-              <Icon name="chevron-up" />
-            </button>
-          </div>
-        </>
-      )}
+      <div className="c-dropdown-divider" />
+      <button
+        type="button"
+        className="c-dropdown-item w-100 text-start d-flex gap-1"
+        onClick={props.onFetchAllFeeds}>
+        <Icon className="me-1" name="rotate-cw" />
+        {t("refresh_feeds")}
+      </button>
+      <div className="c-dropdown-divider" />
+      <div className="c-dropdown-header" role="heading" aria-level={2}>
+        {t("auto_refresh")}
+      </div>
+      <div className="d-flex text-center">
+        <button
+          type="button"
+          className="c-dropdown-item w-100 px-0 d-flex gap-1 justify-content-center"
+          onClick={e => {
+            e.stopPropagation();
+            changeRefreshRate(-1);
+          }}
+          disabled={!refreshRate}>
+          <Icon name="chevron-down" />
+        </button>
+        <div className="w-100 d-flex align-items-center justify-content-center user-select-none">
+          {refreshRateTitle}
+        </div>
+        <button
+          type="button"
+          className="c-dropdown-item w-100 px-0 d-flex gap-1 justify-content-center"
+          onClick={e => {
+            e.stopPropagation();
+            changeRefreshRate(1);
+          }}
+          disabled={maxRefreshRate}>
+          <Icon name="chevron-up" />
+        </button>
+      </div>
 
       <div className="c-dropdown-divider" />
       <div className="c-dropdown-header" role="heading" aria-level={2}>
@@ -112,7 +105,6 @@ export default function DropdownFeedList(props: DropdownFeedListProps) {
           <Icon className="me-1" name="download" />
           {t("import")}
           <input
-            ref={fileInputRef}
             type="file"
             id="opml-import"
             onChange={props.onImportOPML}

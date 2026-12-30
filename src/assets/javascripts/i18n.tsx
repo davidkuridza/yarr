@@ -29,21 +29,7 @@ interface I18nContextType {
   setLang: (lang: Lang) => void;
 }
 
-const defaultBundle = createBundle("en");
-
-const defaultT: TranslateFn = (code, args) => {
-  const msg = defaultBundle.getMessage(code);
-  if (msg?.value) {
-    return defaultBundle.formatPattern(msg.value as Pattern, args);
-  }
-  return "";
-};
-
-const I18nContext = createContext<I18nContextType>({
-  t: defaultT,
-  lang: "en",
-  setLang: () => {},
-});
+const I18nContext = createContext<I18nContextType | null>(null);
 
 export function I18nProvider({
   initialLang = "en",
@@ -75,5 +61,5 @@ export function I18nProvider({
 }
 
 export function useI18n() {
-  return useContext(I18nContext);
+  return useContext(I18nContext)!; // main.tsx wraps the app in I18nProvider
 }

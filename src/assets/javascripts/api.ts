@@ -45,7 +45,6 @@ function api(method: string, endpoint: string, opts: ApiOptions = {}) {
   const init: RequestInit = {};
   init.method = method;
   init.headers = new Headers();
-  init.headers.set("x-requested-by", "yarr");
 
   if (query !== undefined) {
     const params = new URLSearchParams();
@@ -91,9 +90,6 @@ export default {
     delete(id: number): Promise<Response> {
       return api("delete", `./api/feeds/${id}`);
     },
-    list_items(id: number): Promise<Item[]> {
-      return api("get", `./api/feeds/${id}/items`).then(json<Item[]>);
-    },
     refresh(): Promise<Response> {
       return api("post", "./api/feeds/refresh");
     },
@@ -113,9 +109,6 @@ export default {
     },
     delete(id: number): Promise<Response> {
       return api("delete", `./api/folders/${id}`);
-    },
-    list_items(id: number): Promise<Item[]> {
-      return api("get", `./api/folders/${id}/items`).then(json<Item[]>);
     },
   },
   items: {

@@ -1,5 +1,4 @@
 type Event = {
-  selectFeed: [feed: number];
   navigateFeed: [dir: number];
   scrollContent: [dir: number];
 };

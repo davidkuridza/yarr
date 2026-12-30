@@ -15,8 +15,6 @@ const ItemModel = createModel(
     onError?: (err: Error, key: TranslationKey) => void,
   ) => {
     const details = signal<Item | null>(null);
-    const loading = signal(false);
-
     const selectedFeedId = computed(() => details.value?.feed_id ?? null);
 
     // Load details and auto-read, only while an article is selected.
@@ -28,10 +26,8 @@ const ItemModel = createModel(
       }
 
       untracked(async () => {
-        loading.value = true;
         const [err, item] = await to(api.items.get(id));
         if (selectedId.value !== id) return;
-        loading.value = false;
 
         if (err) {
           onError?.(err, "fail_load");
@@ -72,7 +68,7 @@ const ItemModel = createModel(
       }
     }
 
-    return { details, loading, selectedFeedId, toggle };
+    return { details, selectedFeedId, toggle };
   },
 );
 

@@ -364,26 +364,6 @@
   box-shadow: var(--v-shadow-lg);
   white-space: nowrap;
   pointer-events: auto;
-
-  & > .c-button-link {
-    line-height: 1;
-    opacity: 0.6;
-    &:hover {
-      opacity: 1;
-    }
-  }
-}
-
-.toast-enter-active {
-  transition: opacity 0.2s ease;
-}
-
-.toast-enter-from {
-  opacity: 0;
-}
-
-.toast-move {
-  transition: transform 0.2s ease;
 }
 
 .c-tooltip {
