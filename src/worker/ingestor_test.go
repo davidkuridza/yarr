@@ -60,7 +60,7 @@ func TestAddFeedTitle(t *testing.T) {
 			if result.Feed.Title != tc.want {
 				t.Errorf("title = %q; want %q", result.Feed.Title, tc.want)
 			}
-			if items := len(db.ListItems(model.ItemFilter{}, 2, false, false)); items != 1 {
+			if items := len(db.ListItems(model.ItemFilter{}, 2, false)); items != 1 {
 				t.Errorf("stored items = %d; want 1", items)
 			}
 		})

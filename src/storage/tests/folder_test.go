@@ -73,10 +73,10 @@ func TestUpdateFolder(t *testing.T) {
 
 		t.Run("rename only", func(t *testing.T) {
 			newTitle := "new title"
-			ok, err := db.UpdateFolder(folder.Id, model.UpdateFolderParams{
+			err := db.UpdateFolder(folder.Id, model.UpdateFolderParams{
 				Title: &newTitle,
 			})
-			if !ok || err != nil {
+			if err != nil {
 				t.Fatalf("UpdateFolder failed: %v", err)
 			}
 
@@ -91,10 +91,10 @@ func TestUpdateFolder(t *testing.T) {
 
 		t.Run("toggle expanded only", func(t *testing.T) {
 			isExpanded := false
-			ok, err := db.UpdateFolder(folder.Id, model.UpdateFolderParams{
+			err := db.UpdateFolder(folder.Id, model.UpdateFolderParams{
 				IsExpanded: &isExpanded,
 			})
-			if !ok || err != nil {
+			if err != nil {
 				t.Fatalf("UpdateFolder failed: %v", err)
 			}
 
@@ -110,11 +110,11 @@ func TestUpdateFolder(t *testing.T) {
 		t.Run("update both", func(t *testing.T) {
 			bothTitle := "both"
 			isExpanded := true
-			ok, err := db.UpdateFolder(folder.Id, model.UpdateFolderParams{
+			err := db.UpdateFolder(folder.Id, model.UpdateFolderParams{
 				Title:      &bothTitle,
 				IsExpanded: &isExpanded,
 			})
-			if !ok || err != nil {
+			if err != nil {
 				t.Fatalf("UpdateFolder failed: %v", err)
 			}
 
@@ -125,8 +125,8 @@ func TestUpdateFolder(t *testing.T) {
 		})
 
 		t.Run("update none", func(t *testing.T) {
-			ok, err := db.UpdateFolder(folder.Id, model.UpdateFolderParams{})
-			if !ok || err != nil {
+			err := db.UpdateFolder(folder.Id, model.UpdateFolderParams{})
+			if err != nil {
 				t.Fatalf("UpdateFolder failed: %v", err)
 			}
 

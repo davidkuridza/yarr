@@ -82,7 +82,7 @@ func denyCrossOrigin(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
-	settings := s.db(r).GetSettings()
+	settings := s.Storage.GetSettings()
 
 	writeHTML(w, http.StatusOK, s.Template.Lookup("index.html"), map[string]any{
 		"settings": settings,
@@ -114,14 +114,14 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"running": running,
-		"stats":   s.db(r).FeedStats(),
+		"stats":   s.Storage.FeedStats(),
 	})
 }
 
 func (s *Server) handleFolderList(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodGet:
-		writeJSON(w, http.StatusOK, s.db(r).ListFolders())
+		writeJSON(w, http.StatusOK, s.Storage.ListFolders())
 	case http.MethodPost:
 		var body FolderCreateForm
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
@@ -133,7 +133,7 @@ func (s *Server) handleFolderList(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Folder title missing."})
 			return
 		}
-		folder := s.db(r).CreateFolder(body.Title)
+		folder := s.Storage.CreateFolder(body.Title)
 		if folder == nil {
 			w.WriteHeader(http.StatusInternalServerError)
 			return
@@ -158,7 +158,7 @@ func (s *Server) handleFolder(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
-		if _, err := s.db(r).UpdateFolder(id, model.UpdateFolderParams{
+		if err := s.Storage.UpdateFolder(id, model.UpdateFolderParams{
 			Title:      body.Title,
 			IsExpanded: body.IsExpanded,
 		}); err != nil {
@@ -168,7 +168,7 @@ func (s *Server) handleFolder(w http.ResponseWriter, r *http.Request) {
 		}
 		w.WriteHeader(http.StatusOK)
 	case http.MethodDelete:
-		s.db(r).DeleteFolder(id)
+		s.Storage.DeleteFolder(id)
 		w.WriteHeader(http.StatusNoContent)
 	default:
 		w.WriteHeader(http.StatusMethodNotAllowed)
@@ -189,7 +189,7 @@ func (s *Server) handleFeedRefresh(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleFeedErrors(w http.ResponseWriter, r *http.Request) {
 	errors := make(map[int64]string)
-	states, err := s.db(r).ListFeedStates()
+	states, err := s.Storage.ListFeedStates()
 	if err == nil {
 		for _, state := range states {
 			if state.LastError != "" {
@@ -203,7 +203,7 @@ func (s *Server) handleFeedErrors(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleFeedList(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodGet:
-		writeJSON(w, http.StatusOK, s.db(r).ListFeeds())
+		writeJSON(w, http.StatusOK, s.Storage.ListFeeds())
 	case http.MethodPost:
 		var form FeedCreateForm
 		if err := json.NewDecoder(r.Body).Decode(&form); err != nil {
@@ -213,7 +213,7 @@ func (s *Server) handleFeedList(w http.ResponseWriter, r *http.Request) {
 		}
 
 		feedLink := FeedLink{URL: form.Url, Title: form.Title}
-		result, err := s.Ingestor.AddFeed(r.Context(), s.db(r), feedLink)
+		result, err := s.Ingestor.AddFeed(r.Context(), s.Storage, feedLink)
 		switch {
 		case errors.Is(err, ErrNotStored):
 			slog.ErrorContext(r.Context(), "create feed", "url", feedLink.URL, "error", err)
@@ -230,7 +230,7 @@ func (s *Server) handleFeedList(w http.ResponseWriter, r *http.Request) {
 		case result.Feed != nil:
 			feed := result.Feed
 			if form.FolderID != nil {
-				if _, err := s.db(r).UpdateFeed(
+				if err := s.Storage.UpdateFeed(
 					feed.Id,
 					model.UpdateFeedParams{FolderID: model.SetNullable(form.FolderID)},
 				); err != nil {
@@ -261,7 +261,7 @@ func (s *Server) handleFeed(w http.ResponseWriter, r *http.Request) {
 	}
 	switch r.Method {
 	case http.MethodPut:
-		feed := s.db(r).GetFeed(id)
+		feed := s.Storage.GetFeed(id)
 		if feed == nil {
 			w.WriteHeader(http.StatusBadRequest)
 			return
@@ -292,14 +292,14 @@ func (s *Server) handleFeed(w http.ResponseWriter, r *http.Request) {
 			}
 			params.FeedLink = &link
 		}
-		if _, err := s.db(r).UpdateFeed(id, params); err != nil {
+		if err := s.Storage.UpdateFeed(id, params); err != nil {
 			slog.ErrorContext(r.Context(), "update feed", "feed_id", id, "error", err)
 			w.WriteHeader(http.StatusInternalServerError)
 			return
 		}
 		w.WriteHeader(http.StatusOK)
 	case http.MethodDelete:
-		s.db(r).DeleteFeed(id)
+		s.Storage.DeleteFeed(id)
 		w.WriteHeader(http.StatusNoContent)
 	default:
 		w.WriteHeader(http.StatusMethodNotAllowed)
@@ -314,7 +314,7 @@ func (s *Server) handleItem(w http.ResponseWriter, r *http.Request) {
 	}
 	switch r.Method {
 	case http.MethodGet:
-		item := s.db(r).GetItem(id)
+		item := s.Storage.GetItem(id)
 		if item == nil {
 			w.WriteHeader(http.StatusBadRequest)
 			return
@@ -322,7 +322,7 @@ func (s *Server) handleItem(w http.ResponseWriter, r *http.Request) {
 
 		// runtime fix for relative links
 		if !htmlutil.IsAPossibleLink(item.Link) {
-			if feed := s.db(r).GetFeed(item.FeedId); feed != nil {
+			if feed := s.Storage.GetFeed(item.FeedId); feed != nil {
 				item.Link = htmlutil.AbsoluteUrl(item.Link, feed.Link)
 			}
 		}
@@ -341,7 +341,7 @@ func (s *Server) handleItem(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if body.Status != nil {
-			s.db(r).UpdateItem(id, model.UpdateItemParams{Status: body.Status})
+			s.Storage.UpdateItem(id, model.UpdateItemParams{Status: body.Status})
 		}
 		w.WriteHeader(http.StatusOK)
 	default:
@@ -374,8 +374,8 @@ func (s *Server) handleItemList(w http.ResponseWriter, r *http.Request) {
 		}
 		newestFirst := query.Get("oldest_first") != "true"
 
-		maxID := s.db(r).MaxItemID()
-		items := s.db(r).ListItems(filter, perPage+1, newestFirst, true)
+		maxID := s.Storage.MaxItemID()
+		items := s.Storage.ListItems(filter, perPage+1, newestFirst)
 		hasMore := false
 		if len(items) == perPage+1 {
 			hasMore = true
@@ -422,7 +422,7 @@ func (s *Server) handleItemList(w http.ResponseWriter, r *http.Request) {
 			}
 			filter.MaxID = &maxID
 		}
-		s.db(r).MarkItemsRead(filter)
+		s.Storage.MarkItemsRead(filter)
 		w.WriteHeader(http.StatusOK)
 	default:
 		w.WriteHeader(http.StatusMethodNotAllowed)
@@ -432,14 +432,14 @@ func (s *Server) handleItemList(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleSettings(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodGet:
-		writeJSON(w, http.StatusOK, s.db(r).GetSettings())
+		writeJSON(w, http.StatusOK, s.Storage.GetSettings())
 	case http.MethodPut:
 		var params model.UpdateSettingsParams
 		if err := json.NewDecoder(r.Body).Decode(&params); err != nil {
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
-		if s.db(r).UpdateSettings(params) {
+		if s.Storage.UpdateSettings(params) {
 			if s.Scheduler != nil && params.RefreshRate != nil {
 				s.Scheduler.SetRefreshRate(*params.RefreshRate)
 			}
@@ -462,7 +462,7 @@ func (s *Server) handleOPMLImport(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		if err := s.Ingestor.AddOPML(r.Context(), s.db(r), file); err != nil {
+		if err := s.Ingestor.AddOPML(r.Context(), s.Storage, file); err != nil {
 			status, level := http.StatusBadRequest, slog.LevelWarn
 			if errors.Is(err, ErrNotStored) {
 				status, level = http.StatusInternalServerError, slog.LevelError
@@ -488,7 +488,7 @@ func (s *Server) handleOPMLExport(w http.ResponseWriter, r *http.Request) {
 		doc := opml.Folder{}
 
 		feedsByFolderID := make(map[int64][]*model.Feed)
-		for _, feed := range s.db(r).ListFeeds() {
+		for _, feed := range s.Storage.ListFeeds() {
 			if feed.FolderId == nil {
 				doc.Feeds = append(doc.Feeds, opml.Feed{
 					Title:   feed.Title,
@@ -501,7 +501,7 @@ func (s *Server) handleOPMLExport(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 
-		for _, folder := range s.db(r).ListFolders() {
+		for _, folder := range s.Storage.ListFolders() {
 			folderFeeds := feedsByFolderID[folder.Id]
 			if len(folderFeeds) == 0 {
 				continue

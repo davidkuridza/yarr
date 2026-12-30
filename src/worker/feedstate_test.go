@@ -2,10 +2,9 @@ package worker
 
 import (
 	"context"
+	"errors"
 	"testing"
-	"time"
 
-	"github.com/davidkuridza/yarr/src/client"
 	"github.com/davidkuridza/yarr/src/storage"
 	"github.com/davidkuridza/yarr/src/storage/model"
 )
@@ -20,47 +19,49 @@ func newTestDB(t *testing.T) storage.Storage {
 	return db
 }
 
-func TestFeedStateStoreGet(t *testing.T) {
+func TestLoadFeedState(t *testing.T) {
 	t.Parallel()
 
 	db := newTestDB(t)
 	feed := db.CreateFeed(model.CreateFeedParams{Title: "Test", FeedLink: "http://example.com"})
 	lmod := "Wed, 04 Mar 2026 05:06:07 GMT"
 	etag := "v1"
-	if _, err := db.UpdateFeedState(feed.Id, model.UpdateFeedStateParams{HTTPLastModified: &lmod, HTTPEtag: &etag}); err != nil {
+	if err := db.UpdateFeedState(feed.Id, model.UpdateFeedStateParams{HTTPLastModified: &lmod, HTTPEtag: &etag}); err != nil {
 		t.Fatal(err)
 	}
 
-	state, err := NewFeedStateStore(db).Get(contextSetFeedID(context.Background(), feed.Id))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if want := (client.State{ETag: etag, LastModified: lmod}); state != want {
+	state := loadFeedState(context.Background(), db, feed.Id)
+	if want := (feedState{ETag: etag, LastModified: lmod}); state != want {
 		t.Errorf("state = %+v; want %+v", state, want)
 	}
 }
 
-func TestFeedStateStoreGetMissingState(t *testing.T) {
+func TestLoadFeedStateMissing(t *testing.T) {
 	t.Parallel()
 
 	db := newTestDB(t)
 	feed := db.CreateFeed(model.CreateFeedParams{Title: "Test", FeedLink: "http://example.com"})
 
-	state, err := NewFeedStateStore(db).Get(contextSetFeedID(context.Background(), feed.Id))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if state != (client.State{}) {
+	state := loadFeedState(context.Background(), db, feed.Id)
+	if state != (feedState{}) {
 		t.Errorf("state = %+v; want empty", state)
 	}
 }
 
-func TestFeedStateStoreMissingFeedID(t *testing.T) {
+type unreadableStateStorage struct {
+	storage.Storage
+}
+
+func (unreadableStateStorage) GetFeedState(int64) (*model.FeedState, error) {
+	return &model.FeedState{HTTPEtag: "stale"}, errors.New("db down")
+}
+
+func TestLoadFeedStateReadError(t *testing.T) {
 	t.Parallel()
 
-	store := NewFeedStateStore(newTestDB(t))
-	if _, err := store.Get(context.Background()); err == nil {
-		t.Error("Get: expected error without a feed id in context")
+	state := loadFeedState(context.Background(), unreadableStateStorage{}, 1)
+	if state != (feedState{}) {
+		t.Errorf("state = %+v; want empty", state)
 	}
 }
 
@@ -70,8 +71,7 @@ func TestSaveFeedState(t *testing.T) {
 	db := newTestDB(t)
 	feed := db.CreateFeed(model.CreateFeedParams{Title: "Test", FeedLink: "http://example.com"})
 
-	before := time.Now().UTC()
-	err := saveFeedState(db, feed.Id, client.State{
+	err := saveFeedState(db, feed.Id, feedState{
 		ETag:         "v2",
 		LastModified: "Thu, 07 May 2026 08:09:10 GMT",
 	})
@@ -91,8 +91,5 @@ func TestSaveFeedState(t *testing.T) {
 	}
 	if state.HTTPLastModified != "Thu, 07 May 2026 08:09:10 GMT" {
 		t.Errorf("HTTPLastModified = %q", state.HTTPLastModified)
-	}
-	if state.LastRefreshed.Before(before) {
-		t.Errorf("LastRefreshed = %v; want >= %v", state.LastRefreshed, before)
 	}
 }

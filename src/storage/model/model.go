@@ -14,13 +14,12 @@ import (
 var ErrFeedStateNotFound = errors.New("feed state not found")
 
 type Feed struct {
-	Id          int64  `json:"id"`
-	FolderId    *int64 `json:"folder_id"`
-	Title       string `json:"title"`
-	Description string `json:"description"`
-	Link        string `json:"link"`
-	FeedLink    string `json:"feed_link"`
-	Icon        *Icon  `json:"icon,omitempty"`
+	Id       int64  `json:"id"`
+	FolderId *int64 `json:"folder_id"`
+	Title    string `json:"title"`
+	Link     string `json:"link"`
+	FeedLink string `json:"feed_link"`
+	Icon     *Icon  `json:"icon,omitempty"`
 }
 
 // Icon holds a feed favicon's raw bytes and serializes to a self-describing
@@ -67,11 +66,10 @@ func (i Icon) Value() (driver.Value, error) {
 }
 
 type CreateFeedParams struct {
-	Title       string
-	Description string
-	Link        string
-	FeedLink    string
-	FolderID    *int64
+	Title    string
+	Link     string
+	FeedLink string
+	FolderID *int64
 }
 
 type Item struct {
@@ -248,14 +246,12 @@ func SettingsDefault() Settings {
 
 type FeedState struct {
 	FeedID           int64
-	LastRefreshed    time.Time
 	LastError        string
 	HTTPLastModified string
 	HTTPEtag         string
 }
 
 type UpdateFeedStateParams struct {
-	LastRefreshed    *time.Time
 	LastError        *string
 	HTTPLastModified *string
 	HTTPEtag         *string

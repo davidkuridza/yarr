@@ -26,7 +26,7 @@ func Text(node *html.Node) string {
 	}
 	nodes := FindNodes(node, isTextNode)
 	text := make([]string, len(nodes))
-	for i, n := range FindNodes(node, isTextNode) {
+	for i, n := range nodes {
 		text[i] = strings.TrimSpace(n.Data)
 	}
 	return strings.Join(text, " ")

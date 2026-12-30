@@ -15,13 +15,13 @@ func (s *SQLiteStorage) CreateFeed(params model.CreateFeedParams) *model.Feed {
 	if title == "" {
 		title = params.FeedLink
 	}
+	// '' not NULL: older releases scan description into a string
 	row := s.db.QueryRowContext(context.Background(), `
 		insert into feeds (title, description, link, feed_link, folder_id)
-		values (:title, :description, :link, :feed_link, :folder_id)
+		values (:title, '', :link, :feed_link, :folder_id)
 		on conflict (feed_link) do update set folder_id = coalesce(:folder_id, folder_id)
         returning id, folder_id`,
 		sql.Named("title", title),
-		sql.Named("description", params.Description),
 		sql.Named("link", params.Link),
 		sql.Named("feed_link", params.FeedLink),
 		sql.Named("folder_id", params.FolderID),
@@ -35,12 +35,11 @@ func (s *SQLiteStorage) CreateFeed(params model.CreateFeedParams) *model.Feed {
 		return nil
 	}
 	return &model.Feed{
-		Id:          id,
-		Title:       title,
-		Description: params.Description,
-		Link:        params.Link,
-		FeedLink:    params.FeedLink,
-		FolderId:    folderID,
+		Id:       id,
+		Title:    title,
+		Link:     params.Link,
+		FeedLink: params.FeedLink,
+		FolderId: folderID,
 	}
 }
 
@@ -60,7 +59,7 @@ func (s *SQLiteStorage) DeleteFeed(feedId int64) bool {
 	return nrows == 1
 }
 
-func (s *SQLiteStorage) UpdateFeed(feedId int64, params model.UpdateFeedParams) (bool, error) {
+func (s *SQLiteStorage) UpdateFeed(feedId int64, params model.UpdateFeedParams) error {
 	_, err := s.db.ExecContext(context.Background(), `
 		update feeds set
 			title     = coalesce(:title, title),
@@ -79,15 +78,15 @@ func (s *SQLiteStorage) UpdateFeed(feedId int64, params model.UpdateFeedParams) 
 	)
 	if err != nil {
 		slog.Error("update feed", "feed_id", feedId, "error", err)
-		return false, fmt.Errorf("update feed: %w", err)
+		return fmt.Errorf("update feed: %w", err)
 	}
-	return true, nil
+	return nil
 }
 
 func (s *SQLiteStorage) ListFeeds() []model.Feed {
 	result := make([]model.Feed, 0)
 	rows, err := s.db.QueryContext(context.Background(), `
-		select id, folder_id, title, description, link, feed_link, icon
+		select id, folder_id, title, link, feed_link, icon
 		from feeds
 		order by title collate nocase
 	`)
@@ -103,7 +102,6 @@ func (s *SQLiteStorage) ListFeeds() []model.Feed {
 			&f.Id,
 			&f.FolderId,
 			&f.Title,
-			&f.Description,
 			&f.Link,
 			&f.FeedLink,
 			&f.Icon,

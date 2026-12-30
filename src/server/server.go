@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/davidkuridza/yarr/src/content/scraper"
 	"github.com/davidkuridza/yarr/src/storage"
 	"github.com/davidkuridza/yarr/src/storage/model"
 )
@@ -27,10 +28,7 @@ type FeedScheduler interface {
 	SetRefreshRate(minutes int64)
 }
 
-type FeedLink struct {
-	URL   string `json:"url"`
-	Title string `json:"title"`
-}
+type FeedLink = scraper.FeedLink
 
 type AddFeedResult struct {
 	Feed    *model.Feed
@@ -54,7 +52,7 @@ type Server struct {
 	BasePath string
 	Hosts    []string
 
-	Storage   StorageProvider
+	Storage   storage.Storage
 	Scheduler FeedScheduler
 	Ingestor  FeedIngestor
 
@@ -111,8 +109,4 @@ func (s *Server) Start(ctx context.Context) error {
 		return fmt.Errorf("shut down: %w", err)
 	}
 	return nil
-}
-
-func (s *Server) db(r *http.Request) storage.Storage {
-	return s.Storage.GetStorage(r)
 }

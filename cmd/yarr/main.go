@@ -107,12 +107,9 @@ func run(ctx context.Context) error {
 
 	srv.BasePath = basePath(basepath)
 
-	wrk := worker.NewWorker(
-		store,
-		client.New(Version, worker.NewFeedStateStore(store)),
-	)
+	wrk := worker.NewWorker(store, client.New(Version))
 
-	srv.Storage = server.NewLocalStorage(store)
+	srv.Storage = store
 	srv.Scheduler = wrk
 	srv.Ingestor = wrk
 

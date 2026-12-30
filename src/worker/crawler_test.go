@@ -93,12 +93,35 @@ func TestRelativeItemLinkAfterFeedMoved(t *testing.T) {
 		t.Errorf("DiscoverFeed item link = %q; want %q", got, want)
 	}
 
-	items, _, err := listItems(t.Context(), srv.Client(), model.Feed{FeedLink: srv.URL + "/feed.xml"})
+	items, _, err := listItems(t.Context(), srv.Client(), model.Feed{FeedLink: srv.URL + "/feed.xml"}, feedState{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if got := items[0].Link; got != want {
 		t.Errorf("listItems item link = %q; want %q", got, want)
+	}
+}
+
+func TestListItemsSendsSavedStateAfterRedirect(t *testing.T) {
+	t.Parallel()
+
+	saved := feedState{ETag: `"abc"`, LastModified: "Wed, 04 Mar 2026 05:06:07 GMT"}
+	var got feedState
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/old.xml" {
+			http.Redirect(w, r, "/feed.xml", http.StatusMovedPermanently)
+			return
+		}
+		got = feedState{ETag: r.Header.Get("If-None-Match"), LastModified: r.Header.Get("If-Modified-Since")}
+		w.WriteHeader(http.StatusNotModified)
+	}))
+	defer srv.Close()
+
+	if _, _, err := listItems(t.Context(), srv.Client(), model.Feed{FeedLink: srv.URL + "/old.xml"}, saved); err != nil {
+		t.Fatal(err)
+	}
+	if got != saved {
+		t.Errorf("server saw %+v; want %+v", got, saved)
 	}
 }
 
@@ -120,7 +143,7 @@ func TestListItemsRejectsOversizedBody(t *testing.T) {
 
 	errCh := make(chan error, 1)
 	go func() {
-		_, _, err := listItems(t.Context(), srv.Client(), model.Feed{FeedLink: srv.URL})
+		_, _, err := listItems(t.Context(), srv.Client(), model.Feed{FeedLink: srv.URL}, feedState{})
 		errCh <- err
 	}()
 

@@ -5,15 +5,6 @@ import (
 	"strings"
 )
 
-func Any(els []string, el string, match func(string, string) bool) bool {
-	for _, x := range els {
-		if match(x, el) {
-			return true
-		}
-	}
-	return false
-}
-
 func AbsoluteUrl(href, base string) string {
 	baseUrl, err := url.Parse(base)
 	if err != nil {

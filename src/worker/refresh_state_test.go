@@ -8,7 +8,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/davidkuridza/yarr/src/client"
 	"github.com/davidkuridza/yarr/src/storage"
 	"github.com/davidkuridza/yarr/src/storage/model"
 )
@@ -58,15 +57,14 @@ func TestRefreshSavesValidators(t *testing.T) {
 		failStore bool
 		wantETag  string
 		wantLmod  string
-		wantSaved bool
 	}{
 		{name: "cut-off body", status: http.StatusOK, etag: newETag, lmod: newLmod, body: cutOff},
 		{
 			name: "items not stored", status: http.StatusOK, etag: newETag, lmod: newLmod, body: full,
 			seed: true, failStore: true, wantETag: oldETag, wantLmod: oldLmod,
 		},
-		{name: "success", status: http.StatusOK, etag: newETag, lmod: newLmod, body: full, wantETag: newETag, wantLmod: newLmod, wantSaved: true},
-		{name: "no items", status: http.StatusOK, etag: newETag, lmod: newLmod, body: empty, wantETag: newETag, wantLmod: newLmod, wantSaved: true},
+		{name: "success", status: http.StatusOK, etag: newETag, lmod: newLmod, body: full, wantETag: newETag, wantLmod: newLmod},
+		{name: "no items", status: http.StatusOK, etag: newETag, lmod: newLmod, body: empty, wantETag: newETag, wantLmod: newLmod},
 		{name: "no validators", status: http.StatusOK, body: full, seed: true, wantETag: oldETag, wantLmod: oldLmod},
 		{name: "not a 200", status: http.StatusNonAuthoritativeInfo, etag: newETag, body: full},
 	} {
@@ -99,13 +97,12 @@ func TestRefreshSavesValidators(t *testing.T) {
 			feed := db.CreateFeed(model.CreateFeedParams{FeedLink: srv.URL + "/feed"})
 			if tc.seed {
 				etag, lmod := oldETag, oldLmod
-				if _, err := db.UpdateFeedState(feed.Id, model.UpdateFeedStateParams{HTTPEtag: &etag, HTTPLastModified: &lmod}); err != nil {
+				if err := db.UpdateFeedState(feed.Id, model.UpdateFeedStateParams{HTTPEtag: &etag, HTTPLastModified: &lmod}); err != nil {
 					t.Fatal(err)
 				}
 			}
 
 			c := srv.Client()
-			c.Transport = client.ConditionalRequests(NewFeedStateStore(db), c.Transport)
 			w := NewWorker(db, c)
 			state := func() *model.FeedState {
 				t.Helper()
@@ -121,9 +118,6 @@ func TestRefreshSavesValidators(t *testing.T) {
 			if got.HTTPEtag != tc.wantETag || got.HTTPLastModified != tc.wantLmod {
 				t.Errorf("validators = %q, %q; want %q, %q", got.HTTPEtag, got.HTTPLastModified, tc.wantETag, tc.wantLmod)
 			}
-			if saved := got.LastRefreshed.Unix() != 0; saved != tc.wantSaved {
-				t.Errorf("LastRefreshed = %v; want set: %v", got.LastRefreshed, tc.wantSaved)
-			}
 			if tc.failStore && got.LastError == "" {
 				t.Error("LastError is empty; want the storage failure")
 			}
@@ -135,8 +129,8 @@ func TestRefreshSavesValidators(t *testing.T) {
 			}
 			if tc.failStore {
 				got = state()
-				if got.HTTPEtag != newETag || got.LastError != "" || len(db.ListItems(model.ItemFilter{}, 10, false, false)) != 1 {
-					t.Errorf("after retry: etag %q, error %q, items %d; want %q, none, 1", got.HTTPEtag, got.LastError, len(db.ListItems(model.ItemFilter{}, 10, false, false)), newETag)
+				if got.HTTPEtag != newETag || got.LastError != "" || len(db.ListItems(model.ItemFilter{}, 10, false)) != 1 {
+					t.Errorf("after retry: etag %q, error %q, items %d; want %q, none, 1", got.HTTPEtag, got.LastError, len(db.ListItems(model.ItemFilter{}, 10, false)), newETag)
 				}
 			}
 		})

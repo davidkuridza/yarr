@@ -1,9 +1,6 @@
 package client
 
-import (
-	"context"
-	"net/http"
-)
+import "net/http"
 
 type roundTripperFunc func(*http.Request) (*http.Response, error)
 
@@ -16,38 +13,5 @@ func UserAgent(userAgent string, next http.RoundTripper) http.RoundTripper {
 		req = req.Clone(req.Context())
 		req.Header.Set("User-Agent", userAgent)
 		return next.RoundTrip(req)
-	})
-}
-
-type State struct {
-	ETag         string
-	LastModified string
-}
-
-type StateStore interface {
-	Get(ctx context.Context) (State, error)
-}
-
-func ConditionalRequests(store StateStore, next http.RoundTripper) http.RoundTripper {
-	return roundTripperFunc(func(r *http.Request) (*http.Response, error) {
-		if r.Method != http.MethodGet && r.Method != http.MethodHead {
-			return next.RoundTrip(r)
-		}
-		ctx := r.Context()
-
-		state, err := store.Get(ctx)
-		if err != nil {
-			return next.RoundTrip(r)
-		}
-
-		r = r.Clone(ctx)
-		if state.ETag != "" {
-			r.Header.Set("If-None-Match", state.ETag)
-		}
-		if state.LastModified != "" {
-			r.Header.Set("If-Modified-Since", state.LastModified)
-		}
-
-		return next.RoundTrip(r)
 	})
 }

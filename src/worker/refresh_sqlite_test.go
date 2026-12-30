@@ -11,7 +11,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/davidkuridza/yarr/src/client"
 	"github.com/davidkuridza/yarr/src/storage"
 	"github.com/davidkuridza/yarr/src/storage/model"
 )
@@ -73,7 +72,6 @@ func TestSQLiteRefreshETags(t *testing.T) {
 		}
 	}
 	c := srv.Client()
-	c.Transport = client.ConditionalRequests(NewFeedStateStore(db), c.Transport)
 	c.Timeout = 10 * time.Second
 	w := NewWorker(db, c)
 	for pass := 1; pass <= 3; pass++ {
@@ -86,7 +84,7 @@ func TestSQLiteRefreshETags(t *testing.T) {
 			}
 			time.Sleep(time.Millisecond)
 		}
-		n := len(db.ListItems(model.ItemFilter{}, feeds*items+1, false, false))
+		n := len(db.ListItems(model.ItemFilter{}, feeds*items+1, false))
 		t.Logf("pass=%d rows=%d want=%d 304s=%d cumulative_failed_batches=%d",
 			pass, n, feeds*items, hits.Load(), db.failures.Load())
 		if n != feeds*items || db.failures.Load() != 0 {

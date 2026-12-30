@@ -9,7 +9,6 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/davidkuridza/yarr/src/client"
 	"github.com/davidkuridza/yarr/src/storage"
 	"github.com/davidkuridza/yarr/src/storage/model"
 )
@@ -19,7 +18,7 @@ const NUM_WORKERS = 4
 type refreshResult struct {
 	feedID int64
 	items  []model.Item
-	state  client.State
+	state  feedState
 }
 
 type Worker struct {
@@ -58,7 +57,7 @@ func (w *Worker) FindFeedFavicon(ctx context.Context, feed model.Feed) {
 		slog.WarnContext(ctx, "find favicon", "feed_url", feed.FeedLink, "site_url", feed.Link, "error", err)
 	}
 	if icon != nil {
-		if _, err := w.db.UpdateFeed(feed.Id, model.UpdateFeedParams{Icon: model.SetNullable(icon)}); err != nil {
+		if err := w.db.UpdateFeed(feed.Id, model.UpdateFeedParams{Icon: model.SetNullable(icon)}); err != nil {
 			slog.ErrorContext(ctx, "save favicon", "feed_id", feed.Id, "error", err)
 		}
 	}
@@ -145,8 +144,6 @@ func (w *Worker) nextRound() []model.Feed {
 }
 
 func (w *Worker) refreshRound(ctx context.Context, feeds []model.Feed) {
-	// w.db.ResetFeedErrors()
-
 	srcqueue := make(chan model.Feed, len(feeds))
 	dstqueue := make(chan refreshResult)
 
@@ -175,7 +172,7 @@ func (w *Worker) store(result refreshResult) {
 		w.setFeedError(result.feedID, &msg)
 		return
 	}
-	if result.state == (client.State{}) {
+	if result.state == (feedState{}) {
 		return
 	}
 	if err := saveFeedState(w.db, result.feedID, result.state); err != nil {
@@ -184,7 +181,7 @@ func (w *Worker) store(result refreshResult) {
 }
 
 func (w *Worker) setFeedError(feedID int64, msg *string) {
-	if _, err := w.db.UpdateFeedState(feedID, model.UpdateFeedStateParams{LastError: msg}); err != nil {
+	if err := w.db.UpdateFeedState(feedID, model.UpdateFeedStateParams{LastError: msg}); err != nil {
 		slog.Error("update feed state", "feed_id", feedID, "error", err)
 	}
 }
@@ -194,7 +191,7 @@ func (w *Worker) worker(ctx context.Context, srcqueue <-chan model.Feed, dstqueu
 		empty := ""
 		w.setFeedError(feed.Id, &empty)
 
-		items, state, err := listItems(ctx, w.client, feed)
+		items, state, err := listItems(ctx, w.client, feed, loadFeedState(ctx, w.db, feed.Id))
 		if err != nil {
 			errMsg := err.Error()
 			w.setFeedError(feed.Id, &errMsg)

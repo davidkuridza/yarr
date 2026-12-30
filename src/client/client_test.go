@@ -7,12 +7,6 @@ import (
 	"time"
 )
 
-type stubRoundTripper func(*http.Request) (*http.Response, error)
-
-func (f stubRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
-	return f(req)
-}
-
 func get(t *testing.T, client *http.Client, url string) {
 	t.Helper()
 	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, url, nil)
@@ -34,7 +28,7 @@ func get(t *testing.T, client *http.Client, url string) {
 func TestDefaults(t *testing.T) {
 	t.Parallel()
 
-	if got := New("", &memoryStateStore{}).Timeout; got != 120*time.Second {
+	if got := New("").Timeout; got != 120*time.Second {
 		t.Errorf("Timeout = %v; want 2m0s", got)
 	}
 

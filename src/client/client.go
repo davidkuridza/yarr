@@ -18,10 +18,10 @@ const (
 	maxIdleConnsPerHost   = 1
 )
 
-func New(version string, state StateStore) *http.Client {
+func New(version string) *http.Client {
 	return &http.Client{
 		Timeout:   requestTimeout,
-		Transport: UserAgent(userAgentPrefix+version, ConditionalRequests(state, newTransport())),
+		Transport: UserAgent(userAgentPrefix+version, newTransport()),
 	}
 }
 

@@ -169,7 +169,7 @@ func BenchmarkListItems_All(b *testing.B) {
 	createBenchFeed(db, "all", 10000)
 
 	for b.Loop() {
-		db.ListItems(model.ItemFilter{}, 50, false, false)
+		db.ListItems(model.ItemFilter{}, 50, false)
 	}
 }
 
@@ -178,7 +178,7 @@ func BenchmarkListItems_ByFeed(b *testing.B) {
 	feed := createBenchFeed(db, "feed", 10000)
 
 	for b.Loop() {
-		db.ListItems(model.ItemFilter{FeedID: &feed.Id}, 50, false, false)
+		db.ListItems(model.ItemFilter{FeedID: &feed.Id}, 50, false)
 	}
 }
 
@@ -188,7 +188,7 @@ func BenchmarkListItems_ByStatus(b *testing.B) {
 	starred := model.STARRED
 
 	for b.Loop() {
-		db.ListItems(model.ItemFilter{Status: &starred}, 50, false, false)
+		db.ListItems(model.ItemFilter{Status: &starred}, 50, false)
 	}
 }
 
@@ -210,7 +210,7 @@ func BenchmarkListItems_Search(b *testing.B) {
 	query := "searchable"
 
 	for b.Loop() {
-		db.ListItems(model.ItemFilter{Search: &query}, 50, false, false)
+		db.ListItems(model.ItemFilter{Search: &query}, 50, false)
 	}
 }
 
@@ -218,11 +218,11 @@ func BenchmarkListItems_Paginated(b *testing.B) {
 	db := perfDB(b)
 	feed := createBenchFeed(db, "page", 10000)
 
-	all := db.ListItems(model.ItemFilter{FeedID: &feed.Id}, 10000, false, false)
+	all := db.ListItems(model.ItemFilter{FeedID: &feed.Id}, 10000, false)
 	cursor := all[len(all)/2].Id
 
 	for b.Loop() {
-		db.ListItems(model.ItemFilter{After: &cursor}, 50, false, false)
+		db.ListItems(model.ItemFilter{After: &cursor}, 50, false)
 	}
 }
 

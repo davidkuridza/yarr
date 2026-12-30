@@ -12,7 +12,6 @@ import (
 
 	"golang.org/x/net/html/charset"
 
-	"github.com/davidkuridza/yarr/src/client"
 	"github.com/davidkuridza/yarr/src/content/scraper"
 	"github.com/davidkuridza/yarr/src/parser"
 	"github.com/davidkuridza/yarr/src/storage/model"
@@ -191,12 +190,17 @@ func ConvertItems(items []parser.Item, feed model.Feed) []model.Item {
 	return result
 }
 
-func listItems(ctx context.Context, c *http.Client, f model.Feed) ([]model.Item, client.State, error) {
-	var state client.State
-	ctx = contextSetFeedID(ctx, f.Id)
+func listItems(ctx context.Context, c *http.Client, f model.Feed, saved feedState) ([]model.Item, feedState, error) {
+	var state feedState
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, f.FeedLink, nil)
 	if err != nil {
 		return nil, state, fmt.Errorf("build feed request: %w", err)
+	}
+	if saved.ETag != "" {
+		req.Header.Set("If-None-Match", saved.ETag)
+	}
+	if saved.LastModified != "" {
+		req.Header.Set("If-Modified-Since", saved.LastModified)
 	}
 
 	res, err := c.Do(req)
@@ -221,7 +225,7 @@ func listItems(ctx context.Context, c *http.Client, f model.Feed) ([]model.Item,
 	}
 
 	if res.StatusCode == http.StatusOK {
-		state = client.State{ETag: res.Header.Get("ETag"), LastModified: res.Header.Get("Last-Modified")}
+		state = feedState{ETag: res.Header.Get("ETag"), LastModified: res.Header.Get("Last-Modified")}
 	}
 	return ConvertItems(feed.Items, f), state, nil
 }

@@ -26,7 +26,7 @@ func testServer() *Server {
 	server.Hosts = []string{"example.com"}
 	server.StaticFS = assets.StaticFS()
 	server.Template = assets.Templates()
-	server.Storage = NewLocalStorage(db)
+	server.Storage = db
 
 	return server
 }
@@ -88,12 +88,7 @@ func TestIndexSettings(t *testing.T) {
 	t.Parallel()
 
 	server := testServer()
-	local, ok := server.Storage.(*localStorage)
-	if !ok {
-		t.Fatalf("Storage is %T; want *localStorage", server.Storage)
-	}
-	db := local.storage
-	db.UpdateSettings(model.UpdateSettingsParams{
+	server.Storage.UpdateSettings(model.UpdateSettingsParams{
 		Language:      new("fr"),
 		ThemeName:     new("night"),
 		RefreshRate:   new(int64(15)),
@@ -140,7 +135,7 @@ func newFeedCreateServer(t *testing.T, ingestor FeedIngestor) http.Handler {
 	}
 	server := NewServer("127.0.0.1:8000")
 	server.Hosts = []string{"example.com"}
-	server.Storage = NewLocalStorage(db)
+	server.Storage = db
 	server.Ingestor = ingestor
 	return server.Handler()
 }
@@ -249,7 +244,7 @@ func TestFeedCreateKeepsFolder(t *testing.T) {
 
 	server := NewServer("127.0.0.1:8000")
 	server.Hosts = []string{"example.com"}
-	server.Storage = NewLocalStorage(db)
+	server.Storage = db
 	server.Ingestor = fakeIngestor{result: AddFeedResult{Feed: db.CreateFeed(params)}}
 	recorder := feedCreateRequest(t, server.Handler())
 
@@ -289,7 +284,7 @@ func TestFeedUpdateLink(t *testing.T) {
 	feed := db.CreateFeed(model.CreateFeedParams{Title: "t", FeedLink: "http://example.com/feed"})
 	server := NewServer("127.0.0.1:8000")
 	server.Hosts = []string{"example.com"}
-	server.Storage = NewLocalStorage(db)
+	server.Storage = db
 	handler := server.Handler()
 
 	for _, tc := range []struct {
@@ -324,7 +319,7 @@ func TestMarkItemsReadMaxID(t *testing.T) {
 	db.CreateItems([]model.Item{{GUID: "listed", FeedId: feed.Id}})
 	server := NewServer("127.0.0.1:8000")
 	server.Hosts = []string{"example.com"}
-	server.Storage = NewLocalStorage(db)
+	server.Storage = db
 	handler := server.Handler()
 
 	request := func(method, path string) *httptest.ResponseRecorder {
@@ -334,7 +329,7 @@ func TestMarkItemsReadMaxID(t *testing.T) {
 	}
 	unread := func() int {
 		status := model.UNREAD
-		return len(db.ListItems(model.ItemFilter{Status: &status}, 10, true, false))
+		return len(db.ListItems(model.ItemFilter{Status: &status}, 10, true))
 	}
 
 	var list struct {
@@ -378,9 +373,9 @@ func TestItemCaptionEntities(t *testing.T) {
 	}}})
 	server := NewServer("127.0.0.1:8000")
 	server.Hosts = []string{"example.com"}
-	server.Storage = NewLocalStorage(db)
+	server.Storage = db
 
-	id := db.ListItems(model.ItemFilter{}, 1, true, false)[0].Id
+	id := db.ListItems(model.ItemFilter{}, 1, true)[0].Id
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequestWithContext(t.Context(), "GET", fmt.Sprintf("/api/items/%d", id), nil)
 	server.Handler().ServeHTTP(recorder, request)
@@ -408,7 +403,7 @@ func TestItemListLeavesOutContent(t *testing.T) {
 	})
 	server := NewServer("127.0.0.1:8000")
 	server.Hosts = []string{"example.com"}
-	server.Storage = NewLocalStorage(db)
+	server.Storage = db
 
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequestWithContext(t.Context(), "GET", "/api/items", nil)
@@ -459,12 +454,12 @@ type failingStore struct {
 	storage.Storage
 }
 
-func (failingStore) UpdateFeed(int64, model.UpdateFeedParams) (bool, error) {
-	return false, errors.New("db down")
+func (failingStore) UpdateFeed(int64, model.UpdateFeedParams) error {
+	return errors.New("db down")
 }
 
-func (failingStore) UpdateFolder(int64, model.UpdateFolderParams) (bool, error) {
-	return false, errors.New("db down")
+func (failingStore) UpdateFolder(int64, model.UpdateFolderParams) error {
+	return errors.New("db down")
 }
 
 func TestUpdateFailureReturns500(t *testing.T) {
@@ -479,7 +474,7 @@ func TestUpdateFailureReturns500(t *testing.T) {
 
 	server := NewServer("127.0.0.1:8000")
 	server.Hosts = []string{"example.com"}
-	server.Storage = NewLocalStorage(failingStore{db})
+	server.Storage = failingStore{db}
 	server.Ingestor = fakeIngestor{result: AddFeedResult{Feed: feed}}
 	handler := server.Handler()
 
@@ -556,7 +551,7 @@ func TestNotStoredReturns500(t *testing.T) {
 	db, _ := storage.New(":memory:")
 	server := NewServer("127.0.0.1:8000")
 	server.Hosts = []string{"example.com"}
-	server.Storage = NewLocalStorage(noFolderStore{db})
+	server.Storage = noFolderStore{db}
 	server.Ingestor = fakeIngestor{err: fmt.Errorf("add: %w", ErrNotStored)}
 	handler := server.Handler()
 

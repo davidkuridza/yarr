@@ -161,7 +161,7 @@ func TestListItems(t *testing.T) {
 
 		// filter by folder_id
 
-		have := getItemGuids(db.ListItems(model.ItemFilter{FolderID: &scope.folder1.Id}, 10, false, false))
+		have := getItemGuids(db.ListItems(model.ItemFilter{FolderID: &scope.folder1.Id}, 10, false))
 		want := []string{"item111", "item112", "item113", "item121", "item122"}
 		if !reflect.DeepEqual(have, want) {
 			t.Logf("want: %#v", want)
@@ -169,7 +169,7 @@ func TestListItems(t *testing.T) {
 			t.Fail()
 		}
 
-		have = getItemGuids(db.ListItems(model.ItemFilter{FolderID: &scope.folder2.Id}, 10, false, false))
+		have = getItemGuids(db.ListItems(model.ItemFilter{FolderID: &scope.folder2.Id}, 10, false))
 		want = []string{"item211", "item212"}
 		if !reflect.DeepEqual(have, want) {
 			t.Logf("want: %#v", want)
@@ -179,7 +179,7 @@ func TestListItems(t *testing.T) {
 
 		// filter by feed_id
 
-		have = getItemGuids(db.ListItems(model.ItemFilter{FeedID: &scope.feed11.Id}, 10, false, false))
+		have = getItemGuids(db.ListItems(model.ItemFilter{FeedID: &scope.feed11.Id}, 10, false))
 		want = []string{"item111", "item112", "item113"}
 		if !reflect.DeepEqual(have, want) {
 			t.Logf("want: %#v", want)
@@ -187,7 +187,7 @@ func TestListItems(t *testing.T) {
 			t.Fail()
 		}
 
-		have = getItemGuids(db.ListItems(model.ItemFilter{FeedID: &scope.feed01.Id}, 10, false, false))
+		have = getItemGuids(db.ListItems(model.ItemFilter{FeedID: &scope.feed01.Id}, 10, false))
 		want = []string{"item011", "item012", "item013"}
 		if !reflect.DeepEqual(have, want) {
 			t.Logf("want: %#v", want)
@@ -198,7 +198,7 @@ func TestListItems(t *testing.T) {
 		// filter by status
 
 		starred := model.STARRED
-		have = getItemGuids(db.ListItems(model.ItemFilter{Status: &starred}, 10, false, false))
+		have = getItemGuids(db.ListItems(model.ItemFilter{Status: &starred}, 10, false))
 		want = []string{"item113", "item212", "item013"}
 		if !reflect.DeepEqual(have, want) {
 			t.Logf("want: %#v", want)
@@ -207,7 +207,7 @@ func TestListItems(t *testing.T) {
 		}
 
 		unread := model.UNREAD
-		have = getItemGuids(db.ListItems(model.ItemFilter{Status: &unread}, 10, false, false))
+		have = getItemGuids(db.ListItems(model.ItemFilter{Status: &unread}, 10, false))
 		want = []string{"item111", "item121", "item011"}
 		if !reflect.DeepEqual(have, want) {
 			t.Logf("want: %#v", want)
@@ -217,7 +217,7 @@ func TestListItems(t *testing.T) {
 
 		// limit
 
-		have = getItemGuids(db.ListItems(model.ItemFilter{}, 2, false, false))
+		have = getItemGuids(db.ListItems(model.ItemFilter{}, 2, false))
 		want = []string{"item111", "item112"}
 		if !reflect.DeepEqual(have, want) {
 			t.Logf("want: %#v", want)
@@ -226,7 +226,7 @@ func TestListItems(t *testing.T) {
 		}
 
 		// sort by date
-		have = getItemGuids(db.ListItems(model.ItemFilter{}, 4, true, false))
+		have = getItemGuids(db.ListItems(model.ItemFilter{}, 4, true))
 		want = []string{"item013", "item012", "item011", "item212"}
 		if !reflect.DeepEqual(have, want) {
 			t.Logf("want: %#v", want)
@@ -243,7 +243,7 @@ func TestListItemsPaginated(t *testing.T) {
 		testItemsSetup(db)
 
 		itemsByGUID := make(map[string]model.Item)
-		for _, item := range db.ListItems(model.ItemFilter{}, 1000, false, false) {
+		for _, item := range db.ListItems(model.ItemFilter{}, 1000, false) {
 			itemsByGUID[item.GUID] = item
 		}
 
@@ -251,7 +251,7 @@ func TestListItemsPaginated(t *testing.T) {
 		item121 := MustGet(itemsByGUID, "item121")
 
 		// all, newest first
-		have := getItemGuids(db.ListItems(model.ItemFilter{After: &item012.Id}, 3, true, false))
+		have := getItemGuids(db.ListItems(model.ItemFilter{After: &item012.Id}, 3, true))
 		want := []string{"item011", "item212", "item211"}
 		if !reflect.DeepEqual(have, want) {
 			t.Logf("want: %#v", want)
@@ -262,7 +262,7 @@ func TestListItemsPaginated(t *testing.T) {
 		// unread, newest first
 		unread := model.UNREAD
 		have = getItemGuids(
-			db.ListItems(model.ItemFilter{After: &item012.Id, Status: &unread}, 3, true, false),
+			db.ListItems(model.ItemFilter{After: &item012.Id, Status: &unread}, 3, true),
 		)
 		want = []string{"item011", "item121", "item111"}
 		if !reflect.DeepEqual(have, want) {
@@ -274,7 +274,7 @@ func TestListItemsPaginated(t *testing.T) {
 		// starred, oldest first
 		starred := model.STARRED
 		have = getItemGuids(
-			db.ListItems(model.ItemFilter{After: &item121.Id, Status: &starred}, 3, false, false),
+			db.ListItems(model.ItemFilter{After: &item121.Id, Status: &starred}, 3, false),
 		)
 		want = []string{"item212", "item013"}
 		if !reflect.DeepEqual(have, want) {
@@ -292,7 +292,7 @@ func TestMarkAllItemsRead(t *testing.T) {
 	dbtest(t, func(t *testing.T, db storage.Storage) {
 		testItemsSetup(db)
 		db.MarkItemsRead(model.MarkFilter{})
-		have := getItemGuids(db.ListItems(model.ItemFilter{Status: &read}, 10, false, false))
+		have := getItemGuids(db.ListItems(model.ItemFilter{Status: &read}, 10, false))
 		want := []string{
 			"item111", "item112", "item121", "item122",
 			"item211", "item011", "item012",
@@ -312,7 +312,7 @@ func TestMarkItemsReadByFolder(t *testing.T) {
 	dbtest(t, func(t *testing.T, db storage.Storage) {
 		scope := testItemsSetup(db)
 		db.MarkItemsRead(model.MarkFilter{FolderID: &scope.folder1.Id})
-		have := getItemGuids(db.ListItems(model.ItemFilter{Status: &read}, 10, false, false))
+		have := getItemGuids(db.ListItems(model.ItemFilter{Status: &read}, 10, false))
 		want := []string{
 			"item111", "item112", "item121", "item122",
 			"item211", "item012",
@@ -332,7 +332,7 @@ func TestMarkItemsReadByFeed(t *testing.T) {
 	dbtest(t, func(t *testing.T, db storage.Storage) {
 		scope := testItemsSetup(db)
 		db.MarkItemsRead(model.MarkFilter{FeedID: &scope.feed11.Id})
-		have := getItemGuids(db.ListItems(model.ItemFilter{Status: &read}, 10, false, false))
+		have := getItemGuids(db.ListItems(model.ItemFilter{Status: &read}, 10, false))
 		want := []string{
 			"item111", "item112", "item122",
 			"item211", "item012",
@@ -359,7 +359,7 @@ func TestMarkItemsReadUpToMaxID(t *testing.T) {
 
 		db.MarkItemsRead(model.MarkFilter{MaxID: &maxID})
 
-		have := getItemGuids(db.ListItems(model.ItemFilter{Status: &unread}, 10, false, false))
+		have := getItemGuids(db.ListItems(model.ItemFilter{Status: &unread}, 10, false))
 		if want := []string{"later"}; !reflect.DeepEqual(have, want) {
 			t.Errorf("unread = %v; want %v", have, want)
 		}
@@ -387,7 +387,7 @@ func TestDeleteOldItems(t *testing.T) {
 				db.CreateItems([]model.Item{items[99]})
 
 				db.DeleteOldItems()
-				remaining := db.ListItems(model.ItemFilter{FeedID: &feed.Id}, 1000, false, false)
+				remaining := db.ListItems(model.ItemFilter{FeedID: &feed.Id}, 1000, false)
 				if len(remaining) != 50 {
 					t.Errorf("expected 50 items, have %d", len(remaining))
 				}
@@ -414,7 +414,7 @@ func TestDeleteOldItems(t *testing.T) {
 				db.CreateItems([]model.Item{items[99]})
 
 				db.DeleteOldItems()
-				remaining := db.ListItems(model.ItemFilter{FeedID: &feed.Id}, 1000, false, false)
+				remaining := db.ListItems(model.ItemFilter{FeedID: &feed.Id}, 1000, false)
 				if len(remaining) != 100 {
 					t.Errorf("expected 100 items, have %d", len(remaining))
 				}
@@ -440,7 +440,7 @@ func TestDeleteOldItems(t *testing.T) {
 				db.CreateItems([]model.Item{items[99]})
 
 				// Star 10 old items that would otherwise be deleted (rn > 50 and old)
-				allItems := db.ListItems(model.ItemFilter{FeedID: &feed.Id}, 100, false, false)
+				allItems := db.ListItems(model.ItemFilter{FeedID: &feed.Id}, 100, false)
 				for _, item := range allItems {
 					guid, _ := strconv.Atoi(item.GUID)
 					if guid < 10 {
@@ -451,7 +451,7 @@ func TestDeleteOldItems(t *testing.T) {
 				db.DeleteOldItems()
 
 				// 50 (limit) + 10 (starred) = 60 items should remain.
-				remaining := db.ListItems(model.ItemFilter{FeedID: &feed.Id}, 1000, false, false)
+				remaining := db.ListItems(model.ItemFilter{FeedID: &feed.Id}, 1000, false)
 				if len(remaining) != 60 {
 					t.Errorf("expected 60 items, have %d", len(remaining))
 				}
@@ -491,40 +491,40 @@ func TestSearch(t *testing.T) {
 
 		// 1. Basic search
 		s1 := "emergency"
-		have := getItemGuids(db.ListItems(model.ItemFilter{Search: &s1}, 10, true, false))
+		have := getItemGuids(db.ListItems(model.ItemFilter{Search: &s1}, 10, true))
 		if !reflect.DeepEqual(have, []string{"i1"}) {
 			t.Errorf("basic search failed: expected [i1], got %v", have)
 		}
 
 		// 2. HTML stripping: Should find text, but NOT the tags
 		s2 := "test"
-		have = getItemGuids(db.ListItems(model.ItemFilter{Search: &s2}, 10, true, false))
+		have = getItemGuids(db.ListItems(model.ItemFilter{Search: &s2}, 10, true))
 		if !reflect.DeepEqual(have, []string{"i1"}) {
 			t.Errorf("html text search failed: expected [i1], got %v", have)
 		}
 
 		s3 := "secret-class"
-		have = getItemGuids(db.ListItems(model.ItemFilter{Search: &s3}, 10, true, false))
+		have = getItemGuids(db.ListItems(model.ItemFilter{Search: &s3}, 10, true))
 		if len(have) > 0 {
 			t.Errorf("html tag search should have failed but found: %v", have)
 		}
 
 		// 3. Multi-word (AND)
 		s4 := "broadcast system"
-		have = getItemGuids(db.ListItems(model.ItemFilter{Search: &s4}, 10, true, false))
+		have = getItemGuids(db.ListItems(model.ItemFilter{Search: &s4}, 10, true))
 		if !reflect.DeepEqual(have, []string{"i1"}) {
 			t.Errorf("multi-word search failed: expected [i1], got %v", have)
 		}
 
 		// 4. Unicode
 		s5 := "Привет"
-		have = getItemGuids(db.ListItems(model.ItemFilter{Search: &s5}, 10, true, false))
+		have = getItemGuids(db.ListItems(model.ItemFilter{Search: &s5}, 10, true))
 		if !reflect.DeepEqual(have, []string{"i2"}) {
 			t.Errorf("unicode search failed: expected [i2], got %v", have)
 		}
 
 		s6 := "世界"
-		have = getItemGuids(db.ListItems(model.ItemFilter{Search: &s6}, 10, true, false))
+		have = getItemGuids(db.ListItems(model.ItemFilter{Search: &s6}, 10, true))
 		if !reflect.DeepEqual(have, []string{"i2"}) {
 			t.Errorf("unicode search (CJK) failed: expected [i2], got %v", have)
 		}

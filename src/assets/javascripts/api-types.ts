@@ -12,7 +12,6 @@ export interface Feed {
   id: number;
   folder_id: number | null;
   title: string;
-  description: string;
   link: string;
   feed_link: string;
   icon?: string | null;

@@ -35,7 +35,7 @@ func (s *SQLiteStorage) DeleteFolder(folderId int64) bool {
 	return err == nil
 }
 
-func (s *SQLiteStorage) UpdateFolder(folderId int64, params model.UpdateFolderParams) (bool, error) {
+func (s *SQLiteStorage) UpdateFolder(folderId int64, params model.UpdateFolderParams) error {
 	_, err := s.db.ExecContext(context.Background(), `
 		update folders set
 			title       = coalesce(:title, title),
@@ -48,9 +48,9 @@ func (s *SQLiteStorage) UpdateFolder(folderId int64, params model.UpdateFolderPa
 	)
 	if err != nil {
 		slog.Error("update folder", "folder_id", folderId, "error", err)
-		return false, fmt.Errorf("update folder: %w", err)
+		return fmt.Errorf("update folder: %w", err)
 	}
-	return true, nil
+	return nil
 }
 
 func (s *SQLiteStorage) ListFolders() []model.Folder {

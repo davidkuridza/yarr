@@ -52,9 +52,7 @@ func (s *SQLiteStorage) CreateItems(items []model.Item) bool {
 	now := time.Now().UTC()
 
 	slices.SortStableFunc(items, func(a, b model.Item) int {
-		sa := a.Date.Format(time.RFC3339) + "::" + a.GUID
-		sb := b.Date.Format(time.RFC3339) + "::" + b.GUID
-		return cmp.Compare(sa, sb)
+		return cmp.Or(a.Date.Compare(b.Date), cmp.Compare(a.GUID, b.GUID))
 	})
 
 	for _, item := range items {
@@ -153,7 +151,6 @@ func (s *SQLiteStorage) ListItems(
 	filter model.ItemFilter,
 	limit int,
 	newestFirst bool,
-	withContent bool,
 ) []model.Item {
 	predicate, args := listQueryPredicate(filter, newestFirst)
 	result := make([]model.Item, 0)
@@ -163,20 +160,14 @@ func (s *SQLiteStorage) ListItems(
 		order = "date asc, id asc"
 	}
 
-	selectCols := "i.id, i.guid, i.feed_id, i.title, i.link, i.date, i.status, i.media_links"
-	if withContent {
-		selectCols += ", i.content"
-	} else {
-		selectCols += ", '' as content"
-	}
 	//nolint:gosec
 	query := fmt.Sprintf(`
-		select %s
+		select i.id, i.guid, i.feed_id, i.title, i.link, i.date, i.status, i.media_links, i.content
 		from items i
 		where %s
 		order by %s
 		limit %d
-		`, selectCols, predicate, order, limit)
+		`, predicate, order, limit)
 	rows, err := s.db.QueryContext(context.Background(), query, args...)
 	if err != nil {
 		slog.Error("list items: query", "error", err)

@@ -31,7 +31,7 @@ func newTestServer(t *testing.T, sched FeedScheduler) http.Handler {
 	}
 	server := NewServer("127.0.0.1:8000")
 	server.Hosts = []string{"example.com"}
-	server.Storage = NewLocalStorage(db)
+	server.Storage = db
 	server.Scheduler = sched
 	return server.Handler()
 }
