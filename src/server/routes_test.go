@@ -10,6 +10,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -387,6 +388,45 @@ func TestItemCaptionEntities(t *testing.T) {
 	}
 	if got, want := item.MediaLinks[0].Description, "Café & co"; got != want {
 		t.Errorf("got caption %q; want %q", got, want)
+	}
+}
+
+func TestItemListLeavesOutContent(t *testing.T) {
+	t.Parallel()
+
+	db, err := storage.New(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	feed := db.CreateFeed(model.CreateFeedParams{FeedLink: "http://example.com/feed"})
+	db.CreateItems([]model.Item{
+		{GUID: "1", FeedId: feed.Id, Title: "titled", Content: "<p>text</p>"},
+		{GUID: "2", FeedId: feed.Id, Content: "<p>derived</p>"},
+	})
+	server := NewServer("127.0.0.1:8000")
+	server.Hosts = []string{"example.com"}
+	server.Storage = NewLocalStorage(db)
+
+	recorder := httptest.NewRecorder()
+	request := httptest.NewRequestWithContext(t.Context(), "GET", "/api/items", nil)
+	server.Handler().ServeHTTP(recorder, request)
+
+	var body struct {
+		List []model.Item `json:"list"`
+	}
+	if err := json.NewDecoder(recorder.Body).Decode(&body); err != nil {
+		t.Fatal(err)
+	}
+	titles := make([]string, 0, len(body.List))
+	for _, item := range body.List {
+		titles = append(titles, item.Title)
+		if item.Content != "" {
+			t.Errorf("item %q has content %q; want none", item.Title, item.Content)
+		}
+	}
+	slices.Sort(titles)
+	if want := []string{"derived", "titled"}; !slices.Equal(titles, want) {
+		t.Errorf("got titles %v; want %v", titles, want)
 	}
 }
 

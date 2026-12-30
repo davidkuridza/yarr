@@ -388,6 +388,7 @@ func (s *Server) handleItemList(w http.ResponseWriter, r *http.Request) {
 				text := htmlutil.ExtractText(item.Content)
 				items[i].Title = htmlutil.TruncateText(text, 140)
 			}
+			items[i].Content = ""
 		}
 		writeJSON(w, http.StatusOK, map[string]any{
 			"list":     items,
