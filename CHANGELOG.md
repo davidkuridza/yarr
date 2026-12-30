@@ -31,6 +31,7 @@
 - (fix) attached media no longer sends the address of yarr to external sites
 - (fix) adding a site that redirects no longer breaks its relative feed links
 - (fix) show players for videos in RSS feeds and attachments in Atom feeds
+- (fix) SVG styling in articles can no longer load files from external sites
 
 # v3.0 (2026-12-24)
 

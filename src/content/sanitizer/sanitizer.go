@@ -12,7 +12,10 @@ import (
 	"github.com/davidkuridza/yarr/src/content/htmlutil"
 )
 
-var splitSrcsetRegex = regexp.MustCompile(`,\s+`)
+var (
+	splitSrcsetRegex = regexp.MustCompile(`,\s+`)
+	safeCSSFuncRegex = regexp.MustCompile(`(?i)(url\(\s*["']?#|(rgba?|hsla?)\()[^()]*\)`)
+)
 
 // Sanitize returns safe HTML.
 func Sanitize(baseURL, input string) string {
@@ -145,6 +148,10 @@ func sanitizeAttributes(baseURL string, node *html.Node) []string {
 			continue
 		}
 
+		if isUnsafeSvgValue(tagName, key, value) {
+			continue
+		}
+
 		if (tagName == "img" || tagName == "source") && key == "srcset" {
 			value = sanitizeSrcsetAttr(baseURL, value)
 		}
@@ -236,6 +243,19 @@ func isValidAttribute(tagName, attributeName string) bool {
 	}
 	if allowedSvgTags.has(tagName) || allowedSvgFilters.has(tagName) {
 		return allowedSvgAttrs.has(attributeName)
+	}
+	return false
+}
+
+// isUnsafeSvgValue reports whether an SVG presentation attribute could load an outside file.
+// It allow-lists CSS functions: escapes and image-set() load files without spelling "url(".
+func isUnsafeSvgValue(tagName, key, value string) bool {
+	if !allowedSvgTags.has(tagName) && !allowedSvgFilters.has(tagName) {
+		return false
+	}
+	switch key {
+	case "fill", "stroke", "filter", "mask", "clip-path", "cursor", "marker", "marker-start", "marker-mid", "marker-end":
+		return strings.ContainsAny(safeCSSFuncRegex.ReplaceAllString(value, ""), `(\`)
 	}
 	return false
 }
