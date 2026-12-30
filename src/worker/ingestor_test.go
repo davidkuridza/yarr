@@ -2,11 +2,14 @@ package worker
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/davidkuridza/yarr/src/server"
+	"github.com/davidkuridza/yarr/src/storage"
 	"github.com/davidkuridza/yarr/src/storage/model"
 )
 
@@ -111,5 +114,74 @@ func TestAddFeedChoices(t *testing.T) {
 	}
 	if len(result.Choices) != 2 {
 		t.Fatalf("choices = %d; want 2", len(result.Choices))
+	}
+}
+
+type unwritableStorage struct {
+	storage.Storage
+
+	feeds, folders bool // which of the two can still be created
+}
+
+func (s unwritableStorage) CreateFeed(params model.CreateFeedParams) *model.Feed {
+	if !s.feeds {
+		return nil
+	}
+	return s.Storage.CreateFeed(params)
+}
+
+func (s unwritableStorage) CreateFolder(title string) *model.Folder {
+	if !s.folders {
+		return nil
+	}
+	return s.Storage.CreateFolder(title)
+}
+
+func TestAddFeedNotStored(t *testing.T) {
+	t.Parallel()
+
+	db := unwritableStorage{Storage: newTestDB(t)}
+	feedSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(feedFixture))
+	}))
+	defer feedSrv.Close()
+
+	w := NewWorker(db, feedSrv.Client())
+	_, err := w.AddFeed(t.Context(), db, server.FeedLink{URL: feedSrv.URL})
+	if !errors.Is(err, server.ErrNotStored) {
+		t.Errorf("error = %v; want ErrNotStored", err)
+	}
+}
+
+func TestAddOPMLNotStored(t *testing.T) {
+	t.Parallel()
+
+	const doc = `<opml version="1.1"><body>
+		<outline text="Folder"><outline type="rss" text="In folder" xmlUrl="http://127.0.0.1:0/a"/></outline>
+		<outline type="rss" text="Top" xmlUrl="http://127.0.0.1:0/b"/>
+	</body></opml>`
+
+	for _, tc := range []struct {
+		name           string
+		feeds, folders bool
+		want           int
+	}{
+		{name: "no folders", feeds: true, want: 2},
+		{name: "no feeds", folders: true, want: 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			db := newTestDB(t)
+			// The refresh the import starts has its own, empty storage.
+			w := NewWorker(newTestDB(t), http.DefaultClient)
+			err := w.AddOPML(t.Context(), unwritableStorage{Storage: db, feeds: tc.feeds, folders: tc.folders}, strings.NewReader(doc))
+			if !errors.Is(err, server.ErrNotStored) {
+				t.Errorf("error = %v; want ErrNotStored", err)
+			}
+			if got := len(db.ListFeeds()); got != tc.want {
+				t.Errorf("stored feeds = %d; want %d", got, tc.want)
+			}
+		})
 	}
 }

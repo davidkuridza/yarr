@@ -1,11 +1,13 @@
 package server
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -462,5 +464,49 @@ func TestCrossOriginProtection(t *testing.T) {
 				t.Fatalf("status = %d; want blocked = %v", rec.Code, test.blocked)
 			}
 		})
+	}
+}
+
+type noFolderStore struct {
+	storage.Storage
+}
+
+func (noFolderStore) CreateFolder(string) *model.Folder {
+	return nil
+}
+
+func TestNotStoredReturns500(t *testing.T) {
+	t.Parallel()
+
+	db, _ := storage.New(":memory:")
+	server := NewServer("127.0.0.1:8000")
+	server.Hosts = []string{"example.com"}
+	server.Storage = NewLocalStorage(noFolderStore{db})
+	server.Ingestor = fakeIngestor{err: fmt.Errorf("add: %w", ErrNotStored)}
+	handler := server.Handler()
+
+	var opml bytes.Buffer
+	form := multipart.NewWriter(&opml)
+	if _, err := form.CreateFormFile("opml", "feeds.opml"); err != nil {
+		t.Fatal(err)
+	}
+	if err := form.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		url, contentType, body string
+	}{
+		{"/api/folders", "application/json", `{"title":"a"}`},
+		{"/api/feeds", "application/json", `{"url":"http://example.com/feed"}`},
+		{"/opml/import", form.FormDataContentType(), opml.String()},
+	} {
+		recorder := httptest.NewRecorder()
+		request := httptest.NewRequestWithContext(t.Context(), "POST", tc.url, strings.NewReader(tc.body))
+		request.Header.Set("Content-Type", tc.contentType)
+		handler.ServeHTTP(recorder, request)
+		if recorder.Code != http.StatusInternalServerError {
+			t.Errorf("%s: status = %d; want 500", tc.url, recorder.Code)
+		}
 	}
 }

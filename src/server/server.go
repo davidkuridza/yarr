@@ -18,6 +18,9 @@ import (
 	"github.com/davidkuridza/yarr/src/storage/model"
 )
 
+// ErrNotStored means a feed or folder could not be written to storage.
+var ErrNotStored = errors.New("not stored")
+
 type FeedScheduler interface {
 	FeedsPending() int32
 	RefreshFeeds(ctx context.Context)

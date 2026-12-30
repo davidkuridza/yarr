@@ -160,11 +160,9 @@ export default function ColumnFeedList({
     menuDropdownRef.current?.hide();
     const [err] = await to(api.upload_opml(form));
     if (err) showToast({ title: "fail_import", description: err }, { level: "fail" });
-    else {
-      input.value = "";
-      registry.refresh();
-      registry.refreshStats();
-    }
+    input.value = "";
+    registry.refresh();
+    registry.refreshStats();
   };
 
   const navigateToFeed = useCallback((dir: number) => {

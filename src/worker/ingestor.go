@@ -48,6 +48,9 @@ func (w *Worker) AddFeed(ctx context.Context, store storage.Storage, link server
 		Link:     result.Feed.SiteURL,
 		FeedLink: result.FeedLink,
 	})
+	if feed == nil {
+		return server.AddFeedResult{}, fmt.Errorf("add feed: %w", server.ErrNotStored)
+	}
 	items := ConvertItems(result.Feed.Items, *feed)
 	if len(items) > 0 && !store.CreateItems(items) {
 		msg := "failed to save items"
@@ -66,25 +69,34 @@ func (w *Worker) AddOPML(ctx context.Context, store storage.Storage, file io.Rea
 		return fmt.Errorf("add opml: %w", err)
 	}
 
-	for _, f := range doc.Feeds {
-		store.CreateFeed(model.CreateFeedParams{
+	var failed bool
+	create := func(f opml.Feed, folderID *int64) {
+		feed := store.CreateFeed(model.CreateFeedParams{
 			Title:    f.Title,
 			Link:     f.SiteUrl,
 			FeedLink: f.FeedUrl,
+			FolderID: folderID,
 		})
+		failed = failed || feed == nil
+	}
+	for _, f := range doc.Feeds {
+		create(f, nil)
 	}
 	for _, f := range doc.Folders {
-		folder := store.CreateFolder(f.Title)
+		var folderID *int64
+		if folder := store.CreateFolder(f.Title); folder != nil {
+			folderID = &folder.Id
+		} else {
+			failed = true
+		}
 		for _, ff := range f.AllFeeds() {
-			store.CreateFeed(model.CreateFeedParams{
-				Title:    ff.Title,
-				Link:     ff.SiteUrl,
-				FeedLink: ff.FeedUrl,
-				FolderID: &folder.Id,
-			})
+			create(ff, folderID)
 		}
 	}
 
 	w.RefreshFeeds(ctx)
+	if failed {
+		return fmt.Errorf("add opml: %w", server.ErrNotStored)
+	}
 	return nil
 }

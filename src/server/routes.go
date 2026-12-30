@@ -2,6 +2,7 @@ package server
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html/template"
 	"log/slog"
@@ -132,7 +133,12 @@ func (s *Server) handleFolderList(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Folder title missing."})
 			return
 		}
-		writeJSON(w, http.StatusCreated, s.db(r).CreateFolder(body.Title))
+		folder := s.db(r).CreateFolder(body.Title)
+		if folder == nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		writeJSON(w, http.StatusCreated, folder)
 	default:
 		w.WriteHeader(http.StatusMethodNotAllowed)
 	}
@@ -209,6 +215,9 @@ func (s *Server) handleFeedList(w http.ResponseWriter, r *http.Request) {
 		feedLink := FeedLink{URL: form.Url, Title: form.Title}
 		result, err := s.Ingestor.AddFeed(r.Context(), s.db(r), feedLink)
 		switch {
+		case errors.Is(err, ErrNotStored):
+			slog.ErrorContext(r.Context(), "create feed", "url", feedLink.URL, "error", err)
+			w.WriteHeader(http.StatusInternalServerError)
 		case err != nil:
 			slog.WarnContext(r.Context(), "create feed: discover", "url", feedLink.URL, "error", err)
 			writeJSON(w, http.StatusOK, map[string]any{"status": "notfound"})
@@ -453,9 +462,12 @@ func (s *Server) handleOPMLImport(w http.ResponseWriter, r *http.Request) {
 		}
 
 		if err := s.Ingestor.AddOPML(r.Context(), s.db(r), file); err != nil {
-			slog.WarnContext(r.Context(), "import opml", "error", err)
-			// TODO: separate error
-			w.WriteHeader(http.StatusBadRequest)
+			status, level := http.StatusBadRequest, slog.LevelWarn
+			if errors.Is(err, ErrNotStored) {
+				status, level = http.StatusInternalServerError, slog.LevelError
+			}
+			slog.Log(r.Context(), level, "import opml", "error", err)
+			w.WriteHeader(status)
 			return
 		}
 

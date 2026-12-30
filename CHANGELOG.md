@@ -25,6 +25,7 @@
 - (fix) load JSON feeds with a number as article ID or a fractional attachment duration
 - (fix) ignore a negative or huge auto-refresh rate
 - (fix) fetch feeds imported during a refresh
+- (fix) report an error instead of crashing when a feed or folder cannot be saved
 
 # v3.0 (2026-12-24)
 
