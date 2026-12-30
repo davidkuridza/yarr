@@ -1,6 +1,7 @@
 package opml
 
 import (
+	"cmp"
 	"encoding/xml"
 	"fmt"
 	"io"
@@ -25,18 +26,15 @@ type outline struct {
 func buildFolder(title string, outlines []outline) Folder {
 	folder := Folder{Title: title}
 	for _, outline := range outlines {
+		name := cmp.Or(outline.Title, outline.Title2)
 		if outline.Type == "rss" || outline.FeedUrl != "" {
 			folder.Feeds = append(folder.Feeds, Feed{
-				Title:   outline.Title,
+				Title:   name,
 				FeedUrl: outline.FeedUrl,
 				SiteUrl: outline.SiteUrl,
 			})
 		} else {
-			title := outline.Title
-			if title == "" {
-				title = outline.Title2
-			}
-			subfolder := buildFolder(title, outline.Outlines)
+			subfolder := buildFolder(name, outline.Outlines)
 			folder.Folders = append(folder.Folders, subfolder)
 		}
 	}

@@ -74,6 +74,7 @@ func TestParseFallback(t *testing.T) {
 		  <body>
 			<outline title="foldertitle">
 				<outline htmlUrl="https://example.com" text="feedtext" title="feedtitle" xmlUrl="https://example.com/feed.xml" />
+				<outline title="titleonly" xmlUrl="https://example.org/feed.xml" />
 			</outline>
 		  </body>
 		</opml>
@@ -86,6 +87,10 @@ func TestParseFallback(t *testing.T) {
 					Title:   "feedtext",
 					FeedUrl: "https://example.com/feed.xml",
 					SiteUrl: "https://example.com",
+				},
+				{
+					Title:   "titleonly",
+					FeedUrl: "https://example.org/feed.xml",
 				},
 			},
 		}},
