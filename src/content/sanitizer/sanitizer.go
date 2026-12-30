@@ -90,6 +90,13 @@ func sanitizeElement(parent, node *html.Node, baseURL string) {
 	}
 
 	if isVideoIframe(node) {
+		node.Attr = append(
+			node.Attr,
+			html.Attribute{
+				Key: "referrerpolicy",
+				Val: "strict-origin-when-cross-origin",
+			},
+		)
 		wrap := &html.Node{
 			Type: html.ElementNode,
 			Data: "div",

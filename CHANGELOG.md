@@ -28,6 +28,7 @@
 - (fix) report an error instead of crashing when a feed or folder cannot be saved
 - (fix) `-base /` broke the whole UI
 - (fix) resolve relative article links
+- (fix) attached media no longer sends the address of yarr to external sites
 
 # v3.0 (2026-12-24)
 

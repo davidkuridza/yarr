@@ -110,6 +110,9 @@ func TestIndexSettings(t *testing.T) {
 	if !strings.Contains(body, `"feed_list_width":400`) {
 		t.Error("expected feed_list_width to be exposed")
 	}
+	if !strings.Contains(body, `<meta name="referrer" content="same-origin">`) {
+		t.Error("expected the page to set a referrer policy")
+	}
 }
 
 type fakeIngestor struct {
