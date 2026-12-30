@@ -30,7 +30,10 @@ description = "Bundle the web UI"
 depends = [
     "deps",
 ]
-run = "go generate ./src/assets"
+run = [
+    "rm -f src/assets/bundle/*.map",
+    "go generate ./src/assets",
+]
 
 [task_templates.go-build]
 description = "Build yarr into out/<target>/"
