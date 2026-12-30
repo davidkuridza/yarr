@@ -41,7 +41,7 @@ func run(ctx context.Context) error {
 	defer stop()
 	context.AfterFunc(ctx, stop)
 
-	var addr, db, basepath string
+	var addr, db, basepath, hosts string
 	var version bool
 
 	getFlagEnv(flag.CommandLine, &addr,
@@ -51,6 +51,10 @@ func run(ctx context.Context) error {
 	getFlagEnv(flag.CommandLine, &basepath,
 		"base", "YARR_BASE", "",
 		"serve under a `path` prefix, e.g. /news",
+	)
+	getFlagEnv(flag.CommandLine, &hosts,
+		"host", "YARR_HOSTS", "",
+		"comma-separated host `names` to answer to, besides localhost, IP addresses and the -addr host",
 	)
 	getFlagEnv(flag.CommandLine, &db,
 		"db", "YARR_DB", "",
@@ -95,6 +99,7 @@ func run(ctx context.Context) error {
 	srv := server.NewServer(addr)
 	srv.StaticFS = assets.StaticFS()
 	srv.Template = assets.Templates()
+	srv.Hosts = strings.Split(hosts, ",")
 
 	if basepath != "" {
 		srv.BasePath = "/" + strings.Trim(basepath, "/")

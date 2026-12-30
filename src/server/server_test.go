@@ -17,7 +17,9 @@ func TestStart(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 	done := make(chan error, 1)
-	go func() { done <- NewServer("unix:" + path).Start(ctx) }()
+	server := NewServer("unix:" + path)
+	server.Hosts = []string{"yarr"}
+	go func() { done <- server.Start(ctx) }()
 
 	dial := func(ctx context.Context) (net.Conn, error) {
 		return (&net.Dialer{}).DialContext(ctx, "unix", path)
@@ -52,6 +54,9 @@ func TestStart(t *testing.T) {
 		t.Fatal(err)
 	}
 	_ = response.Body.Close()
+	if response.StatusCode != http.StatusOK {
+		t.Fatalf("status = %d; want 200", response.StatusCode)
+	}
 
 	cancel()
 	select {

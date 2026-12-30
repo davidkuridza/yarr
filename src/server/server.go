@@ -49,6 +49,7 @@ const shutdownTimeout = 8 * time.Second
 type Server struct {
 	Addr     string
 	BasePath string
+	Hosts    []string
 
 	Storage   StorageProvider
 	Scheduler FeedScheduler

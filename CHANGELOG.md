@@ -8,6 +8,7 @@
 - (breaking): the desktop apps, release binaries and `-open` flag are removed, run the Docker image instead
 - (breaking): the Fever API (/fever) is removed
 - (breaking): requests from other websites are rejected (CSRF)
+- (breaking): requests for an unknown host name are rejected (DNS rebinding)
 - (breaking): removed "Read Here", its "i" shortcut and the /api/items/{id}/crawl endpoint
 - (breaking): removed `-client-timeout`
 - (breaking): the Docker image runs as user 1000

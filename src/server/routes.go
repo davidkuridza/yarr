@@ -6,6 +6,7 @@ import (
 	"html/template"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -58,7 +59,12 @@ func (s *Server) Handler() http.Handler {
 
 	handler := middleware.Base(csrf.Handler(mux), s.BasePath)
 
-	return middleware.Gzip(handler)
+	hosts := s.Hosts
+	if !strings.HasPrefix(s.Addr, "unix:") {
+		hosts = append(slices.Clone(hosts), s.Addr)
+	}
+
+	return middleware.Gzip(middleware.Hosts(handler, hosts))
 }
 
 func denyCrossOrigin(w http.ResponseWriter, r *http.Request) {
