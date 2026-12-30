@@ -29,6 +29,7 @@
 - (fix) `-base /` broke the whole UI
 - (fix) resolve relative article links
 - (fix) attached media no longer sends the address of yarr to external sites
+- (fix) adding a site that redirects no longer breaks its relative feed links
 
 # v3.0 (2026-12-24)
 

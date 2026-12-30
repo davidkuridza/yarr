@@ -59,7 +59,7 @@ func discoverFeed(ctx context.Context, c *http.Client, candidateUrl string, visi
 	}
 
 	// Try to feed into parser
-	feed, err := parser.ParseAndFix(bytes.NewReader(body), candidateUrl, cs)
+	feed, err := parser.ParseAndFix(bytes.NewReader(body), res.Request.URL.String(), cs)
 	if err == nil {
 		result.Feed = feed
 		result.FeedLink = candidateUrl
@@ -75,7 +75,7 @@ func discoverFeed(ctx context.Context, c *http.Client, candidateUrl string, visi
 			}
 		}
 	}
-	sources := scraper.FindFeeds(content, candidateUrl)
+	sources := scraper.FindFeeds(content, res.Request.URL.String())
 	switch {
 	case len(sources) == 0:
 		return nil, errors.New("no feeds found at the given url")
@@ -215,7 +215,7 @@ func listItems(ctx context.Context, c *http.Client, f model.Feed) ([]model.Item,
 		return nil, state, nil
 	}
 
-	feed, err := parser.ParseAndFix(http.MaxBytesReader(nil, res.Body, maxBodySize), f.FeedLink, getCharset(res))
+	feed, err := parser.ParseAndFix(http.MaxBytesReader(nil, res.Body, maxBodySize), res.Request.URL.String(), getCharset(res))
 	if err != nil {
 		return nil, state, fmt.Errorf("parse feed: %w", err)
 	}
