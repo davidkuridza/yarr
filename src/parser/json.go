@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"strings"
 )
 
 type jsonFeed struct {
@@ -73,6 +74,9 @@ func ParseJSON(data io.Reader) (*Feed, error) {
 	decoder := json.NewDecoder(data)
 	if err := decoder.Decode(&srcfeed); err != nil {
 		return nil, fmt.Errorf("parse json: %w", err)
+	}
+	if !strings.HasPrefix(srcfeed.Version, "https://jsonfeed.org/version/") {
+		return nil, ErrUnknownFormat
 	}
 
 	dstfeed := &Feed{

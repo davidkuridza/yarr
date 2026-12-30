@@ -1,6 +1,7 @@
 package parser
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -236,6 +237,16 @@ func extractAssertions(comment string) []string {
 	return assertions
 }
 
+func TestParseNotJSONFeed(t *testing.T) {
+	t.Parallel()
+
+	for _, doc := range []string{`{"error":"not found"}`, `{"version":"1.1","items":[]}`} {
+		if _, err := Parse(strings.NewReader(doc)); !errors.Is(err, ErrUnknownFormat) {
+			t.Errorf("%s: got error %v; want %v", doc, err, ErrUnknownFormat)
+		}
+	}
+}
+
 func TestParseAndFixBadURLKeepsFeed(t *testing.T) {
 	t.Parallel()
 
@@ -322,7 +333,7 @@ func TestParseFeedName(t *testing.T) {
 			`<?xml version="1.0"?><rss version="2.0"><channel><title>Caf&amp;eacute; &amp;amp; co</title></channel></rss>`,
 			"Café & co",
 		},
-		"json entities": {`{"version":"1.1","title":"Caf&eacute; &amp; co"}`, "Café & co"},
+		"json entities": {`{"version":"https://jsonfeed.org/version/1.1","title":"Caf&eacute; &amp; co"}`, "Café & co"},
 		"atom text tag": {fmt.Sprintf(atom, `<title>The &lt;video&gt; Blog</title>`), "The <video> Blog"},
 		"atom html":     {fmt.Sprintf(atom, `<title type="html">The &lt;b&gt;bold&lt;/b&gt; Blog</title>`), "The bold Blog"},
 	} {
