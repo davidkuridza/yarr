@@ -313,6 +313,8 @@ export default function ColumnItemView({
                 <video key={idx} className="w-100" controls src={media.url} />
               ))}
             </div>
+            {/* the server sanitizes the content of a single item (sanitizer.Sanitize) */}
+            {/* nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml */}
             <div dangerouslySetInnerHTML={{ __html: item.content || "" }} />
           </div>
         </div>

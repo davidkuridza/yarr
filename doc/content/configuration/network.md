@@ -20,11 +20,11 @@ Other users of the host, and containers on the same Docker network, can reach ya
 yarr serves over plain HTTP only, use a reverse proxy for HTTPS and authentication.
 Both examples below ask for a password with HTTP Basic auth.
 
-The proxy must pass the original `Host` header, including the port.
+The proxy must send yarr the `Host` that the browser uses, including the port.
 Otherwise, making changes over plain HTTP can fail with `403 Forbidden`.
 
-With nginx, set the header yourself, using `$http_host` because `$host` drops the port.
-Replace the certificate paths with your own:
+With nginx, set your own hostname, so that a `Host` made up by a client never reaches yarr.
+Replace the hostname and certificate paths with your own, and add the port to the hostname if it is not 443 (`yarr.example.com:8443`):
 
 {{< code "reverse-proxy-nginx.conf" >}}
 

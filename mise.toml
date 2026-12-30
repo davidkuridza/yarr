@@ -95,6 +95,7 @@ opengrep scan \
 --config p/owasp-top-ten \
 --config p/secure-defaults \
 --error \
+--exclude 'src/content/sanitizer/testdata/*.out.html' \
 .
 """
 
