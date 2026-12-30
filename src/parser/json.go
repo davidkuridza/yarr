@@ -17,7 +17,7 @@ type jsonFeed struct {
 }
 
 type jsonItem struct {
-	ID            string           `json:"id"`
+	ID            jsonID           `json:"id"`
 	URL           string           `json:"url"`
 	Title         string           `json:"title"`
 	Summary       string           `json:"summary"`
@@ -32,8 +32,23 @@ type jsonAttachment struct {
 	URL      string `json:"url"`
 	MimeType string `json:"mime_type"`
 	Title    string `json:"title"`
-	Size     int64  `json:"size_in_bytes"`
-	Duration int    `json:"duration_in_seconds"`
+}
+
+type jsonID string
+
+func (id *jsonID) UnmarshalJSON(b []byte) error {
+	var text string
+	if err := json.Unmarshal(b, &text); err == nil {
+		*id = jsonID(text)
+		return nil
+	}
+
+	var number json.Number
+	if err := json.Unmarshal(b, &number); err != nil {
+		return fmt.Errorf("parse json id: %w", err)
+	}
+	*id = jsonID(number)
+	return nil
 }
 
 func (item *jsonItem) mediaLinks() []MediaLink {
@@ -74,7 +89,7 @@ func ParseJSON(data io.Reader) (*Feed, error) {
 	}
 	for _, srcitem := range srcfeed.Items {
 		dstfeed.Items = append(dstfeed.Items, Item{
-			GUID:       firstNonEmpty(srcitem.ID, srcitem.URL),
+			GUID:       firstNonEmpty(string(srcitem.ID), srcitem.URL),
 			Date:       dateParse(firstNonEmpty(srcitem.DatePublished, srcitem.DateModified)),
 			URL:        srcitem.URL,
 			Title:      srcitem.Title,

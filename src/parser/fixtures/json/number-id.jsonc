@@ -1,0 +1,31 @@
+/*
+Numeric and escaped item IDs, a null ID, and a fractional attachment duration.
+The spec has readers accept a number as an ID.
+
+@ len(feed.Items) == 4
+@ feed.Items[0].GUID == "1"
+@ feed.Items[1].GUID == "12345678901234567890"
+@ feed.Items[2].GUID == "https://example.org/3"
+@ feed.Items[3].GUID == "https://example.org/4"
+@ len(feed.Items[0].MediaLinks) == 1
+*/
+{
+	"version": "https://jsonfeed.org/version/1.1",
+	"title": "Number IDs",
+	"items": [
+		{
+			"id": 1,
+			"url": "https://example.org/1",
+			"attachments": [
+				{
+					"url": "https://example.org/a.mp3",
+					"mime_type": "audio/mpeg",
+					"duration_in_seconds": 12.5
+				}
+			]
+		},
+		{ "id": 12345678901234567890, "url": "https://example.org/2" },
+		{ "id": "https:\/\/example.org\/3" },
+		{ "id": null, "url": "https://example.org/4" }
+	]
+}

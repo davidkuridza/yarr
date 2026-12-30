@@ -22,6 +22,7 @@
 - (fix) changing a feed's link kept the old address's cache markers and error, and a blank link is now rejected
 - (fix) articles lost when a feed contained several of the same IDs
 - (fix) "Mark All Read" also marked articles that arrived after the list was loaded
+- (fix) load JSON feeds with a number as article ID or a fractional attachment duration
 
 # v3.0 (2026-12-24)
 
