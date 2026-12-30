@@ -1,0 +1,36 @@
+---
+name: security
+
+on: # yamllint disable-line rule:truthy
+  schedule:
+    - cron: "30 3 * * *"
+  push:
+    branches:
+      - main
+
+enable-email-notifications: true
+
+jobs:
+  dependencies:
+    name: dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: https://github.com/jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install: false
+          cache_save_post: true
+      - run: for i in 1 2 3; do mise install && exit 0; sleep 10; done; exit 1
+      - run: mise run security:dependencies
+
+  sast:
+    name: sast
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: https://github.com/jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install: false
+          cache_save_post: true
+      - run: for i in 1 2 3; do mise install && exit 0; sleep 10; done; exit 1
+      - run: mise run security:sast
