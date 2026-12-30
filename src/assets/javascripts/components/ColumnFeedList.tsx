@@ -1,10 +1,11 @@
 import { useEffect, useRef, useCallback } from "preact/hooks";
+import type { Ref } from "preact";
 import type { Signal } from "@preact/signals";
 import { useSignal, useComputed } from "@preact/signals";
 import api from "../api";
 import { scrollto, to } from "../utils";
 import { useI18n } from "../i18n";
-import type { AppSettings } from "../models/settings";
+import type { AppSettings, Filter } from "../models/settings";
 import type { AppRegistry } from "../models/registry";
 import type { DropdownHandle } from "./Dropdown";
 import type { Feed, Folder } from "../api-types";
@@ -37,6 +38,49 @@ interface ColumnFeedListProps {
   onShowShortcuts: () => void;
 }
 
+interface FeedRowProps {
+  feed: Feed;
+  filter: Filter;
+  registry: AppRegistry;
+  selected: boolean;
+  onClick: () => void;
+  ref?: Ref<HTMLDivElement>;
+}
+
+function FeedRow({ feed, filter, registry, selected, onClick, ref }: FeedRowProps) {
+  const error = registry.feedErrors.value[feed.id];
+
+  return (
+    <div
+      ref={ref}
+      className="c-listitem d-flex user-select-none gap-2"
+      role="radio"
+      aria-checked={selected}
+      onClick={onClick}>
+      <div className="flex-shrink-0 d-flex align-items-center">
+        {!feed.icon ? (
+          <Icon className="flex-shrink-0" name="rss" />
+        ) : (
+          <img className="c-icon flex-shrink-0" src={feed.icon} alt="" loading="lazy" />
+        )}
+      </div>
+      <div className="flex-grow-1 min-w-0 text-truncate">{feed.title}</div>
+      <div className="flex-shrink-0 d-flex">
+        {filter && (
+          <span className="ps-2 text-end text-muted">
+            {registry.stats.value.feeds[feed.id]?.[filter]}
+          </span>
+        )}
+        {!filter && error && (
+          <Tooltip label={error}>
+            <Icon className="flex-shrink-0" name="alert-circle" />
+          </Tooltip>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function ColumnFeedList({
   settings,
   registry,
@@ -50,14 +94,8 @@ export default function ColumnFeedList({
   const refRoot = useRef<HTMLDivElement>(null);
   const refFeed = useRef<HTMLDivElement>(null);
 
-  const currentFeed = useComputed(() => {
-    const [type, guid] = (settings.values.feed.value || "").split(":", 2);
-    return type === "feed" ? registry.feedsById.value[Number(guid)] || null : null;
-  });
-  const currentFolder = useComputed(() => {
-    const [type, guid] = (settings.values.feed.value || "").split(":", 2);
-    return type === "folder" ? registry.foldersById.value[Number(guid)] || null : null;
-  });
+  const currentFeed = useComputed(() => registry.feedByKey(settings.values.feed.value));
+  const currentFolder = useComputed(() => registry.folderByKey(settings.values.feed.value));
 
   const resizeFeedList = (w: number) => {
     settings.update({ feed_list_width: Math.min(Math.max(200, w), 700) });
@@ -121,9 +159,7 @@ export default function ColumnFeedList({
 
   // Selecting a feed reveals it inside its folder
   useEffect(() => {
-    const [type, guid] = (feed.value || "").split(":", 2);
-    if (type !== "feed") return;
-    const folderId = registry.feedsById.value[Number(guid)]?.folder_id;
+    const folderId = registry.feedByKey(feed.value)?.folder_id;
     if (folderId === null || folderId === undefined) return;
     const folder = registry.foldersById.value[folderId];
     if (!folder || folder.is_expanded) return;
@@ -315,41 +351,15 @@ export default function ColumnFeedList({
                         {node.feeds.map(feedNode => {
                           const feedKey = "feed:" + feedNode.feed.id;
                           return (
-                            <div
+                            <FeedRow
                               key={feedKey}
                               ref={feed.value === feedKey ? refFeed : undefined}
-                              className="c-listitem d-flex user-select-none gap-2"
-                              role="radio"
-                              aria-checked={feed.value === feedKey}
-                              onClick={() => settings.update({ feed: feedKey })}>
-                              <div className="flex-shrink-0 d-flex align-items-center">
-                                {!feedNode.feed.icon ? (
-                                  <Icon className="flex-shrink-0" name="rss" />
-                                ) : (
-                                  <img
-                                    className="c-icon flex-shrink-0"
-                                    src={feedNode.feed.icon}
-                                    alt=""
-                                    loading="lazy"
-                                  />
-                                )}
-                              </div>
-                              <div className="flex-grow-1 min-w-0 text-truncate">
-                                {feedNode.feed.title}
-                              </div>
-                              <div className="flex-shrink-0 d-flex">
-                                {filter.value && (
-                                  <span className="ps-2 text-end text-muted">
-                                    {registry.stats.value.feeds[feedNode.feed.id]?.[filter.value]}
-                                  </span>
-                                )}
-                                {!filter.value && registry.feedErrors.value[feedNode.feed.id] && (
-                                  <Tooltip label={registry.feedErrors.value[feedNode.feed.id]}>
-                                    <Icon className="flex-shrink-0" name="alert-circle" />
-                                  </Tooltip>
-                                )}
-                              </div>
-                            </div>
+                              feed={feedNode.feed}
+                              filter={filter.value}
+                              registry={registry}
+                              selected={feed.value === feedKey}
+                              onClick={() => settings.update({ feed: feedKey })}
+                            />
                           );
                         })}
                       </div>
@@ -360,39 +370,15 @@ export default function ColumnFeedList({
 
               const feedKey = "feed:" + node.feed.id;
               return (
-                <div
+                <FeedRow
                   key={feedKey}
                   ref={feed.value === feedKey ? refFeed : undefined}
-                  className="c-listitem d-flex user-select-none gap-2"
-                  role="radio"
-                  aria-checked={feed.value === feedKey}
-                  onClick={() => settings.update({ feed: feedKey })}>
-                  <div className="flex-shrink-0 d-flex">
-                    {!node.feed.icon ? (
-                      <Icon className="flex-shrink-0" name="rss" />
-                    ) : (
-                      <img
-                        className="c-icon flex-shrink-0"
-                        src={node.feed.icon}
-                        alt=""
-                        loading="lazy"
-                      />
-                    )}
-                  </div>
-                  <div className="flex-grow-1 min-w-0 text-truncate">{node.feed.title}</div>
-                  <div className="flex-shrink-0 d-flex">
-                    {filter.value && (
-                      <span className="ps-2 text-end text-muted">
-                        {registry.stats.value.feeds[node.feed.id]?.[filter.value]}
-                      </span>
-                    )}
-                    {!filter.value && registry.feedErrors.value[node.feed.id] && (
-                      <Tooltip label={registry.feedErrors.value[node.feed.id]}>
-                        <Icon className="flex-shrink-0" name="alert-circle" />
-                      </Tooltip>
-                    )}
-                  </div>
-                </div>
+                  feed={node.feed}
+                  filter={filter.value}
+                  registry={registry}
+                  selected={feed.value === feedKey}
+                  onClick={() => settings.update({ feed: feedKey })}
+                />
               );
             })}
           </div>

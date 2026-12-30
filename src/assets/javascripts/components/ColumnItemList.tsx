@@ -110,14 +110,8 @@ function RowExpandable(props: RowExpandableProps) {
 export default function ColumnItemList({ settings, registry, itemList }: ColumnItemListProps) {
   const { t } = useI18n();
 
-  const currentFeed = useComputed(() => {
-    const [type, guid] = (settings.values.feed.value || "").split(":", 2);
-    return type === "feed" ? registry.feedsById.value[Number(guid)] || null : null;
-  });
-  const currentFolder = useComputed(() => {
-    const [type, guid] = (settings.values.feed.value || "").split(":", 2);
-    return type === "folder" ? registry.foldersById.value[Number(guid)] || null : null;
-  });
+  const currentFeed = useComputed(() => registry.feedByKey(settings.values.feed.value));
+  const currentFolder = useComputed(() => registry.folderByKey(settings.values.feed.value));
   const searchScope = useComputed(() => {
     return (
       currentFeed.value?.title ||

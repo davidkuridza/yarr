@@ -31,6 +31,16 @@ export const RegistryModel = createModel((onError?: (err: Error, key: Translatio
   const foldersById = computed(() => {
     return folders.value.reduce((acc, f) => ((acc[f.id] = f), acc), {} as Record<number, Folder>);
   });
+  // key is the saved selection, such as "feed:3" or "folder:2"
+  function feedByKey(key: string | null): Feed | null {
+    const [type, id] = (key || "").split(":", 2);
+    return type === "feed" ? feedsById.value[Number(id)] || null : null;
+  }
+  function folderByKey(key: string | null): Folder | null {
+    const [type, id] = (key || "").split(":", 2);
+    return type === "folder" ? foldersById.value[Number(id)] || null : null;
+  }
+
   const stats = computed((): FeedTreeStats => {
     const statsFeeds: Record<number, FeedStatSummary> = {};
     const statsFolders: Record<number, FeedStatSummary> = {};
@@ -110,6 +120,8 @@ export const RegistryModel = createModel((onError?: (err: Error, key: Translatio
     loadingFeeds,
     feedsById,
     foldersById,
+    feedByKey,
+    folderByKey,
     stats,
     refresh,
     refreshStats,
