@@ -33,6 +33,7 @@
 - (fix) show players for videos in RSS feeds and attachments in Atom feeds
 - (fix) SVG styling in articles can no longer load files from external sites
 - (fix) imported OPML feeds that only have a `title` are no longer named after their URL
+- (fix) do not show entity codes (e.g. `&amp;`) in media captions and names
 
 # v3.0 (2026-12-24)
 

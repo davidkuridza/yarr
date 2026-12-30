@@ -313,6 +313,33 @@ func TestParseAndFixRelativeMediaURL(t *testing.T) {
 	}
 }
 
+func TestParseFeedName(t *testing.T) {
+	t.Parallel()
+
+	const atom = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">%s</feed>`
+	for name, tc := range map[string]struct{ feed, want string }{
+		"rss entities": {
+			`<?xml version="1.0"?><rss version="2.0"><channel><title>Caf&amp;eacute; &amp;amp; co</title></channel></rss>`,
+			"Café & co",
+		},
+		"json entities": {`{"version":"1.1","title":"Caf&eacute; &amp; co"}`, "Café & co"},
+		"atom text tag": {fmt.Sprintf(atom, `<title>The &lt;video&gt; Blog</title>`), "The <video> Blog"},
+		"atom html":     {fmt.Sprintf(atom, `<title type="html">The &lt;b&gt;bold&lt;/b&gt; Blog</title>`), "The bold Blog"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			feed, err := Parse(strings.NewReader(tc.feed))
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if feed.Title != tc.want {
+				t.Errorf("got title %q; want %q", feed.Title, tc.want)
+			}
+		})
+	}
+}
+
 func TestParseAndFixUndatedGUIDIsDistinct(t *testing.T) {
 	t.Parallel()
 

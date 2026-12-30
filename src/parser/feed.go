@@ -6,6 +6,7 @@ import (
 	"encoding/xml"
 	"errors"
 	"fmt"
+	"html"
 	"io"
 	"log/slog"
 	"net/url"
@@ -153,7 +154,7 @@ func ParseAndFix(r io.Reader, baseURL, fallbackEncoding string) (*Feed, error) {
 }
 
 func (feed *Feed) cleanup() {
-	feed.Title = strings.TrimSpace(feed.Title)
+	feed.Title = strings.TrimSpace(html.UnescapeString(feed.Title))
 	feed.SiteURL = strings.TrimSpace(feed.SiteURL)
 
 	for i, item := range feed.Items {

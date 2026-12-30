@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"html/template"
 	"log/slog"
 	"net/http"
@@ -329,7 +330,7 @@ func (s *Server) handleItem(w http.ResponseWriter, r *http.Request) {
 
 		item.Content = sanitizer.Sanitize(item.Link, item.Content)
 		for i, link := range item.MediaLinks {
-			item.MediaLinks[i].Description = sanitizer.Sanitize(item.Link, link.Description)
+			item.MediaLinks[i].Description = html.UnescapeString(link.Description)
 		}
 
 		writeJSON(w, http.StatusOK, item)

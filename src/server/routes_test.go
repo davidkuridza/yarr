@@ -361,6 +361,35 @@ func TestMarkItemsReadMaxID(t *testing.T) {
 	}
 }
 
+func TestItemCaptionEntities(t *testing.T) {
+	t.Parallel()
+
+	db, err := storage.New(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	feed := db.CreateFeed(model.CreateFeedParams{FeedLink: "http://example.com/feed"})
+	db.CreateItems([]model.Item{{GUID: "1", FeedId: feed.Id, MediaLinks: model.MediaLinks{
+		{URL: "http://example.com/a.jpg", Type: "image", Description: "Caf&eacute; &amp; co"},
+	}}})
+	server := NewServer("127.0.0.1:8000")
+	server.Hosts = []string{"example.com"}
+	server.Storage = NewLocalStorage(db)
+
+	id := db.ListItems(model.ItemFilter{}, 1, true, false)[0].Id
+	recorder := httptest.NewRecorder()
+	request := httptest.NewRequestWithContext(t.Context(), "GET", fmt.Sprintf("/api/items/%d", id), nil)
+	server.Handler().ServeHTTP(recorder, request)
+
+	var item model.Item
+	if err := json.NewDecoder(recorder.Body).Decode(&item); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := item.MediaLinks[0].Description, "Café & co"; got != want {
+		t.Errorf("got caption %q; want %q", got, want)
+	}
+}
+
 func TestUnknownHost(t *testing.T) {
 	t.Parallel()
 
